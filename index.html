@@ -3150,7 +3150,807 @@
 
     // ================= ZONE D'AJOUT DES ÎLES 3 À 19 =================
     // Collez ici directement les blocs window.ISLANDS_DATA[3] = { ... }; à window.ISLANDS_DATA[19] = { ... };
+/**
+     * ========================================================================
+     * ÎLE 3 — OPÉRATIONS : ADDITION, SOUSTRACTION, MULTIPLICATION
+     * Références cours : 25Operations.pdf, 25Calcul_Mental.pdf, BO Cycle 3
+     * ========================================================================
+     */
+    window.ISLANDS_DATA[3] = {
+      voyageTitle: "L'Expédition de Ravitaillement et le Coffre aux Épices",
 
+      generators: {
+        // 1. Vocabulaire opératoire (termes, somme, différence, facteurs, produit) & traduction
+        vocabulaireOperations() {
+          const bank = [
+            {
+              prompt: 'Dans l’égalité <span class="math-inline">36,3 + 43,96 = 80,26</span>, comment appelle-t-on les nombres <strong>36,3</strong> et <strong>43,96</strong> ?',
+              choices: ['Les termes', 'Les facteurs', 'La somme', 'Les produits'],
+              ans: 'Les termes',
+              expl: 'Dans une addition (comme dans une soustraction), les nombres que l’on ajoute (ou que l’on soustrait) s’appellent <strong>les termes</strong>. Le résultat s’appelle <strong>la somme</strong>.'
+            },
+            {
+              prompt: 'Dans l’égalité <span class="math-inline">844,7 × 3,68 = 3 108,496</span>, comment appelle-t-on le résultat <strong>3 108,496</strong> ?',
+              choices: ['Le produit', 'La somme', 'La différence', 'Le facteur'],
+              ans: 'Le produit',
+              expl: 'Le résultat d’une multiplication s’appelle <strong>le produit</strong>, et les nombres que l’on multiplie s’appellent <strong>les facteurs</strong>.'
+            },
+            {
+              prompt: 'Calcule : <em>« la différence entre 50 et la somme de 17,4 et de 12,6 »</em>.',
+              inputType: 'number',
+              ans: '20',
+              expl: 'On traduit la phrase par l’expression : <span class="math-inline">50 − (17,4 + 12,6)</span>.<br>On commence par la parenthèse : <span class="math-inline">17,4 + 12,6 = 30</span>, puis <span class="math-inline">50 − 30 = <strong>20</strong></span>.'
+            },
+            {
+              prompt: 'Calcule : <em>« le produit de 8 par la différence de 15 et de 9,5 »</em>.',
+              inputType: 'number',
+              ans: '44',
+              expl: 'On traduit la phrase par l’expression : <span class="math-inline">8 × (15 − 9,5)</span>.<br>On calcule d’abord la différence entre parenthèses : <span class="math-inline">15 − 9,5 = 5,5</span>, puis le produit : <span class="math-inline">8 × 5,5 = <strong>44</strong></span>.'
+            }
+          ];
+          const item = MathFmt.pick(bank);
+          const isChoice = Boolean(item.choices);
+          return {
+            id: 'I3_VOC_' + Math.random().toString(36).slice(2, 6),
+            skillId: 'I3_VOCABULAIRE_OP',
+            skillLabel: 'Vocabulaire opératoire (somme, différence, produit, termes, facteurs)',
+            prompt: item.prompt,
+            inputType: isChoice ? 'choice' : 'number',
+            choices: isChoice ? MathFmt.shuffle(item.choices) : undefined,
+            answer: item.ans,
+            displayAnswer: item.ans,
+            hint: 'Addition → termes et somme ; Soustraction → termes et différence ; Multiplication → facteurs et produit.',
+            explanation: item.expl
+          };
+        },
+
+        // 2. Automatismes du BO : × 10/100/1000, × 0,1/0,01/0,001 et lien avec ÷ 10/100/1000
+        automatismesPuissancesDix() {
+          const bank = [
+            {
+              prompt: 'Calcule mentalement : <span class="math-inline">47,3 × 0,1 = ?</span>',
+              ans: '4,73',
+              expl: 'Multiplier par <strong>0,1</strong> revient à prendre le dixième (donc à diviser par 10) : on décale la virgule de 1 rang vers la gauche → <strong>4,73</strong>.'
+            },
+            {
+              prompt: 'Calcule mentalement : <span class="math-inline">620 × 0,01 = ?</span>',
+              ans: '6,2',
+              expl: 'Multiplier par <strong>0,01</strong> revient à diviser par 100 : on décale la virgule de 2 rangs vers la gauche → <span class="math-inline">6,20 = <strong>6,2</strong></span>.'
+            },
+            {
+              prompt: 'Calcule mentalement : <span class="math-inline">8,45 × 100 = ?</span>',
+              ans: '845',
+              expl: 'Multiplier par <strong>100</strong> revient à décaler la virgule de 2 rangs vers la droite → <strong>845</strong>.'
+            },
+            {
+              prompt: 'Calcule mentalement : <span class="math-inline">8,9 × 0,001 = ?</span>',
+              ans: '0,0089',
+              expl: 'Multiplier par <strong>0,001</strong> revient à diviser par 1 000 : on décale la virgule de 3 rangs vers la gauche en ajoutant des zéros → <strong>0,0089</strong>.'
+            },
+            {
+              prompt: 'Complète cette équivalence du cours : <span class="math-inline">54 × 0,1 = 54 ÷ ?</span>',
+              ans: '10',
+              expl: 'Multiplier un nombre par <strong>0,1</strong> revient exactement à le diviser par <strong>10</strong> : <span class="math-inline">54 × 0,1 = 54 ÷ 10 = 5,4</span>.'
+            }
+          ];
+          const item = MathFmt.pick(bank);
+          return {
+            id: 'I3_AUTO_' + Math.random().toString(36).slice(2, 6),
+            skillId: 'I3_AUTO_DIX',
+            skillLabel: 'Multiplier par 10, 100, 1 000 et par 0,1, 0,01, 0,001',
+            prompt: item.prompt,
+            inputType: 'number',
+            answer: item.ans,
+            displayAnswer: item.ans,
+            hint: 'Multiplier par 0,1 ; 0,01 ou 0,001 revient à diviser par 10 ; 100 ou 1 000 (on décale les chiffres vers la droite, donc la virgule vers la gauche).',
+            explanation: item.expl
+          };
+        },
+
+        // 3. Regroupements astucieux (commutativité et associativité : Méthodes 12 & 13 Monka)
+        regroupementAstucieux() {
+          const bank = [
+            {
+              prompt: 'Calcule astucieusement en regroupant les facteurs compatibles :<br><span class="math-inline">2,5 × 17,8 × 4 = ?</span>',
+              ans: '178',
+              expl: 'Pour calculer un produit, l’ordre des facteurs n’a pas d’importance :<br><span class="math-inline">2,5 × 17,8 × 4 = (2,5 × 4) × 17,8 = 10 × 17,8 = <strong>178</strong></span>.'
+            },
+            {
+              prompt: 'Calcule astucieusement en regroupant les termes compatibles :<br><span class="math-inline">36 + 14,7 + 64 + 5,3 = ?</span>',
+              ans: '120',
+              expl: 'Pour calculer une somme, on peut changer l’ordre des termes :<br><span class="math-inline">(36 + 64) + (14,7 + 5,3) = 100 + 20 = <strong>120</strong></span>.'
+            },
+            {
+              prompt: 'Calcule astucieusement :<br><span class="math-inline">0,5 × 43,6 × 2 = ?</span>',
+              ans: '43,6',
+              expl: 'On regroupe <span class="math-inline">0,5 × 2 = 1</span> :<br><span class="math-inline">(0,5 × 2) × 43,6 = 1 × 43,6 = <strong>43,6</strong></span>.'
+            },
+            {
+              prompt: 'Calcule astucieusement :<br><span class="math-inline">12,5 × 9,4 × 8 = ?</span>',
+              ans: '940',
+              expl: 'On connaît le produit remarquable <span class="math-inline">12,5 × 8 = 100</span> :<br><span class="math-inline">(12,5 × 8) × 9,4 = 100 × 9,4 = <strong>940</strong></span>.'
+            }
+          ];
+          const item = MathFmt.pick(bank);
+          return {
+            id: 'I3_AST_' + Math.random().toString(36).slice(2, 6),
+            skillId: 'I3_REGROUPEMENT',
+            skillLabel: 'Calcul astucieux (commutativité et associativité)',
+            prompt: item.prompt,
+            inputType: 'number',
+            answer: item.ans,
+            displayAnswer: item.ans,
+            hint: 'Repère les paires qui donnent 1, 10, 20 ou 100 : 2,5 × 4 = 10 ; 0,5 × 2 = 1 ; 12,5 × 8 = 100 ; 36 + 64 = 100.',
+            explanation: item.expl
+          };
+        },
+
+        // 4. Règles de priorité & parenthèses emboîtées (Règles 1, 2, 3 du cours)
+        prioritesCalcul() {
+          const bank = [
+            {
+              prompt: 'Applique la <strong>Règle 1</strong> (sans parenthèses, uniquement + et −) :<br><span class="math-inline">M = 24 − 10 + 4 = ?</span>',
+              ans: '18',
+              expl: '<strong>Règle 1 :</strong> Lorsqu’il n’y a que des additions et des soustractions, on effectue les calculs <strong>de la gauche vers la droite</strong> :<br><span class="math-inline">M = <u>24 − 10</u> + 4 = 14 + 4 = <strong>18</strong></span> (et surtout pas 24 − 14 !).'
+            },
+            {
+              prompt: 'Respecte les priorités opératoires :<br><span class="math-inline">A = 3 + 2 × 5 = ?</span>',
+              ans: '13',
+              expl: 'Dans un calcul sans parenthèses, la <strong>multiplication est prioritaire</strong> sur l’addition :<br><span class="math-inline">A = 3 + <u>2 × 5</u> = 3 + 10 = <strong>13</strong></span>.'
+            },
+            {
+              prompt: 'Calcule cette expression avec <strong>parenthèses emboîtées</strong> (Règle 3) :<br><span class="math-inline">I = 40 − (25 − (7 + 3)) = ?</span>',
+              ans: '25',
+              expl: '<strong>Règle 3 :</strong> On commence par les parenthèses les plus intérieures :<br><span class="math-inline">I = 40 − (25 − <u>(7 + 3)</u>)</span><br><span class="math-inline">I = 40 − <u>(25 − 10)</u></span><br><span class="math-inline">I = 40 − 15 = <strong>25</strong></span>.'
+            },
+            {
+              prompt: 'Calcule cette expression avec <strong>parenthèses emboîtées</strong> :<br><span class="math-inline">B = 4,5 + 2 × (8 − (3,5 + 1,5)) = ?</span>',
+              ans: '10,5',
+              expl: 'On résout étape par étape en soulignant le calcul prioritaire :<br><span class="math-inline">B = 4,5 + 2 × (8 − <u>(3,5 + 1,5)</u>)</span><br><span class="math-inline">B = 4,5 + 2 × <u>(8 − 5)</u></span><br><span class="math-inline">B = 4,5 + <u>2 × 3</u> = 4,5 + 6 = <strong>10,5</strong></span>.'
+            }
+          ];
+          const item = MathFmt.pick(bank);
+          return {
+            id: 'I3_PRI_' + Math.random().toString(36).slice(2, 6),
+            skillId: 'I3_PRIORITES',
+            skillLabel: 'Règles de priorité et parenthèses emboîtées',
+            prompt: item.prompt,
+            inputType: 'number',
+            answer: item.ans,
+            displayAnswer: item.ans,
+            hint: '1) Parenthèses les plus intérieures d’abord ; 2) Multiplications avant additions/soustractions ; 3) De gauche à droite s’il ne reste que + et −.',
+            explanation: item.expl
+          };
+        },
+
+        // 5. Algorithmes décimaux : placement de la virgule et zéros utiles
+        algorithmesDecimaux() {
+          const bank = [
+            {
+              prompt: 'On sait que <span class="math-inline">487 × 604 = 294 148</span>.<br>Sans poser l’opération, déduis-en la valeur exacte de :<br><span class="math-inline">48,7 × 6,04 = ?</span>',
+              ans: '294,148',
+              expl: 'On compte le nombre total de chiffres après la virgule dans les deux facteurs :<br>• <span class="math-inline">48,7</span> a <strong>1</strong> chiffre après la virgule<br>• <span class="math-inline">6,04</span> a <strong>2</strong> chiffres après la virgule<br>Le produit a donc <span class="math-inline">1 + 2 = <strong>3</strong></span> chiffres après la virgule : <strong>294,148</strong>.'
+            },
+            {
+              prompt: 'Calcule la différence suivante (pense au zéro utile au rang des centièmes) :<br><span class="math-inline">83,4 − 27,68 = ?</span>',
+              ans: '55,72',
+              expl: 'On aligne les virgules en écrivant <span class="math-inline">83,40 − 27,68</span>.<br>• Centièmes : <span class="math-inline">10 − 8 = 2</span> (je retiens 1)<br>• Dixièmes : <span class="math-inline">14 − 7 = 7</span> (je retiens 1)<br>• Unités et dizaines : <span class="math-inline">83 − 28 = 55</span><br>Résultat : <strong>55,72</strong>.'
+            },
+            {
+              prompt: 'Calcule la somme suivante en alignant correctement les rangs :<br><span class="math-inline">275,8 + 49,67 = ?</span>',
+              ans: '325,47',
+              expl: 'On aligne les virgules (<span class="math-inline">275,80 + 49,67</span>) :<br>• Centièmes : <span class="math-inline">0 + 7 = 7</span><br>• Dixièmes : <span class="math-inline">8 + 6 = 14</span> (je pose 4 et je retiens 1)<br>• Partie entière : <span class="math-inline">275 + 49 + 1 = 325</span><br>Résultat : <strong>325,47</strong>.'
+            }
+          ];
+          const item = MathFmt.pick(bank);
+          return {
+            id: 'I3_ALG_' + Math.random().toString(36).slice(2, 6),
+            skillId: 'I3_ALGORITHMES_DEC',
+            skillLabel: 'Addition, soustraction et multiplication de nombres décimaux',
+            prompt: item.prompt,
+            inputType: 'number',
+            answer: item.ans,
+            displayAnswer: item.ans,
+            hint: 'Pour + et −, aligne les virgules et ajoute un zéro utile. Pour ×, additionne le nombre de chiffres après la virgule des deux facteurs.',
+            explanation: item.expl
+          };
+        },
+
+        // 6. Contrôle par ordre de grandeur (compétence explicite BO)
+        ordreDeGrandeur() {
+          const bank = [
+            {
+              prompt: 'Donne un <strong>ordre de grandeur</strong> cohérent du produit :<br><span class="math-inline">48,7 × 6,04</span>',
+              choices: ['300', '30', '3 000', '55'],
+              ans: '300',
+              expl: '<span class="math-inline">48,7</span> est proche de <strong>50</strong> et <span class="math-inline">6,04</span> est proche de <strong>6</strong>.<br>Un ordre de grandeur du produit est donc <span class="math-inline">50 × 6 = <strong>300</strong></span> (le résultat exact est 294,148, ce qui confirme la cohérence).'
+            },
+            {
+              prompt: 'Un élève affirme que <span class="math-inline">19,8 × 4,9 = 970,2</span>. Sans poser le calcul, utilise un <strong>ordre de grandeur</strong> pour diagnostiquer son erreur :',
+              choices: [
+                'Faux : l’ordre de grandeur est 20 × 5 = 100, la virgule est mal placée',
+                'Vrai : 20 × 50 vaut environ 1 000',
+                'Faux : l’ordre de grandeur est 20 + 5 = 25',
+                'Vrai : il y a deux chiffres après la virgule'
+              ],
+              ans: 'Faux : l’ordre de grandeur est 20 × 5 = 100, la virgule est mal placée',
+              expl: '<span class="math-inline">19,8 ≈ 20</span> et <span class="math-inline">4,9 ≈ 5</span>, donc le produit doit être proche de <span class="math-inline">20 × 5 = <strong>100</strong></span> (la vraie valeur est 97,02).'
+            },
+            {
+              prompt: 'Donne un <strong>ordre de grandeur</strong> de la somme :<br><span class="math-inline">398,4 + 203,9 + 97,2</span>',
+              choices: ['700', '70', '7 000', '500'],
+              ans: '700',
+              expl: '<span class="math-inline">398,4 ≈ 400</span>, <span class="math-inline">203,9 ≈ 200</span> et <span class="math-inline">97,2 ≈ 100</span>.<br>Ordre de grandeur : <span class="math-inline">400 + 200 + 100 = <strong>700</strong></span>.'
+            }
+          ];
+          const item = MathFmt.pick(bank);
+          return {
+            id: 'I3_ODG_' + Math.random().toString(36).slice(2, 6),
+            skillId: 'I3_ORDRE_GRANDEUR',
+            skillLabel: 'Contrôler un résultat à l’aide d’un ordre de grandeur',
+            prompt: item.prompt,
+            inputType: 'choice',
+            choices: MathFmt.shuffle(item.choices),
+            answer: item.ans,
+            displayAnswer: item.ans,
+            hint: 'Remplace chaque nombre par un nombre entier très proche et facile à calculer mentalement (dizaine ou centaine proche).',
+            explanation: item.expl
+          };
+        }
+      },
+
+      // Étape 1 : 6 questions d'automatismes et bases
+      generateStage1() {
+        const g = this.generators;
+        return [
+          g.vocabulaireOperations(),
+          g.automatismesPuissancesDix(),
+          g.automatismesPuissancesDix(),
+          g.regroupementAstucieux(),
+          g.prioritesCalcul(),
+          g.ordreDeGrandeur()
+        ];
+      },
+
+      // Étape 2 : 8 questions d'approfondissement (parenthèses emboîtées, algorithmes décimaux, ODG)
+      generateStage2() {
+        const g = this.generators;
+        return [
+          g.vocabulaireOperations(),
+          g.automatismesPuissancesDix(),
+          g.regroupementAstucieux(),
+          g.prioritesCalcul(),
+          g.prioritesCalcul(),
+          g.algorithmesDecimaux(),
+          g.algorithmesDecimaux(),
+          g.ordreDeGrandeur()
+        ];
+      },
+
+      // Réserve pour l'étape 3 spiralaire
+      generateSpiralPool(count) {
+        const g = this.generators;
+        const fns = [
+          g.vocabulaireOperations,
+          g.automatismesPuissancesDix,
+          g.regroupementAstucieux,
+          g.prioritesCalcul,
+          g.algorithmesDecimaux,
+          g.ordreDeGrandeur
+        ];
+        const out = [];
+        for (let i = 0; i < count; i++) {
+          out.push(fns[i % fns.length].call(g));
+        }
+        return out;
+      },
+
+      // Étape 4 : Le Voyage — 1 tâche complexe en 5 paliers enchaînés (inclus le remix du coffre ficelé !)
+      generateStage4() {
+        const chestSvg = `
+          <svg viewBox="0 0 420 210" width="100%" style="max-width:420px;" xmlns="http://www.w3.org/2000/svg">
+            <!-- Pavé droit en perspective -->
+            <polygon points="80,75 250,75 310,40 140,40" fill="#FDE68A" stroke="#78350F" stroke-width="2.2"/>
+            <polygon points="80,75 250,75 250,155 80,155" fill="#F59E0B" stroke="#78350F" stroke-width="2.2"/>
+            <polygon points="250,75 310,40 310,120 250,155" fill="#D97706" stroke="#78350F" stroke-width="2.2"/>
+            <!-- Cordage rouge croisé -->
+            <polyline points="165,155 165,75 225,40" fill="none" stroke="#DC2626" stroke-width="4"/>
+            <polyline points="80,115 250,115 310,80" fill="none" stroke="#DC2626" stroke-width="4"/>
+            <!-- Nœud sur le dessus -->
+            <circle cx="195" cy="57" r="7" fill="#DC2626"/>
+            <ellipse cx="183" cy="52" rx="10" ry="5" transform="rotate(-25 183 52)" fill="none" stroke="#DC2626" stroke-width="3"/>
+            <ellipse cx="207" cy="52" rx="10" ry="5" transform="rotate(25 207 52)" fill="none" stroke="#DC2626" stroke-width="3"/>
+            <!-- Cotations -->
+            <text x="165" y="178" text-anchor="middle" font-family="Lexend, sans-serif" font-size="13" font-weight="700" fill="#132A3E">L = 0,65 m</text>
+            <text x="305" y="148" text-anchor="start" font-family="Lexend, sans-serif" font-size="13" font-weight="700" fill="#132A3E">l = 0,42 m</text>
+            <text x="320" y="85" text-anchor="start" font-family="Lexend, sans-serif" font-size="13" font-weight="700" fill="#132A3E">h = 0,28 m</text>
+          </svg>
+        `;
+
+        return [
+          {
+            id: 'I3_VOY_1',
+            skillId: 'I3_ORDRE_GRANDEUR',
+            skillLabel: 'Palier 1/5 — Estimation rapide avant d’appareiller',
+            storyContext: '⛵ <strong>Le Voyage — L’Expédition de Ravitaillement (Palier 1/5) :</strong> Avant de quitter le port, l’intendant vérifie rapidement à l’œil le coût de <strong>19 caisses</strong> de biscuits de mer vendues <strong>29,80 €</strong> pièce.',
+            prompt: 'Donne un <strong>ordre de grandeur</strong> rapide du coût de ces 19 caisses :',
+            inputType: 'choice',
+            choices: MathFmt.shuffle(['600 €', '60 €', '6 000 €', '50 €']),
+            answer: '600 €',
+            displayAnswer: '600 €',
+            hint: 'Arrondis 19 à 20 et 29,80 à 30, puis multiplie.',
+            explanation: '<span class="math-inline">19 ≈ 20</span> et <span class="math-inline">29,80 ≈ 30</span>, donc un ordre de grandeur est <span class="math-inline">20 × 30 = <strong>600 €</strong></span>.'
+          },
+          {
+            id: 'I3_VOY_2',
+            skillId: 'I3_REGROUPEMENT',
+            skillLabel: 'Palier 2/5 — Pesée astucieuse des barils d’eau douce',
+            storyContext: '🛢️ <strong>L’Expédition de Ravitaillement (Palier 2/5) :</strong> On charge 4 lots de barils dont les masses (en kg) sont : <span class="math-inline">142,7</span> ; <span class="math-inline">64,5</span> ; <span class="math-inline">57,3</span> et <span class="math-inline">35,5</span>.',
+            prompt: 'Calcule la <strong>masse totale</strong> embarquée (en kg) en regroupant astucieusement les nombres compatibles :',
+            inputType: 'number',
+            unitSuffix: 'kg',
+            answer: '300',
+            displayAnswer: '300 kg',
+            hint: 'Regroupe les dixièmes qui font 1 : 0,7 + 0,3 = 1 et 0,5 + 0,5 = 1.',
+            explanation: '<span class="math-inline">(142,7 + 57,3) + (64,5 + 35,5) = 200 + 100 = <strong>300 kg</strong></span>.'
+          },
+          {
+            id: 'I3_VOY_3',
+            skillId: 'I3_PRIORITES',
+            skillLabel: 'Palier 3/5 — Facture du fournisseur et remise',
+            storyContext: '🧾 <strong>L’Expédition de Ravitaillement (Palier 3/5) :</strong> Le fournisseur accorde une remise de <strong>18,50 €</strong> sur l’achat de <strong>6 rouleaux de toile</strong> à <strong>14,80 €</strong> l’unité, mais ajoute <strong>9,90 €</strong> de frais de livraison sur le quai.',
+            prompt: 'Calcule le montant final de la facture (en €) correspondant à l’expression :<br><span class="math-inline">(6 × 14,80 − 18,50) + 9,90</span>',
+            inputType: 'number',
+            unitSuffix: '€',
+            answer: '80,2',
+            displayAnswer: '80,20 €',
+            hint: 'Calcule d’abord 6 × 14,80 = 88,80, soustrais 18,50, puis ajoute 9,90.',
+            explanation: '<span class="math-inline">(<u>6 × 14,80</u> − 18,50) + 9,90 = <u>(88,80 − 18,50)</u> + 9,90 = 70,30 + 9,90 = <strong>80,20 €</strong></span>.'
+          },
+          {
+            id: 'I3_VOY_4',
+            skillId: 'I3_ALGORITHMES_DEC',
+            skillLabel: 'Palier 4/5 — Arrimage du coffre aux épices (Défi 3D)',
+            storyContext: '📦 <strong>L’Expédition de Ravitaillement (Palier 4/5) :</strong> Pour sécuriser le coffre aux épices (<span class="math-inline">L = 0,65 m</span>, <span class="math-inline">l = 0,42 m</span>, <span class="math-inline">h = 0,28 m</span>), un marin l’entoure d’un cordage rouge qui fait le tour complet dans les deux sens, plus <strong>55 cm</strong> pour le nœud.',
+            prompt: 'Quelle longueur totale de cordage (en <strong>mètres</strong>) est nécessaire ? (Attention au nombre de passages sur la hauteur et à l’unité du nœud !)',
+            svgHtml: chestSvg,
+            inputType: 'number',
+            unitSuffix: 'm',
+            answer: '3,81',
+            displayAnswer: '3,81 m',
+            hint: 'Le cordage passe 2 fois sur L, 2 fois sur l, et 4 fois sur h (2L + 2l + 4h), sans oublier de convertir 55 cm = 0,55 m !',
+            explanation: '• Tour complet : <span class="math-inline">2 × 0,65 + 2 × 0,42 + 4 × 0,28 = 1,30 + 0,84 + 1,12 = 3,26 m</span>.<br>• Conversion du nœud : <span class="math-inline">55 cm = 0,55 m</span>.<br>• Total : <span class="math-inline">3,26 + 0,55 = <strong>3,81 m</strong></span>.'
+          },
+          {
+            id: 'I3_VOY_5',
+            skillId: 'I3_ALGORITHMES_DEC',
+            skillLabel: 'Palier 5/5 — Bilan du coffre de bord',
+            storyContext: '💰 <strong>L’Expédition de Ravitaillement (Palier 5/5) :</strong> Le capitaine disposait d’une bourse de <strong>250 €</strong>. Il a réglé la facture de <strong>80,20 €</strong> ainsi qu’une taxe portuaire de <strong>34,95 €</strong>.',
+            prompt: 'Combien reste-t-il exactement dans la bourse du capitaine (en €) ?',
+            inputType: 'number',
+            unitSuffix: '€',
+            answer: '134,85',
+            displayAnswer: '134,85 €',
+            hint: 'Additionne d’abord les deux dépenses (80,20 + 34,95), puis soustrais ce total de 250,00.',
+            explanation: '• Total des dépenses : <span class="math-inline">80,20 + 34,95 = 115,15 €</span>.<br>• Somme restante : <span class="math-inline">250,00 − 115,15 = <strong>134,85 €</strong></span>. Toutes voiles dehors !'
+          }
+        ];
+      }
+    };
+
+    /**
+     * ========================================================================
+     * ÎLE 4 — DISTANCES, CERCLES ET DISQUES
+     * Références cours : 25Long.pdf (Partie 3), cahier_2025_6e_G1_cours.pdf, BO Cycle 3
+     * ========================================================================
+     */
+    window.ISLANDS_DATA[4] = {
+      voyageTitle: "La Balise du Phare d'Alexandrie et la Zone des Récifs",
+
+      // Helper interne pour dessiner un cercle/disque annoté proprement en SVG
+      _buildCircleSvg(opts = {}) {
+        const w = 440, h = 250, cx = 200, cy = 125, r = 82;
+        let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;" xmlns="http://www.w3.org/2000/svg">`;
+        // Disque ou cercle
+        const fill = opts.shadeDisk ? 'rgba(14, 116, 144, 0.14)' : 'none';
+        svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="#0E7490" stroke-width="2.8"/>`;
+        svg += `<text x="${cx + r + 10}" y="${cy - r + 14}" font-family="Lexend, sans-serif" font-size="15" font-style="italic" font-weight="700" fill="#0E7490">(C)</text>`;
+
+        // Segments spéciaux (diamètre, rayon, corde)
+        if (opts.showElements) {
+          // Diamètre [AB] horizontal passant par O
+          svg += `<line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="#132A3E" stroke-width="2.2"/>`;
+          // Rayon [OC]
+          const angC = -Math.PI / 3;
+          const xC = cx + r * Math.cos(angC), yC = cy + r * Math.sin(angC);
+          svg += `<line x1="${cx}" y1="${cy}" x2="${xC}" y2="${yC}" stroke="#16A34A" stroke-width="2.4"/>`;
+          // Corde [EF] ne passant pas par O
+          const xE = cx + r * Math.cos(2.3), yE = cy + r * Math.sin(2.3);
+          const xF = cx + r * Math.cos(0.75), yF = cy + r * Math.sin(0.75);
+          svg += `<line x1="${xE}" y1="${yE}" x2="${xF}" y2="${yF}" stroke="#D97706" stroke-width="2.4"/>`;
+          // Arc de cercle rouge entre C et F
+          svg += `<path d="M ${xC} ${yC} A ${r} ${r} 0 0 1 ${xF} ${yF}" fill="none" stroke="#DC2626" stroke-width="4.2"/>`;
+
+          // Points
+          const pts = [
+            { x: cx, y: cy, l: 'O', dx: -10, dy: -8 },
+            { x: cx - r, y: cy, l: 'A', dx: -14, dy: 5 },
+            { x: cx + r, y: cy, l: 'B', dx: 12, dy: 5 },
+            { x: xC, y: yC, l: 'C', dx: 10, dy: -8 },
+            { x: xE, y: yE, l: 'E', dx: -12, dy: 14 },
+            { x: xF, y: yF, l: 'F', dx: 12, dy: 14 }
+          ];
+          pts.forEach(p => {
+            svg += `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#132A3E"/>`;
+            svg += `<text x="${p.x + p.dx}" y="${p.y + p.dy}" font-family="Lexend, sans-serif" font-size="15" font-weight="800" fill="#132A3E">${p.l}</text>`;
+          });
+        }
+
+        if (opts.showPointsTest) {
+          // Point O (centre), A (intérieur), B (sur le cercle), D (extérieur) — exact exemple 25Long.pdf p.7 !
+          const pA = { x: cx - 38, y: cy - 26, l: 'A', col: '#16A34A' };
+          const pB = { x: cx + r * Math.cos(-0.45), y: cy + r * Math.sin(-0.45), l: 'B', col: '#0284C7' };
+          const pD = { x: cx + r + 36, y: cy + 32, l: 'D', col: '#DC2626' };
+
+          // Rayon témoin en pointillés
+          svg += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy + r}" stroke="#475569" stroke-width="1.8" stroke-dasharray="5,4"/>`;
+          svg += `<text x="${cx + 8}" y="${cy + r/2 + 4}" font-family="Lexend, sans-serif" font-size="13" font-weight="700" fill="#475569">R = ${opts.radius} cm</text>`;
+
+          svg += `<line x1="${cx - 4}" y1="${cy - 4}" x2="${cx + 4}" y2="${cy + 4}" stroke="#132A3E" stroke-width="2.2"/>`;
+          svg += `<line x1="${cx - 4}" y1="${cy + 4}" x2="${cx + 4}" y2="${cy - 4}" stroke="#132A3E" stroke-width="2.2"/>`;
+          svg += `<text x="${cx - 14}" y="${cy + 14}" font-family="Lexend, sans-serif" font-size="15" font-weight="800" fill="#132A3E">O</text>`;
+
+          [pA, pB, pD].forEach(p => {
+            svg += `<line x1="${p.x - 4}" y1="${p.y - 4}" x2="${p.x + 4}" y2="${p.y + 4}" stroke="${p.col}" stroke-width="2.4"/>`;
+            svg += `<line x1="${p.x - 4}" y1="${p.y + 4}" x2="${p.x + 4}" y2="${p.y - 4}" stroke="${p.col}" stroke-width="2.4"/>`;
+            svg += `<text x="${p.x + 9}" y="${p.y - 6}" font-family="Lexend, sans-serif" font-size="16" font-weight="800" fill="${p.col}">${p.l}</text>`;
+          });
+        }
+
+        svg += `</svg>`;
+        return svg;
+      },
+
+      generators: {
+        // 1. Vocabulaire précis du cercle (rayon, diamètre, corde, arc de cercle)
+        vocabulaireCercle() {
+          const fig = window.ISLANDS_DATA[4]._buildCircleSvg({ showElements: true });
+          const bank = [
+            {
+              prompt: 'Sur le cercle (C) de centre O ci-dessous, comment appelle-t-on le segment <strong>[EF]</strong> qui joint deux points du cercle sans passer par le centre O ?',
+              choices: ['Une corde', 'Un diamètre', 'Un rayon', 'Un arc de cercle'],
+              ans: 'Une corde',
+              expl: 'Un segment qui joint deux points d’un cercle s’appelle <strong>une corde</strong> (remarque : un diamètre est une corde particulière qui passe par le centre).'
+            },
+            {
+              prompt: 'Sur le cercle (C) de centre O ci-dessous, comment appelle-t-on le segment <strong>[AB]</strong> qui joint deux points du cercle en passant par le centre O ?',
+              choices: ['Un diamètre', 'Un rayon', 'Une médiatrice', 'Un arc de cercle'],
+              ans: 'Un diamètre',
+              expl: 'Le segment <strong>[AB]</strong> joint deux points du cercle et passe par le centre O : c’est <strong>un diamètre</strong> du cercle.'
+            },
+            {
+              prompt: 'Sur le cercle (C) de centre O ci-dessous, comment appelle-t-on la portion de cercle tracée en rouge entre C et F ?',
+              choices: ['Un arc de cercle', 'Une corde', 'Un rayon', 'Un disque'],
+              ans: 'Un arc de cercle',
+              expl: 'Une portion de cercle délimitée par deux points du cercle s’appelle <strong>un arc de cercle</strong>.'
+            },
+            {
+              prompt: 'Sur le cercle (C) de centre O ci-dessous, comment appelle-t-on le segment <strong>[OC]</strong> ?',
+              choices: ['Un rayon', 'Un diamètre', 'Une corde', 'Une diagonale'],
+              ans: 'Un rayon',
+              expl: 'Un segment qui joint le centre O à un point C du cercle s’appelle <strong>un rayon</strong>.'
+            }
+          ];
+          const item = MathFmt.pick(bank);
+          return {
+            id: 'I4_VOC_' + Math.random().toString(36).slice(2, 6),
+            skillId: 'I4_VOCABULAIRE_CERCLE',
+            skillLabel: 'Vocabulaire du cercle : centre, rayon, diamètre, corde, arc',
+            prompt: item.prompt,
+            svgHtml: fig,
+            inputType: 'choice',
+            choices: MathFmt.shuffle(item.choices),
+            answer: item.ans,
+            displayAnswer: item.ans,
+            hint: 'Centre ↔ point du cercle = rayon ; 2 points du cercle = corde ; corde passant par le centre = diamètre ; morceau de courbe = arc.',
+            explanation: item.expl
+          };
+        },
+
+        // 2. Relation rayon / diamètre (D = 2 × R et R = D ÷ 2)
+        rayonDiametre() {
+          const mode = MathFmt.randInt(0, 1);
+          if (mode === 0) {
+            const diam = MathFmt.pick([5, 6, 7, 9, 11, 13]);
+            const rad = MathFmt.formatDec(diam / 2);
+            return {
+              id: 'I4_RD_D2R_' + diam,
+              skillId: 'I4_RAYON_DIAMETRE',
+              skillLabel: 'Calculer le rayon à partir du diamètre (et inversement)',
+              prompt: `Pour tracer un cercle de diamètre <span class="math-inline">${diam} cm</span> au compas, quel écartement (en cm) dois-tu prendre entre la pointe et le crayon ?`,
+              inputType: 'number',
+              unitSuffix: 'cm',
+              answer: rad,
+              displayAnswer: `${rad} cm`,
+              hint: 'L’écartement du compas correspond au rayon du cercle, qui est la moitié du diamètre.',
+              explanation: `Le diamètre mesure le double du rayon, donc le rayon vaut la moitié du diamètre :<br><span class="math-inline">Rayon = ${diam} ÷ 2 = <strong>${rad} cm</strong></span>.`
+            };
+          } else {
+            const rad = MathFmt.pick([3.5, 4.2, 4.8, 6.5]);
+            const radStr = MathFmt.formatDec(rad);
+            const diamStr = MathFmt.formatDec(rad * 2);
+            return {
+              id: 'I4_RD_R2D_' + radStr,
+              skillId: 'I4_RAYON_DIAMETRE',
+              skillLabel: 'Calculer le diamètre à partir du rayon',
+              prompt: `Un cercle a pour rayon <span class="math-inline">${radStr} cm</span>. Quelle est la longueur de son diamètre (en cm) ?`,
+              inputType: 'number',
+              unitSuffix: 'cm',
+              answer: diamStr,
+              displayAnswer: `${diamStr} cm`,
+              hint: 'Le diamètre mesure le double du rayon : Diamètre = 2 × Rayon.',
+              explanation: `<span class="math-inline">Diamètre = 2 × ${radStr} = <strong>${diamStr} cm</strong></span>.`
+            };
+          }
+        },
+
+        // 3. Distinction Cercle vs Disque (méthode exacte 25Long.pdf p.7 & cahier G1)
+        cercleVsDisque() {
+          const R = MathFmt.pick([3, 4, 5]);
+          const fig = window.ISLANDS_DATA[4]._buildCircleSvg({ showPointsTest: true, shadeDisk: true, radius: R });
+          const bank = [
+            {
+              prompt: `On considère le cercle et le disque de centre O et de rayon <span class="math-inline">${R} cm</span>. Observe le point <strong>A</strong> (à l’intérieur) : quelle affirmation est <strong>vraie</strong> ?`,
+              choices: [
+                'Le point A appartient au disque, mais n’appartient pas au cercle',
+                'Le point A appartient au cercle et au disque',
+                'Le point A appartient au cercle, mais pas au disque',
+                'Le point A n’appartient ni au cercle, ni au disque'
+              ],
+              ans: 'Le point A appartient au disque, mais n’appartient pas au cercle',
+              expl: `La distance OA est strictement inférieure à ${R} cm (<span class="math-inline">OA &lt; ${R} cm</span>) : A est donc <strong>dans le disque</strong> (qui contient tous les points à une distance ≤ ${R} cm de O), mais pas sur le contour du cercle.`
+            },
+            {
+              prompt: `On considère le cercle et le disque de centre O et de rayon <span class="math-inline">${R} cm</span>. Observe le point <strong>B</strong> (sur le tracé) : quelle affirmation est <strong>vraie</strong> ?`,
+              choices: [
+                'Le point B appartient au cercle et au disque',
+                'Le point B appartient uniquement au cercle (et pas au disque)',
+                'Le point B appartient uniquement au disque (et pas au cercle)',
+                'On a OB < ' + R + ' cm'
+              ],
+              ans: 'Le point B appartient au cercle et au disque',
+              expl: `Comme <span class="math-inline">OB = ${R} cm</span>, le point B est sur le cercle, et comme le disque comprend le cercle et son intérieur (distance ≤ ${R} cm), B appartient <strong>au cercle et au disque</strong>.`
+            },
+            {
+              prompt: `Sur la figure ci-dessous (rayon <span class="math-inline">${R} cm</span>), compare les distances <span class="math-inline">OA</span>, <span class="math-inline">OB</span> et <span class="math-inline">OD</span> au rayon <span class="math-inline">${R} cm</span> :`,
+              choices: [
+                `OA < ${R} cm  ;  OB = ${R} cm  ;  OD > ${R} cm`,
+                `OA = ${R} cm  ;  OB < ${R} cm  ;  OD > ${R} cm`,
+                `OA > ${R} cm  ;  OB = ${R} cm  ;  OD < ${R} cm`,
+                `OA < ${R} cm  ;  OB > ${R} cm  ;  OD = ${R} cm`
+              ],
+              ans: `OA < ${R} cm  ;  OB = ${R} cm  ;  OD > ${R} cm`,
+              expl: `• A est à l’intérieur : <span class="math-inline">OA &lt; ${R} cm</span><br>• B est sur le cercle : <span class="math-inline">OB = ${R} cm</span><br>• D est à l’extérieur : <span class="math-inline">OD &gt; ${R} cm</span>.`
+            }
+          ];
+          const item = MathFmt.pick(bank);
+          return {
+            id: 'I4_CD_' + Math.random().toString(36).slice(2, 6),
+            skillId: 'I4_CERCLE_DISQUE',
+            skillLabel: 'Distinguer cercle (= R) et disque (≤ R) comme ensembles de points',
+            prompt: item.prompt,
+            svgHtml: fig,
+            inputType: 'choice',
+            choices: MathFmt.shuffle(item.choices),
+            answer: item.ans,
+            displayAnswer: item.ans,
+            hint: 'Le cercle est uniquement le bord (distance = R). Le disque est la surface pleine (bord + intérieur, distance ≤ R).',
+            explanation: item.expl
+          };
+        },
+
+        // 4. Définition ensembliste et problèmes de distances à un point / deux points
+        distancesEnsemblePoints() {
+          const bank = [
+            {
+              prompt: 'Comment s’appelle l’ensemble de tous les points du plan situés à exactement <strong>4,5 cm</strong> d’un point fixe M ?',
+              choices: [
+                'Le cercle de centre M et de rayon 4,5 cm',
+                'Le disque de centre M et de rayon 4,5 cm',
+                'La médiatrice du segment de longueur 4,5 cm',
+                'Le cercle de centre M et de diamètre 4,5 cm'
+              ],
+              ans: 'Le cercle de centre M et de rayon 4,5 cm',
+              expl: 'Définition du cours : le <strong>cercle</strong> de centre M et de rayon R est l’ensemble de tous les points du plan situés à la même distance R du point M.'
+            },
+            {
+              prompt: 'On place deux points A et B distants de <strong>6 cm</strong>. On trace le cercle (C₁) de centre A et de rayon <strong>4 cm</strong>, et le cercle (C₂) de centre B et de rayon <strong>4 cm</strong>.<br>Si M est un point d’intersection de (C₁) et (C₂), quelle est la longueur <span class="math-inline">MB</span> (en cm) ?',
+              inputType: 'number',
+              unitSuffix: 'cm',
+              ans: '4',
+              expl: 'Puisque M appartient au cercle (C₂) de centre B et de rayon 4 cm, la distance de M au centre B est égale au rayon : <span class="math-inline">MB = <strong>4 cm</strong></span> (on a aussi <span class="math-inline">MA = 4 cm</span>).'
+            },
+            {
+              prompt: 'Dans un cercle de centre O, [MN] est un diamètre de longueur <strong>11 cm</strong>. Quelle est la longueur <span class="math-inline">OM</span> (en cm) ?',
+              inputType: 'number',
+              unitSuffix: 'cm',
+              ans: '5,5',
+              expl: 'Le milieu d’un diamètre est le centre O du cercle (et [OM] est un rayon) : <span class="math-inline">OM = MN ÷ 2 = 11 ÷ 2 = <strong>5,5 cm</strong></span>.'
+            }
+          ];
+          const item = MathFmt.pick(bank);
+          const isChoice = Boolean(item.choices);
+          return {
+            id: 'I4_ENS_' + Math.random().toString(36).slice(2, 6),
+            skillId: 'I4_DISTANCES_ENSEMBLE',
+            skillLabel: 'Problèmes de distances à un point et intersections de cercles',
+            prompt: item.prompt,
+            inputType: isChoice ? 'choice' : 'number',
+            choices: isChoice ? MathFmt.shuffle(item.choices) : undefined,
+            unitSuffix: item.unitSuffix,
+            answer: item.ans,
+            displayAnswer: item.unitSuffix ? `${item.ans} ${item.unitSuffix}` : item.ans,
+            hint: 'Tout point situé sur un cercle de centre O et de rayon R vérifie OM = R.',
+            explanation: item.expl
+          };
+        }
+      },
+
+      // Étape 1 : 6 questions d'automatismes et vocabulaire
+      generateStage1() {
+        const g = this.generators;
+        return [
+          g.vocabulaireCercle(),
+          g.vocabulaireCercle(),
+          g.rayonDiametre(),
+          g.rayonDiametre(),
+          g.cercleVsDisque(),
+          g.distancesEnsemblePoints()
+        ];
+      },
+
+      // Étape 2 : 8 questions d'approfondissement (cercle vs disque, ensembles de points, intersections)
+      generateStage2() {
+        const g = this.generators;
+        return [
+          g.vocabulaireCercle(),
+          g.rayonDiametre(),
+          g.cercleVsDisque(),
+          g.cercleVsDisque(),
+          g.cercleVsDisque(),
+          g.distancesEnsemblePoints(),
+          g.distancesEnsemblePoints(),
+          g.vocabulaireCercle()
+        ];
+      },
+
+      // Réserve pour l'étape 3 spiralaire
+      generateSpiralPool(count) {
+        const g = this.generators;
+        const fns = [g.vocabulaireCercle, g.rayonDiametre, g.cercleVsDisque, g.distancesEnsemblePoints];
+        const out = [];
+        for (let i = 0; i < count; i++) {
+          out.push(fns[i % fns.length].call(g));
+        }
+        return out;
+      },
+
+      // Étape 4 : Le Voyage — 1 tâche complexe en 5 paliers enchaînés
+      generateStage4() {
+        const lighthouseSvg = `
+          <svg viewBox="0 0 500 250" width="100%" style="max-width:500px;" xmlns="http://www.w3.org/2000/svg">
+            <!-- Disque de portée du phare P (R = 6 milles) -->
+            <circle cx="190" cy="125" r="95" fill="rgba(14,116,144,0.12)" stroke="#0E7490" stroke-width="2.5"/>
+            <!-- Cercle de portée du phare Q -->
+            <circle cx="330" cy="125" r="75" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="6,5"/>
+            <!-- Diamètre [AB] du bassin circulaire de P -->
+            <line x1="95" y1="125" x2="285" y2="125" stroke="#132A3E" stroke-width="2"/>
+            <!-- Corde [AC] -->
+            <line x1="95" y1="125" x2="190" y2="30" stroke="#16A34A" stroke-width="2.2"/>
+            <!-- Points -->
+            <circle cx="190" cy="125" r="4" fill="#132A3E"/>
+            <text x="182" y="143" font-family="Lexend, sans-serif" font-size="14" font-weight="800" fill="#132A3E">P</text>
+            <circle cx="330" cy="125" r="4" fill="#D97706"/>
+            <text x="336" y="143" font-family="Lexend, sans-serif" font-size="14" font-weight="800" fill="#D97706">Q</text>
+            <circle cx="95" cy="125" r="3.5" fill="#132A3E"/>
+            <text x="78" y="130" font-family="Lexend, sans-serif" font-size="14" font-weight="800" fill="#132A3E">A</text>
+            <circle cx="285" cy="125" r="3.5" fill="#132A3E"/>
+            <text x="291" y="121" font-family="Lexend, sans-serif" font-size="14" font-weight="800" fill="#132A3E">B</text>
+            <circle cx="190" cy="30" r="3.5" fill="#16A34A"/>
+            <text x="190" y="21" text-anchor="middle" font-family="Lexend, sans-serif" font-size="14" font-weight="800" fill="#16A34A">C</text>
+            <!-- Navire N dans le disque de P (PN = 4,2 milles) -->
+            <circle cx="145" cy="85" r="4.5" fill="#0284C7"/>
+            <text x="132" y="80" font-family="Lexend, sans-serif" font-size="14" font-weight="800" fill="#0284C7">N</text>
+            <!-- Balise S à l'intersection des deux cercles -->
+            <circle cx="277" cy="87" r="5" fill="#DC2626"/>
+            <text x="285" y="78" font-family="Lexend, sans-serif" font-size="14" font-weight="800" fill="#DC2626">S</text>
+          </svg>
+        `;
+
+        return [
+          {
+            id: 'I4_VOY_1',
+            skillId: 'I4_RAYON_DIAMETRE',
+            skillLabel: 'Palier 1/5 — Portée du faisceau du phare P',
+            storyContext: '🏮 <strong>Le Voyage — La Balise du Phare d’Alexandrie (Palier 1/5) :</strong> Le phare principal P éclaire une zone circulaire dont le <strong>diamètre [AB] mesure 12 milles</strong> marins.',
+            prompt: 'Quel est le <strong>rayon</strong> (en milles) de la zone éclairée par le phare P ?',
+            svgHtml: lighthouseSvg,
+            inputType: 'number',
+            unitSuffix: 'milles',
+            answer: '6',
+            displayAnswer: '6 milles',
+            hint: 'Le rayon est la moitié du diamètre : Rayon = AB ÷ 2.',
+            explanation: '<span class="math-inline">Rayon = 12 ÷ 2 = <strong>6 milles</strong></span>.'
+          },
+          {
+            id: 'I4_VOY_2',
+            skillId: 'I4_CERCLE_DISQUE',
+            skillLabel: 'Palier 2/5 — Position du navire N dans la zone éclairée',
+            storyContext: '⛵ <strong>La Balise du Phare d’Alexandrie (Palier 2/5) :</strong> Ton navire N se trouve actuellement à <span class="math-inline">PN = 4,2 milles</span> du phare P (dont le rayon d’éclairage est de <span class="math-inline">6 milles</span>).',
+            prompt: 'Quelle affirmation décrit exactement la position de ton navire <strong>N</strong> ?',
+            svgHtml: lighthouseSvg,
+            inputType: 'choice',
+            choices: MathFmt.shuffle([
+              'N appartient au disque éclairé, mais n’appartient pas au cercle limite',
+              'N appartient au cercle limite et au disque éclairé',
+              'N est en dehors du disque éclairé car PN > 6 milles',
+              'N appartient au cercle limite, mais pas au disque'
+            ]),
+            answer: 'N appartient au disque éclairé, mais n’appartient pas au cercle limite',
+            displayAnswer: 'N appartient au disque éclairé, mais n’appartient pas au cercle limite',
+            hint: 'Compare PN = 4,2 milles avec le rayon R = 6 milles : 4,2 < 6.',
+            explanation: 'Comme <span class="math-inline">PN = 4,2 &lt; 6</span>, le navire N est à l’intérieur de la zone : il appartient donc <strong>au disque</strong>, mais pas au cercle limite.'
+          },
+          {
+            id: 'I4_VOY_3',
+            skillId: 'I4_VOCABULAIRE_CERCLE',
+            skillLabel: 'Palier 3/5 — Ligne de sonde [AC]',
+            storyContext: '📏 <strong>La Balise du Phare d’Alexandrie (Palier 3/5) :</strong> Les gardiens ont tendu un câble de sonde rectiligne entre deux bouées A et C situées sur le cercle limite de centre P (sans passer par P).',
+            prompt: 'Quel nom géométrique porte le segment <strong>[AC]</strong> sur le cercle de centre P ?',
+            svgHtml: lighthouseSvg,
+            inputType: 'choice',
+            choices: MathFmt.shuffle(['Une corde', 'Un diamètre', 'Un rayon', 'Un arc de cercle']),
+            answer: 'Une corde',
+            displayAnswer: 'Une corde',
+            hint: 'Un segment qui relie deux points d’un cercle sans passer par le centre s’appelle...',
+            explanation: 'Le segment [AC] relie deux points du cercle : c’est <strong>une corde</strong>.'
+          },
+          {
+            id: 'I4_VOY_4',
+            skillId: 'I4_DISTANCES_ENSEMBLE',
+            skillLabel: 'Palier 4/5 — Triangulation de la balise de sauvetage S',
+            storyContext: '🚨 <strong>La Balise du Phare d’Alexandrie (Palier 4/5) :</strong> Une balise de détresse S émet à l’intersection du cercle de centre P (rayon <strong>6 milles</strong>) et du cercle du phare secondaire Q (rayon <strong>4,5 milles</strong>).',
+            prompt: 'Quelle est la distance exacte <span class="math-inline">QS</span> entre le phare Q et la balise S (en milles) ?',
+            svgHtml: lighthouseSvg,
+            inputType: 'number',
+            unitSuffix: 'milles',
+            answer: '4,5',
+            displayAnswer: '4,5 milles',
+            hint: 'Le point S appartient au cercle de centre Q et de rayon 4,5 milles.',
+            explanation: 'Comme S appartient au cercle de centre Q et de rayon 4,5 milles, on a <span class="math-inline">QS = <strong>4,5 milles</strong></span> (et <span class="math-inline">PS = 6 milles</span>).'
+          },
+          {
+            id: 'I4_VOY_5',
+            skillId: 'I4_CERCLE_DISQUE',
+            skillLabel: 'Palier 5/5 — Évitement du haut-fond rocheux',
+            storyContext: '🪨 <strong>La Balise du Phare d’Alexandrie (Palier 5/5) :</strong> Autour de la balise S s’étend un <strong>disque de récifs dangereux</strong> de rayon <span class="math-inline">1,5 mille</span>.',
+            prompt: 'Pour contourner les récifs sans jamais entrer dans ce disque dangereux, quelle distance <span class="math-inline">SN</span> ton navire N doit-il impérativement maintenir avec la balise S ?',
+            svgHtml: lighthouseSvg,
+            inputType: 'choice',
+            choices: MathFmt.shuffle([
+              'SN > 1,5 mille (strictement supérieure à 1,5 mille)',
+              'SN ≤ 1,5 mille (inférieure ou égale à 1,5 mille)',
+              'SN = 1,5 mille exactement',
+              'SN < 1,5 mille'
+            ]),
+            answer: 'SN > 1,5 mille (strictement supérieure à 1,5 mille)',
+            displayAnswer: 'SN > 1,5 mille',
+            hint: 'Le disque contient tous les points à une distance inférieure ou égale à 1,5 mille (y compris le bord !). Pour être hors du disque, il faut donc...',
+            explanation: 'Le disque comprend le bord (<span class="math-inline">SN = 1,5</span>) et l’intérieur (<span class="math-inline">SN &lt; 1,5</span>). Pour éviter tout danger, il faut donc maintenir <span class="math-inline"><strong>SN &gt; 1,5 mille</strong></span>. Navigation réussie !'
+          }
+        ];
+      }
+    };
 
     // ==================================================================
     // DÉMARRAGE DE L'APPLICATION
