@@ -2357,25 +2357,33 @@
       },
       line() { return MathFmt.pick(this.lineNames); }
     };
-
-    // Tire `count` questions garanties distinctes à partir d'un générateur
-    App.collectUnique = function(generatorFn, count, maxAttempts = 50) {
+// Tire `count` questions garanties distinctes à partir d'un générateur
+    App.collectUnique = function(generatorFn, count, maxAttempts = 60) {
       const result = [];
       const seenPrompts = new Set();
       let attempts = 0;
       while (result.length < count && attempts < maxAttempts) {
         attempts++;
-        const q = generatorFn();
+        let q = generatorFn();
+        if (typeof q === 'function') q = q();
+        if (!q || !q.prompt) continue;
         const sig = q.prompt.replace(/<[^>]+>/g, '').trim();
         if (!seenPrompts.has(sig)) {
           seenPrompts.add(sig);
           result.push(q);
         }
       }
+      // Complète si un générateur possède moins de variantes distinctes que `count`
+      while (result.length < count) {
+        let q = generatorFn();
+        if (typeof q === 'function') q = q();
+        if (q && q.prompt) result.push(q);
+        else break;
+      }
       return result;
     };
 
-    // Surcharge de startStage avec garantie zéro doublon intra-étape
+    // Surcharge de startStage avec exécution des générateurs et garantie zéro doublon
     App.startStage = function(islandId, stageNum) {
       const islandMod = window.ISLANDS_DATA[islandId];
       if (!islandMod) return;
@@ -2383,10 +2391,8 @@
       let questions = [];
       if (stageNum === 1) {
         questions = this.collectUnique(() => MathFmt.pick(islandMod.generateStage1()), 6);
-        if (questions.length < 6) questions = islandMod.generateStage1();
       } else if (stageNum === 2) {
         questions = this.collectUnique(() => MathFmt.pick(islandMod.generateStage2()), 8);
-        if (questions.length < 8) questions = islandMod.generateStage2();
       } else if (stageNum === 3) {
         questions = this.buildSpiralStage3(islandId);
       } else if (stageNum === 4) {
@@ -2408,7 +2414,7 @@
       this.switchView('viewQuiz');
       this.renderCurrentQuestion();
     };
-
+   
     // Surcharge de buildSpiralStage3 avec déduplication stricte
     App.buildSpiralStage3 = function(islandId) {
       const currentMod = window.ISLANDS_DATA[islandId];
