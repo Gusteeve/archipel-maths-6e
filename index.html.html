@@ -1,0 +1,3161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>L'Archipel des Savoirs — Cap sur la 6ème</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --parchment-bg: #FAF5E8;
+      --parchment-card: #FFFDF8;
+      --parchment-border: #D8C9A8;
+      --lagoon-deep: #0E7490;
+      --lagoon-mid: #0284C7;
+      --lagoon-light: #E0F2FE;
+      --lagoon-sea: #BAE6FD;
+      --ink-dark: #132A3E;
+      --ink-muted: #475569;
+      --gold-accent: #D97706;
+      --gold-light: #FEF3C7;
+      --success-bg: #DCFCE7;
+      --success-border: #16A34A;
+      --success-text: #14532D;
+      --warn-bg: #FEF3C7;
+      --warn-border: #D97706;
+      --warn-text: #78350F;
+      --danger-bg: #FEE2E2;
+      --danger-border: #DC2626;
+      --danger-text: #7F1D1D;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-card: 0 6px 20px rgba(19, 42, 62, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Lexend', Verdana, Geneva, sans-serif;
+      background-color: var(--parchment-bg);
+      color: var(--ink-dark);
+      line-height: 1.65;
+      letter-spacing: 0.01em;
+      min-height: 100vh;
+    }
+
+    /* Écriture mathématique soignée (fractions empilées, exposants) */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .frac .num {
+      border-bottom: 2px solid currentColor;
+      padding: 0 5px 2px 5px;
+    }
+    .frac .den {
+      padding: 2px 5px 0 5px;
+    }
+    .math-inline {
+      font-weight: 700;
+      color: #0C4A6E;
+      background: rgba(14, 116, 144, 0.08);
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Barre supérieure */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(90deg, #0E7490 0%, #0369A1 100%);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 3px 12px rgba(14, 116, 144, 0.25);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.12rem;
+    }
+    .brand-badge {
+      background: #F59E0B;
+      color: #132A3E;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-stat {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sync-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #4ADE80;
+      display: inline-block;
+    }
+    .sync-dot.pending { background: #FBBF24; }
+    .sync-dot.offline { background: #F87171; }
+
+    /* Boutons accessibles tablettes & dys (min-height 48px) */
+    button, .btn {
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-primary {
+      background: var(--lagoon-deep);
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 #083344;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #0891B2;
+    }
+    .btn-gold {
+      background: #F59E0B;
+      color: #132A3E;
+      font-weight: 700;
+      box-shadow: 0 3px 0 #B45309;
+    }
+    .btn-gold:hover:not(:disabled) {
+      background: #FBBF24;
+    }
+    .btn-outline {
+      background: var(--parchment-card);
+      color: var(--ink-dark);
+      border-color: var(--parchment-border);
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: #F3EBD8;
+    }
+    .btn-topbar {
+      min-height: 42px;
+      padding: 6px 12px;
+      font-size: 0.88rem;
+      background: rgba(255,255,255,0.18);
+      color: #FFFFFF;
+      border-color: rgba(255,255,255,0.35);
+    }
+    .btn-topbar:hover {
+      background: rgba(255,255,255,0.28);
+    }
+
+    /* Conteneur principal */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+    }
+
+    /* Écran de connexion */
+    .login-card {
+      max-width: 540px;
+      margin: 28px auto;
+      background: var(--parchment-card);
+      border: 3px solid var(--parchment-border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .login-header h1 {
+      margin: 8px 0 4px;
+      font-size: 1.65rem;
+      color: var(--lagoon-deep);
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-size: 1.02rem;
+    }
+    select.student-select {
+      width: 100%;
+      min-height: 52px;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--lagoon-deep);
+      background: #FFFFFF;
+      color: var(--ink-dark);
+    }
+    .pin-display {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 12px 0 16px;
+    }
+    .pin-dot {
+      width: 52px;
+      height: 56px;
+      border-radius: 12px;
+      border: 3px solid var(--lagoon-deep);
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--lagoon-deep);
+    }
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 320px;
+      margin: 0 auto 18px;
+    }
+    .pin-pad button {
+      min-height: 54px;
+      font-size: 1.3rem;
+      background: #F1F5F9;
+      border: 2px solid #CBD5E1;
+      color: var(--ink-dark);
+    }
+    .pin-pad button:hover {
+      background: var(--lagoon-light);
+      border-color: var(--lagoon-deep);
+    }
+
+    /* Carte de l'archipel */
+    .map-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      background: var(--parchment-card);
+      border: 2px solid var(--parchment-border);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+    }
+    .map-wrapper {
+      background: linear-gradient(180deg, #CFFAFE 0%, #BAE6FD 50%, #A5F3FC 100%);
+      border: 4px solid #8C6D46;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow-x: auto;
+      position: relative;
+    }
+    .archipelago-svg {
+      width: 100%;
+      min-width: 820px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+    .island-node {
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .island-node:hover .island-land {
+      filter: brightness(1.06);
+    }
+    .island-node.locked {
+      cursor: not-allowed;
+      opacity: 0.78;
+    }
+
+    /* Légende sous la carte */
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--parchment-card);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--parchment-border);
+    }
+
+    /* Vue détail d'une île (4 pontons / étapes) */
+    .island-header-card {
+      background: var(--parchment-card);
+      border: 3px solid var(--parchment-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .stages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 16px;
+    }
+    .stage-card {
+      background: var(--parchment-card);
+      border: 3px solid var(--parchment-border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-card);
+    }
+    .stage-card.validated {
+      border-color: var(--success-border);
+      background: #F0FDF4;
+    }
+    .stage-card.locked {
+      opacity: 0.65;
+      background: #F1F5F9;
+    }
+    .stage-badge {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--lagoon-light);
+      color: var(--lagoon-deep);
+    }
+    .stage-card.validated .stage-badge {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    /* Vue Exercice / Défi */
+    .quiz-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .quiz-progress-bar {
+      background: var(--parchment-card);
+      border: 2px solid var(--parchment-border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .progress-track {
+      flex: 1;
+      min-width: 180px;
+      height: 14px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0E7490, #10B981);
+      transition: width 0.3s ease;
+    }
+    .question-card {
+      background: var(--parchment-card);
+      border: 3px solid var(--parchment-border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .story-banner {
+      background: #FEF3C7;
+      border-left: 5px solid #D97706;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.98rem;
+    }
+    .question-prompt {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--ink-dark);
+    }
+    .svg-stage-box {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin: 14px 0;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    /* Zone de réponse et pavé numérique intégré tablette */
+    .answer-box-wrapper {
+      margin-top: 16px;
+    }
+    .math-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .math-input {
+      flex: 1;
+      min-width: 210px;
+      min-height: 54px;
+      font-family: inherit;
+      font-size: 1.3rem;
+      font-weight: 700;
+      padding: 10px 16px;
+      border: 3px solid var(--lagoon-deep);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      color: var(--ink-dark);
+    }
+    .math-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(14, 116, 144, 0.2);
+    }
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      background: #EFE7D3;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--parchment-border);
+      max-width: 640px;
+    }
+    @media (max-width: 600px) {
+      .keypad-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    .keypad-btn {
+      min-height: 50px;
+      padding: 8px 6px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      color: var(--ink-dark);
+      border-radius: 10px;
+    }
+    .keypad-btn:hover:not(:disabled) {
+      background: var(--lagoon-light);
+      border-color: var(--lagoon-deep);
+    }
+    .keypad-btn.sym {
+      background: #E0F2FE;
+      color: #0369A1;
+      border-color: #7DD3FC;
+    }
+    .keypad-btn.del {
+      background: #FEE2E2;
+      color: #991B1B;
+      border-color: #FCA5A5;
+    }
+
+    /* QCM / Boutons de choix */
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .choice-btn {
+      min-height: 56px;
+      background: #FFFFFF;
+      border: 3px solid #CBD5E1;
+      color: var(--ink-dark);
+      font-size: 1.08rem;
+      padding: 12px 16px;
+      text-align: center;
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--lagoon-deep);
+      background: var(--lagoon-light);
+    }
+    .choice-btn.selected {
+      border-color: var(--lagoon-deep);
+      background: #BAE6FD;
+    }
+    .choice-btn.correct-highlight {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+    .choice-btn.wrong-highlight {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    /* Encadré Coup de pouce & Journal de bord */
+    .hint-box {
+      margin-top: 14px;
+      background: var(--warn-bg);
+      border: 2px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      display: none;
+    }
+    .hint-box.visible {
+      display: block;
+    }
+    .logbook-feedback {
+      margin-top: 18px;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      border: 3px solid;
+      display: none;
+    }
+    .logbook-feedback.visible {
+      display: block;
+    }
+    .logbook-feedback.is-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+    .logbook-feedback.is-wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+    .logbook-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .method-box {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink-dark);
+      border-left: 5px solid var(--lagoon-deep);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-size: 0.98rem;
+    }
+
+    /* Résumé de fin d'étape */
+    .summary-card {
+      max-width: 660px;
+      margin: 20px auto;
+      background: var(--parchment-card);
+      border: 3px solid var(--parchment-border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+    .score-circle {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      margin: 14px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 800;
+      border: 6px solid var(--lagoon-deep);
+      background: var(--lagoon-light);
+      color: var(--lagoon-deep);
+    }
+    .score-circle.passed {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #132A3E;
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- BARRE SUPÉRIEURE -->
+  <header class="topbar">
+    <div class="brand">
+      <span>🧭 L'Archipel des Savoirs</span>
+      <span class="brand-badge">6ème</span>
+    </div>
+    <div class="topbar-controls" id="topbarControls">
+      <button type="button" class="btn-topbar" id="btnToggleSound" onclick="AudioFX.toggle()">🔇 Son coupé</button>
+      <span class="pill-stat" id="syncStatusPill" style="display:none;">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncText">Synchronisé ✓</span>
+      </span>
+      <span class="pill-stat" id="playerPill" style="display:none;">
+        ⛵ <strong id="playerNameDisplay"></strong> · ⭐ <strong id="playerStarsDisplay">0</strong>
+      </span>
+      <button type="button" class="btn-topbar" id="btnLogout" style="display:none;" onclick="App.logout()">Changer d'élève</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- VUE 1 : CONNEXION ÉLÈVE -->
+    <section id="viewLogin" class="view active">
+      <div class="login-card">
+        <div class="login-header">
+          <div style="font-size: 2.6rem;">⛵🗺️</div>
+          <h1>Cap sur l'Archipel !</h1>
+          <p style="color: var(--ink-muted); margin: 0;">Choisis ton prénom dans l'équipage et saisis ton code secret à 4 chiffres.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="studentSelect">1. Ton prénom :</label>
+          <select id="studentSelect" class="student-select" onchange="App.onSelectStudent()">
+            <option value="">-- Chargement de l'équipage... --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label id="pinLabel">2. Ton code PIN à 4 chiffres :</label>
+          <div class="pin-display" id="pinDisplay">
+            <div class="pin-dot">•</div>
+            <div class="pin-dot">•</div>
+            <div class="pin-dot">•</div>
+            <div class="pin-dot">•</div>
+          </div>
+          <div class="pin-pad">
+            <button type="button" onclick="App.pressPin('1')">1</button>
+            <button type="button" onclick="App.pressPin('2')">2</button>
+            <button type="button" onclick="App.pressPin('3')">3</button>
+            <button type="button" onclick="App.pressPin('4')">4</button>
+            <button type="button" onclick="App.pressPin('5')">5</button>
+            <button type="button" onclick="App.pressPin('6')">6</button>
+            <button type="button" onclick="App.pressPin('7')">7</button>
+            <button type="button" onclick="App.pressPin('8')">8</button>
+            <button type="button" onclick="App.pressPin('9')">9</button>
+            <button type="button" class="del" onclick="App.clearPin()">Effacer</button>
+            <button type="button" onclick="App.pressPin('0')">0</button>
+            <button type="button" class="btn-primary" onclick="App.submitLogin()">OK ✓</button>
+          </div>
+        </div>
+
+        <p id="loginMessage" style="text-align:center; font-weight:700; min-height:24px; color:#B45309;"></p>
+      </div>
+    </section>
+
+    <!-- VUE 2 : CARTE DE L'ARCHIPEL (19 ÎLES) -->
+    <section id="viewMap" class="view">
+      <div class="map-toolbar">
+        <div>
+          <strong style="font-size:1.1rem; color:var(--lagoon-deep);">🗺️ Carte Maritime de la Classe</strong>
+          <span style="color:var(--ink-muted); font-size:0.92rem; display:block;">Clique sur une île ouverte pour accoster sur ses 4 pontons.</span>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn-outline" onclick="App.refreshPilotage(true)">🔄 Actualiser la carte</button>
+        </div>
+      </div>
+
+      <div class="map-wrapper">
+        <svg id="archipelagoSvg" class="archipelago-svg" viewBox="0 0 1200 760" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <div class="map-legend">
+        <span class="legend-item">🔒 Île dans la brume (fermée par le professeur)</span>
+        <span class="legend-item">🏝️ Île ouverte (pontons 0/4 à 3/4)</span>
+        <span class="legend-item">🏮 Phare allumé (île terminée 4/4)</span>
+      </div>
+    </section>
+
+    <!-- VUE 3 : PONTONS D'UNE ÎLE (4 ÉTAPES) -->
+    <section id="viewIsland" class="view">
+      <div style="margin-bottom: 14px;">
+        <button type="button" class="btn-outline" onclick="App.showMap()">← Retour à la carte de l'archipel</button>
+      </div>
+
+      <div class="island-header-card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+          <div>
+            <span class="stage-badge" id="islandPeriodBadge">Période 1</span>
+            <h2 id="islandTitle" style="margin:6px 0 4px; color:var(--lagoon-deep);">Île 1</h2>
+            <p id="islandSubtitle" style="margin:0; color:var(--ink-muted);"></p>
+          </div>
+          <div style="font-size:1.1rem; font-weight:800; color:var(--gold-accent);" id="islandStarsBadge">
+            ⭐ 0 / 4 pontons validés
+          </div>
+        </div>
+      </div>
+
+      <div class="stages-grid" id="stagesGrid"></div>
+    </section>
+
+    <!-- VUE 4 : QUESTIONNAIRE / TÂCHE COMPLEXE -->
+    <section id="viewQuiz" class="view">
+      <div class="quiz-progress-bar">
+        <button type="button" class="btn-outline" style="min-height:42px; padding:6px 12px;" onclick="App.exitStage()">← Pontons</button>
+        <div style="font-weight:700;" id="quizStageTitle">Étape 1</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="quizProgressFill" style="width:0%"></div>
+        </div>
+        <div style="font-weight:700;" id="quizCounter">Question 1 / 6</div>
+      </div>
+
+      <div class="question-card" style="margin-top: 14px;">
+        <div id="storyBanner" class="story-banner" style="display:none;"></div>
+        <div style="font-size:0.85rem; font-weight:700; color:var(--lagoon-deep); margin-bottom:6px;" id="skillTagDisplay"></div>
+        <div class="question-prompt" id="questionPrompt"></div>
+        <div class="svg-stage-box" id="questionSvgBox" style="display:none;"></div>
+
+        <!-- Zone de saisie (Pavé intégré ou Choix) -->
+        <div class="answer-box-wrapper" id="answerArea"></div>
+
+        <!-- Boutons d'action -->
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:18px; align-items:center;">
+          <button type="button" class="btn-primary" id="btnValidateAnswer" onclick="App.validateAnswer()">Valider ma réponse ✓</button>
+          <button type="button" class="btn-gold" id="btnShowHint" onclick="App.toggleHint()">💡 Coup de pouce</button>
+          <button type="button" class="btn-primary" id="btnNextQuestion" style="display:none;" onclick="App.nextQuestion()">Question suivante →</button>
+        </div>
+
+        <!-- Coup de pouce -->
+        <div class="hint-box" id="hintBox"></div>
+
+        <!-- Journal de bord (Feedback immédiat) -->
+        <div class="logbook-feedback" id="logbookFeedback">
+          <div class="logbook-title" id="logbookTitle"></div>
+          <div id="logbookAnswerLine" style="font-weight:700; margin-bottom:6px;"></div>
+          <div class="method-box" id="logbookExplanation"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 5 : BILAN DE FIN D'ÉTAPE -->
+    <section id="viewSummary" class="view">
+      <div class="summary-card">
+        <div style="font-size:2.6rem;" id="summaryEmoji">⚓</div>
+        <h2 id="summaryHeading" style="color:var(--lagoon-deep); margin:8px 0;">Étape terminée !</h2>
+        <div class="score-circle" id="summaryScoreCircle">
+          <span id="summaryScoreText">5/6</span>
+          <span style="font-size:0.85rem;" id="summaryPercentText">83 %</span>
+        </div>
+        <p id="summaryMessage" style="font-size:1.05rem; margin:14px 0;"></p>
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-top:20px;">
+          <button type="button" class="btn-outline" onclick="App.retryStage()">🔄 Recommencer l'étape</button>
+          <button type="button" class="btn-primary" onclick="App.backToIsland()">Continuer sur l'île →</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /**
+     * ========================================================================
+     * CONFIGURATION & REGISTRES GLOBAUX
+     * ========================================================================
+     */
+    // Collez ici l'URL de votre déploiement Google Apps Script (/exec) :
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwOVZ4t9cnTzZGaCAtdCc_hG0JfsPiapbQc7ziO4eRPT8nAHepQig2RBBtfwKQMrtBc/exec";
+
+    // Registre global des générateurs d'îles (alimenté par Îles 1-2 puis Îles 3-19)
+    window.ISLANDS_DATA = {};
+
+    // Métadonnées des 19 îles de la progression annuelle de 6ème (BO + Monka + Sésamath)
+    window.ISLANDS_META = [
+      { id: 1,  period: "Période 1", title: "Nombres entiers et décimaux (1/2)", short: "1. Décimaux (1/2)", x: 110, y: 630, desc: "Grands nombres, rang des chiffres, dixièmes/centièmes/millièmes et fractions décimales." },
+      { id: 2,  period: "Période 1", title: "Droites, segments et médiatrices", short: "2. Droites & Médiatrices", x: 250, y: 540, desc: "Notations [AB], (AB), [AB), appartenance ∈/∉, parallèles, perpendiculaires et médiatrice." },
+      { id: 3,  period: "Période 1", title: "Opérations (+, −, ×) et ordres de grandeur", short: "3. Opérations", x: 150, y: 410, desc: "Vocabulaire opératoire, calcul posé et contrôle par ordre de grandeur." },
+      { id: 4,  period: "Période 1", title: "Distances, cercles et disques", short: "4. Cercles & Disques", x: 320, y: 360, desc: "Centre, rayon, diamètre, corde, ensemble de points et report au compas." },
+      { id: 5,  period: "Période 2", title: "Les angles et la bissectrice", short: "5. Angles", x: 210, y: 210, desc: "Nature des angles, mesure et construction au rapporteur, bissectrice." },
+      { id: 6,  period: "Période 2", title: "Nombres entiers et décimaux (2/2)", short: "6. Décimaux (2/2)", x: 390, y: 150, desc: "Demi-droite graduée, comparaison, encadrement, intercalation et arrondis." },
+      { id: 7,  period: "Période 2", title: "Division euclidienne, décimale et durées", short: "7. Divisions & Durées", x: 540, y: 260, desc: "Critères de divisibilité, division euclidienne/décimale et conversions de durées." },
+      { id: 8,  period: "Période 2", title: "Quadrilatères particuliers", short: "8. Quadrilatères", x: 480, y: 440, desc: "Propriétés des côtés, angles et diagonales du rectangle, losange et carré." },
+      { id: 9,  period: "Période 3", title: "Les fractions (1/2) : partage et repérage", short: "9. Fractions (1/2)", x: 430, y: 620, desc: "Sens de la fraction, vocabulaire, placement sur une demi-droite graduée." },
+      { id: 10, period: "Période 3", title: "Les triangles et cercle circonscrit", short: "10. Triangles", x: 620, y: 640, desc: "Triangles particuliers, constructions, somme des angles (180°) et cercle circonscrit." },
+      { id: 11, period: "Période 3", title: "Proportionnalité et échelles", short: "11. Proportionnalité", x: 690, y: 480, desc: "Retour à l'unité, linéarité, tableaux et problèmes d'échelles." },
+      { id: 12, period: "Période 3", title: "Périmètres de polygones et du cercle", short: "12. Périmètres", x: 670, y: 310, desc: "Comparaison géométrique, périmètre d'un polygone et longueur d'un cercle." },
+      { id: 13, period: "Période 4", title: "Symétrie axiale", short: "13. Symétrie axiale", x: 640, y: 130, desc: "Construction du symétrique sur quadrillage et sur papier uni, conservation." },
+      { id: 14, period: "Période 4", title: "Les fractions (2/2) : opérations", short: "14. Fractions (2/2)", x: 830, y: 160, desc: "Fractions égales, addition de fractions et prendre une fraction d'une quantité." },
+      { id: 15, period: "Période 4", title: "Pourcentages", short: "15. Pourcentages", x: 860, y: 330, desc: "Lien avec la proportionnalité et calcul de pourcentages usuels." },
+      { id: 16, period: "Période 4", title: "Aires de figures usuelles", short: "16. Aires", x: 870, y: 500, desc: "Distinction aire/périmètre, carré, rectangle et triangle rectangle." },
+      { id: 17, period: "Période 5", title: "Organisation et gestion de données", short: "17. Données & Graphiques", x: 840, y: 650, desc: "Tableaux à double entrée, diagrammes en bâtons et circulaires." },
+      { id: 18, period: "Période 5", title: "Initiation aux probabilités", short: "18. Probabilités", x: 1040, y: 560, desc: "Échelle des probabilités entre 0 et 1, équiprobabilité et expériences aléatoires." },
+      { id: 19, period: "Période 5", title: "Solides, volumes et repérage", short: "19. Solides & Volumes", x: 1060, y: 240, desc: "Cube, pavé droit, patrons, empilement en cm³ et repérage algorithmique." }
+    ];
+
+    /**
+     * ========================================================================
+     * SYNTHÉTISEUR AUDIO MARITIME (Web Audio API — Coupé par défaut)
+     * ========================================================================
+     */
+    const AudioFX = {
+      enabled: false,
+      ctx: null,
+      toggle() {
+        this.enabled = !this.enabled;
+        const btn = document.getElementById('btnToggleSound');
+        btn.textContent = this.enabled ? '🔊 Son activé' : '🔇 Son coupé';
+        if (this.enabled) {
+          this.initCtx();
+          this.playTone(523.25, 0.12, 'sine');
+        }
+      },
+      initCtx() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playTone(freq, duration, type = 'sine', delay = 0) {
+        if (!this.enabled) return;
+        this.initCtx();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.08, this.ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(this.ctx.currentTime + delay);
+        osc.stop(this.ctx.currentTime + delay + duration);
+      },
+      success() {
+        this.playTone(523.25, 0.14, 'triangle', 0);
+        this.playTone(659.25, 0.14, 'triangle', 0.1);
+        this.playTone(783.99, 0.22, 'triangle', 0.2);
+      },
+      wrong() {
+        this.playTone(220, 0.18, 'sawtooth', 0);
+        this.playTone(185, 0.24, 'sawtooth', 0.14);
+      },
+      fanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.playTone(f, 0.2, 'triangle', i * 0.12));
+      }
+    };
+
+    /**
+     * ========================================================================
+     * UTILITAIRES MATHÉMATIQUES & FORMATAGE
+     * ========================================================================
+     */
+    const MathFmt = {
+      randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      },
+      pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      },
+      shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      },
+      // Formate un entier avec espaces réglementaires entre classes : 42 007 006 095
+      formatInt(n) {
+        return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      },
+      // Formate un décimal à la française (virgule + espaces partie entière)
+      formatDec(num, decimals = null) {
+        let s = decimals !== null ? Number(num).toFixed(decimals) : String(num);
+        if (s.includes('.')) {
+          s = s.replace(/0+$/, '').replace(/\.$/, '');
+        }
+        const parts = s.split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        return parts.length > 1 ? parts[0] + ',' + parts[1] : parts[0];
+      },
+      // Rendu HTML d'une fraction empilée
+      fracHtml(num, den) {
+        return `<span class="frac"><span class="num">${this.formatInt(num)}</span><span class="den">${this.formatInt(den)}</span></span>`;
+      },
+      // Normalise une saisie élève pour comparaison souple mais rigoureuse
+      normalize(str) {
+        return String(str || '')
+          .trim()
+          .toLowerCase()
+          .replace(/\s+/g, '')
+          .replace(/\./g, ',');
+      }
+    };
+
+    /**
+     * ========================================================================
+     * BOÎTE À OUTILS SVG RÉUTILISABLE (window.SVGTools)
+     * 1. Demi-droite graduée (statique & interactive)
+     * 2. Figure géométrique paramétrable (points, droites, segments, codages)
+     * 3. Rapporteur virtuel orientable
+     * 4. Quadrillage interactif de symétrie axiale
+     * 5. Diagrammes statistiques
+     * 6. Empilement de cubes en perspective
+     * ========================================================================
+     */
+    window.SVGTools = {
+      /**
+       * 1. Demi-droite graduée
+       * opts: { min, max, step, subDiv, points: [{label, val, color}], interactiveId }
+       */
+      numberLine(opts) {
+        const min = opts.min ?? 0;
+        const max = opts.max ?? 10;
+        const step = opts.step ?? 1;
+        const subDiv = opts.subDiv ?? 1;
+        const width = 620, height = 115, padL = 40, padR = 45;
+        const usableW = width - padL - padR;
+        const totalSteps = Math.round((max - min) / step);
+        const stepPx = usableW / totalSteps;
+
+        let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width:620px;" xmlns="http://www.w3.org/2000/svg">`;
+        // Axe principal + flèche
+        svg += `<line x1="${padL - 10}" y1="62" x2="${width - 18}" y2="62" stroke="#132A3E" stroke-width="3"/>`;
+        svg += `<polygon points="${width - 12},62 ${width - 24},55 ${width - 24},69" fill="#132A3E"/>`;
+
+        for (let i = 0; i <= totalSteps; i++) {
+          const x = padL + i * stepPx;
+          const val = +(min + i * step).toFixed(4);
+          svg += `<line x1="${x}" y1="48" x2="${x}" y2="76" stroke="#132A3E" stroke-width="2.5"/>`;
+          if (!opts.hideLabels || (opts.showLabelsAt && opts.showLabelsAt.includes(val))) {
+            svg += `<text x="${x}" y="98" text-anchor="middle" font-family="Lexend, sans-serif" font-size="14" font-weight="700" fill="#132A3E">${MathFmt.formatDec(val)}</text>`;
+          }
+          if (i < totalSteps && subDiv > 1) {
+            for (let s = 1; s < subDiv; s++) {
+              const sx = x + (s * stepPx) / subDiv;
+              svg += `<line x1="${sx}" y1="54" x2="${sx}" y2="70" stroke="#475569" stroke-width="1.5"/>`;
+            }
+          }
+        }
+
+        // Points nommés sur la demi-droite
+        (opts.points || []).forEach(pt => {
+          const px = padL + ((pt.val - min) / (max - min)) * usableW;
+          const col = pt.color || '#DC2626';
+          svg += `<circle cx="${px}" cy="62" r="6" fill="${col}" stroke="#FFFFFF" stroke-width="2"/>`;
+          svg += `<text x="${px}" y="34" text-anchor="middle" font-family="Lexend, sans-serif" font-size="16" font-weight="800" fill="${col}">${pt.label}</text>`;
+        });
+
+        // Zones cliquables si mode interactif
+        if (opts.interactive) {
+          const totalTicks = totalSteps * subDiv;
+          for (let t = 0; t <= totalTicks; t++) {
+            const tx = padL + (t / totalTicks) * usableW;
+            const tVal = +(min + (t / totalTicks) * (max - min)).toFixed(4);
+            svg += `<circle cx="${tx}" cy="62" r="11" fill="transparent" style="cursor:pointer"
+              onclick="SVGTools._selectNumberLineTick(this, ${tVal})"/>`;
+          }
+          svg += `<circle id="nlSelectedMarker" cx="-50" cy="62" r="7" fill="#0284C7" stroke="#FFFFFF" stroke-width="2"/>`;
+        }
+
+        svg += `</svg>`;
+        return svg;
+      },
+
+      _selectNumberLineTick(el, val) {
+        const marker = document.getElementById('nlSelectedMarker');
+        if (marker) marker.setAttribute('cx', el.getAttribute('cx'));
+        const inp = document.getElementById('studentAnswerInput');
+        if (inp) inp.value = MathFmt.formatDec(val);
+      },
+
+      /**
+       * 2. Figure géométrique paramétrable (conventions 6ème Monka / Sésamath)
+       * opts: {
+       *   width, height,
+       *   lines: [{x1,y1,x2,y2, label, labelPos:{x,y}, dashed, color, width}], // droites illimitées
+       *   rays: [{x1,y1,x2,y2, color}], // demi-droites [AB) : arrêtée en (x1,y1), prolongée au-delà de (x2,y2)
+       *   segments: [{x1,y1,x2,y2, label, labelPos:{x,y}, ticks: 1|2|3, dashed, color}], // segments [AB] avec traits d'arrêt
+       *   rightAngles: [{vx, vy, ax, ay, bx, by, color}], // codage petit carré angle droit
+       *   points: [{x, y, label, dx, dy, style: 'cross'|'tick', angle: 0, color}]
+       * }
+       */
+      geometryFigure(opts) {
+        const w = opts.width || 540;
+        const h = opts.height || 300;
+        let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;" xmlns="http://www.w3.org/2000/svg">`;
+
+        // Droites (d)
+        (opts.lines || []).forEach(l => {
+          const dash = l.dashed ? `stroke-dasharray="7,5"` : '';
+          svg += `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" stroke="${l.color || '#1E293B'}" stroke-width="${l.width || 2.5}" ${dash}/>`;
+          if (l.label) {
+            const lx = l.labelPos ? l.labelPos.x : l.x2 - 18;
+            const ly = l.labelPos ? l.labelPos.y : l.y2 - 10;
+            svg += `<text x="${lx}" y="${ly}" font-family="Lexend, sans-serif" font-size="16" font-style="italic" font-weight="700" fill="${l.color || '#1E293B'}">${l.label}</text>`;
+          }
+        });
+
+        // Demi-droites [AB) : petit trait d'arrêt perpendiculaire à l'origine (x1, y1)
+        (opts.rays || []).forEach(r => {
+          const col = r.color || '#0284C7';
+          svg += `<line x1="${r.x1}" y1="${r.y1}" x2="${r.x2}" y2="${r.y2}" stroke="${col}" stroke-width="2.6"/>`;
+          const ang = Math.atan2(r.y2 - r.y1, r.x2 - r.x1) + Math.PI / 2;
+          const dx = Math.cos(ang) * 7, dy = Math.sin(ang) * 7;
+          svg += `<line x1="${r.x1 - dx}" y1="${r.y1 - dy}" x2="${r.x1 + dx}" y2="${r.y1 + dy}" stroke="${col}" stroke-width="2.6"/>`;
+        });
+
+        // Segments [AB] : traits d'arrêt aux deux extrémités + codage d'égalité
+        (opts.segments || []).forEach(s => {
+          const col = s.color || '#132A3E';
+          const dash = s.dashed ? `stroke-dasharray="6,5"` : '';
+          svg += `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${col}" stroke-width="${s.width || 2.6}" ${dash}/>`;
+          const ang = Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
+          const perp = ang + Math.PI / 2;
+          const dx = Math.cos(perp) * 7, dy = Math.sin(perp) * 7;
+          if (!s.noEndTicks) {
+            svg += `<line x1="${s.x1 - dx}" y1="${s.y1 - dy}" x2="${s.x1 + dx}" y2="${s.y1 + dy}" stroke="${col}" stroke-width="2.5"/>`;
+            svg += `<line x1="${s.x2 - dx}" y1="${s.y2 - dy}" x2="${s.x2 + dx}" y2="${s.y2 + dy}" stroke="${col}" stroke-width="2.5"/>`;
+          }
+          // Codage d'égalité de longueurs (/, //, ///)
+          if (s.ticks) {
+            const mx = (s.x1 + s.x2) / 2, my = (s.y1 + s.y2) / 2;
+            const tCol = s.tickColor || '#DC2626';
+            const offsets = s.ticks === 1 ? [0] : s.ticks === 2 ? [-4, 4] : [-7, 0, 7];
+            offsets.forEach(off => {
+              const cx = mx + Math.cos(ang) * off;
+              const cy = my + Math.sin(ang) * off;
+              const slant = perp + 0.35;
+              svg += `<line x1="${cx - Math.cos(slant)*8}" y1="${cy - Math.sin(slant)*8}" x2="${cx + Math.cos(slant)*8}" y2="${cy + Math.sin(slant)*8}" stroke="${tCol}" stroke-width="2.4"/>`;
+            });
+          }
+          if (s.label) {
+            const mx = s.labelPos ? s.labelPos.x : (s.x1 + s.x2) / 2;
+            const my = s.labelPos ? s.labelPos.y : (s.y1 + s.y2) / 2 - 12;
+            svg += `<text x="${mx}" y="${my}" text-anchor="middle" font-family="Lexend, sans-serif" font-size="15" font-weight="700" fill="${col}">${s.label}</text>`;
+          }
+        });
+
+        // Codages d'angle droit (petit carré)
+        (opts.rightAngles || []).forEach(ra => {
+          const size = ra.size || 14;
+          const u1x = (ra.ax - ra.vx) / Math.hypot(ra.ax - ra.vx, ra.ay - ra.vy);
+          const u1y = (ra.ay - ra.vy) / Math.hypot(ra.ax - ra.vx, ra.ay - ra.vy);
+          const u2x = (ra.bx - ra.vx) / Math.hypot(ra.bx - ra.vx, ra.by - ra.vy);
+          const u2y = (ra.by - ra.vy) / Math.hypot(ra.bx - ra.vx, ra.by - ra.vy);
+          const p1x = ra.vx + u1x * size, p1y = ra.vy + u1y * size;
+          const p2x = p1x + u2x * size,  p2y = p1y + u2y * size;
+          const p3x = ra.vx + u2x * size, p3y = ra.vy + u2y * size;
+          const col = ra.color || '#16A34A';
+          svg += `<polygon points="${ra.vx},${ra.vy} ${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y}" fill="rgba(22,163,74,0.18)" stroke="${col}" stroke-width="2"/>`;
+        });
+
+        // Points (croix × pour point isolé, petit trait perpendiculaire | pour point sur droite/segment)
+        (opts.points || []).forEach(p => {
+          const col = p.color || '#132A3E';
+          if (p.style === 'tick') {
+            const rad = ((p.angle || 0) + 90) * Math.PI / 180;
+            const dx = Math.cos(rad) * 7, dy = Math.sin(rad) * 7;
+            svg += `<line x1="${p.x - dx}" y1="${p.y - dy}" x2="${p.x + dx}" y2="${p.y + dy}" stroke="${col}" stroke-width="2.6"/>`;
+          } else {
+            svg += `<line x1="${p.x - 5}" y1="${p.y - 5}" x2="${p.x + 5}" y2="${p.y + 5}" stroke="${col}" stroke-width="2.4"/>`;
+            svg += `<line x1="${p.x - 5}" y1="${p.y + 5}" x2="${p.x + 5}" y2="${p.y - 5}" stroke="${col}" stroke-width="2.4"/>`;
+          }
+          if (p.label) {
+            svg += `<text x="${p.x + (p.dx ?? 0)}" y="${p.y + (p.dy ?? -12)}" text-anchor="middle" font-family="Lexend, sans-serif" font-size="17" font-weight="800" fill="${col}">${p.label}</text>`;
+          }
+        });
+
+        svg += `</svg>`;
+        return svg;
+      },
+
+      /**
+       * 3. Rapporteur virtuel orientable (0° à 180°)
+       */
+      protractor(opts = {}) {
+        const cx = 220, cy = 200, r = 170;
+        const targetAngle = opts.angle ?? 60;
+        const rot = opts.rotation ?? 0;
+        let svg = `<svg viewBox="0 0 440 230" width="100%" style="max-width:440px;" xmlns="http://www.w3.org/2000/svg">`;
+        // Côtés de l'angle à mesurer
+        const rad = (targetAngle * Math.PI) / 180;
+        svg += `<line x1="${cx}" y1="${cy}" x2="${cx + 185}" y2="${cy}" stroke="#132A3E" stroke-width="3"/>`;
+        svg += `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(rad)*185}" y2="${cy - Math.sin(rad)*185}" stroke="#DC2626" stroke-width="3"/>`;
+        // Corps du rapporteur semi-circulaire translucide
+        svg += `<g transform="rotate(${rot} ${cx} ${cy})">`;
+        svg += `<path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy} Z" fill="rgba(14,116,144,0.12)" stroke="#0E7490" stroke-width="2"/>`;
+        for (let deg = 0; deg <= 180; deg += 5) {
+          const a = (deg * Math.PI) / 180;
+          const isMajor = deg % 10 === 0;
+          const rIn = isMajor ? r - 14 : r - 8;
+          svg += `<line x1="${cx + Math.cos(a)*rIn}" y1="${cy - Math.sin(a)*rIn}" x2="${cx + Math.cos(a)*r}" y2="${cy - Math.sin(a)*r}" stroke="#0E7490" stroke-width="${isMajor ? 1.6 : 1}"/>`;
+          if (deg % 20 === 0) {
+            svg += `<text x="${cx + Math.cos(a)*(r - 26)}" y="${cy - Math.sin(a)*(r - 26) + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#0C4A6E">${deg}°</text>`;
+          }
+        }
+        svg += `<circle cx="${cx}" cy="${cy}" r="4" fill="#0E7490"/>`;
+        svg += `</g></svg>`;
+        return svg;
+      },
+
+      /**
+       * 4. Quadrillage interactif de symétrie axiale
+       */
+      symmetryGrid(opts = {}) {
+        const cols = opts.cols || 10, rows = opts.rows || 8, cell = 34;
+        const axisCol = opts.axisCol || 5;
+        const givenCells = opts.givenCells || [[2,2],[3,2],[3,3],[2,4]];
+        const w = cols * cell, h = rows * cell;
+        let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;" xmlns="http://www.w3.org/2000/svg">`;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const isGiven = givenCells.some(g => g[0] === c && g[1] === r);
+            const fill = isGiven ? '#0284C7' : '#FFFFFF';
+            svg += `<rect x="${c*cell}" y="${r*cell}" width="${cell}" height="${cell}" fill="${fill}" stroke="#CBD5E1" stroke-width="1"
+              data-cell="${c},${r}" style="cursor:${c >= axisCol ? 'pointer' : 'default'}"
+              onclick="SVGTools._toggleSymCell(this, ${c >= axisCol})"/>`;
+          }
+        }
+        // Axe de symétrie vertical (d)
+        svg += `<line x1="${axisCol*cell}" y1="0" x2="${axisCol*cell}" y2="${h}" stroke="#DC2626" stroke-width="4"/>`;
+        svg += `</svg>`;
+        return svg;
+      },
+
+      _toggleSymCell(el, allowed) {
+        if (!allowed) return;
+        const active = el.getAttribute('data-selected') === '1';
+        el.setAttribute('data-selected', active ? '0' : '1');
+        el.setAttribute('fill', active ? '#FFFFFF' : '#F59E0B');
+        const all = Array.from(el.parentNode.querySelectorAll('[data-selected="1"]'))
+          .map(n => n.getAttribute('data-cell')).sort().join(';');
+        const inp = document.getElementById('studentAnswerInput');
+        if (inp) inp.value = all;
+      },
+
+      /**
+       * 5. Diagramme statistique (bâtons)
+       */
+      statChart(opts = {}) {
+        const labels = opts.labels || ['A', 'B', 'C', 'D'];
+        const values = opts.values || [4, 7, 5, 9];
+        const maxVal = Math.max(...values, 10);
+        const w = 460, h = 230, padL = 45, padB = 38, padT = 20;
+        const chartH = h - padB - padT;
+        const barW = Math.min(48, (w - padL - 30) / labels.length - 16);
+        let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;" xmlns="http://www.w3.org/2000/svg">`;
+        svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h - padB}" stroke="#132A3E" stroke-width="2"/>`;
+        svg += `<line x1="${padL}" y1="${h - padB}" x2="${w - 15}" y2="${h - padB}" stroke="#132A3E" stroke-width="2"/>`;
+        values.forEach((v, idx) => {
+          const bh = (v / maxVal) * chartH;
+          const bx = padL + 20 + idx * ((w - padL - 30) / labels.length);
+          const by = h - padB - bh;
+          svg += `<rect x="${bx}" y="${by}" width="${barW}" height="${bh}" fill="#0E7490" rx="4"/>`;
+          svg += `<text x="${bx + barW/2}" y="${by - 6}" text-anchor="middle" font-size="13" font-weight="700" fill="#132A3E">${v}</text>`;
+          svg += `<text x="${bx + barW/2}" y="${h - 14}" text-anchor="middle" font-size="13" font-weight="700" fill="#132A3E">${labels[idx]}</text>`;
+        });
+        svg += `</svg>`;
+        return svg;
+      },
+
+      /**
+       * 6. Empilement de cubes unités (1 cm³) en perspective isométrique
+       */
+      cubeStack(opts = {}) {
+        // grid[y][x] = hauteur en cubes
+        const grid = opts.grid || [[2, 1], [1, 1]];
+        const s = 26;
+        const ox = 200, oy = 140;
+        const iso = (x, y, z) => [
+          ox + (x - y) * s * 0.866,
+          oy + (x + y) * s * 0.5 - z * s
+        ];
+        let svg = `<svg viewBox="0 0 400 240" width="100%" style="max-width:400px;" xmlns="http://www.w3.org/2000/svg">`;
+        for (let y = 0; y < grid.length; y++) {
+          for (let x = 0; x < grid[y].length; x++) {
+            const h = grid[y][x];
+            for (let z = 0; z < h; z++) {
+              const p001 = iso(x, y, z + 1), p101 = iso(x + 1, y, z + 1);
+              const p111 = iso(x + 1, y + 1, z + 1), p011 = iso(x, y + 1, z + 1);
+              const p100 = iso(x + 1, y, z), p110 = iso(x + 1, y + 1, z), p010 = iso(x, y + 1, z);
+              svg += `<polygon points="${p001} ${p101} ${p111} ${p011}" fill="#38BDF8" stroke="#0C4A6E" stroke-width="1.4"/>`;
+              svg += `<polygon points="${p011} ${p111} ${p110} ${p010}" fill="#0284C7" stroke="#0C4A6E" stroke-width="1.4"/>`;
+              svg += `<polygon points="${p101} ${p100} ${p110} ${p111}" fill="#0369A1" stroke="#0C4A6E" stroke-width="1.4"/>`;
+            }
+          }
+        }
+        svg += `</svg>`;
+        return svg;
+      }
+    };
+
+    /**
+     * ========================================================================
+     * MOTEUR PRINCIPAL DE L'APPLICATION (App)
+     * ========================================================================
+     */
+    const App = {
+      roster: [],
+      pilotage: { 1: true, 2: true }, // Îles 1 & 2 ouvertes par défaut en mode local
+      currentUser: null,
+      pinBuffer: '',
+      syncQueue: [],
+      pollTimer: null,
+
+      // État de session en cours (sauvegardé question par question dans localStorage)
+      session: null,
+
+      init() {
+        this.loadLocalCache();
+        this.fetchInitialData();
+        this.setupKeyboardSupport();
+      },
+
+      showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(this._toastT);
+        this._toastT = setTimeout(() => el.classList.remove('show'), 2800);
+      },
+
+      setSyncState(state, label) {
+        const pill = document.getElementById('syncStatusPill');
+        const dot = document.getElementById('syncDot');
+        const txt = document.getElementById('syncText');
+        pill.style.display = 'inline-flex';
+        dot.className = 'sync-dot' + (state === 'pending' ? ' pending' : state === 'offline' ? ' offline' : '');
+        txt.textContent = label;
+      },
+
+      loadLocalCache() {
+        try {
+          const savedPilotage = localStorage.getItem('archipel_pilotage');
+          if (savedPilotage) this.pilotage = Object.assign(this.pilotage, JSON.parse(savedPilotage));
+          const savedRoster = localStorage.getItem('archipel_roster');
+          if (savedRoster) this.roster = JSON.parse(savedRoster);
+          const savedOutbox = localStorage.getItem('archipel_outbox');
+          if (savedOutbox) this.syncQueue = JSON.parse(savedOutbox);
+        } catch (e) {}
+      },
+
+      async fetchInitialData() {
+        if (!APPS_SCRIPT_URL) {
+          // Mode démonstration autonome si APPS_SCRIPT_URL n'est pas encore renseignée
+          if (!this.roster.length) {
+            this.roster = [
+              { prenom: 'Alice', hasPin: false, totalEtoiles: 0 },
+              { prenom: 'Bilal', hasPin: false, totalEtoiles: 0 },
+              { prenom: 'Chloé', hasPin: false, totalEtoiles: 0 },
+              { prenom: 'Élève Démo', hasPin: false, totalEtoiles: 0 }
+            ];
+          }
+          this.populateStudentSelect();
+          this.setSyncState('offline', 'Mode local (Sheets non relié)');
+          return;
+        }
+
+        try {
+          const res = await fetch(APPS_SCRIPT_URL + '?action=init');
+          const data = await res.json();
+          if (data.ok) {
+            this.pilotage = data.pilotage || this.pilotage;
+            this.roster = data.roster || this.roster;
+            localStorage.setItem('archipel_pilotage', JSON.stringify(this.pilotage));
+            localStorage.setItem('archipel_roster', JSON.stringify(this.roster));
+            this.populateStudentSelect();
+            this.setSyncState('ok', 'Connecté ✓');
+          }
+        } catch (err) {
+          this.populateStudentSelect();
+          this.setSyncState('offline', 'Hors-ligne (sauvegarde locale)');
+        }
+      },
+
+      populateStudentSelect() {
+        const sel = document.getElementById('studentSelect');
+        sel.innerHTML = '<option value="">-- Choisis ton prénom --</option>';
+        this.roster.forEach(st => {
+          const opt = document.createElement('option');
+          opt.value = st.prenom;
+          opt.textContent = st.prenom + (st.hasPin ? ' 🔒' : ' ✨ (1ère connexion)');
+          sel.appendChild(opt);
+        });
+      },
+
+      onSelectStudent() {
+        this.clearPin();
+        const prenom = document.getElementById('studentSelect').value;
+        const st = this.roster.find(s => s.prenom === prenom);
+        const lbl = document.getElementById('pinLabel');
+        if (!st) {
+          lbl.textContent = '2. Ton code PIN à 4 chiffres :';
+        } else if (!st.hasPin && !localStorage.getItem('archipel_pin_' + prenom)) {
+          lbl.textContent = '2. Choisis un nouveau code PIN à 4 chiffres :';
+        } else {
+          lbl.textContent = '2. Saisis ton code PIN à 4 chiffres :';
+        }
+      },
+
+      pressPin(digit) {
+        if (this.pinBuffer.length >= 4) return;
+        this.pinBuffer += digit;
+        AudioFX.playTone(440 + this.pinBuffer.length * 60, 0.06, 'sine');
+        this.renderPinDots();
+      },
+
+      clearPin() {
+        this.pinBuffer = '';
+        this.renderPinDots();
+        document.getElementById('loginMessage').textContent = '';
+      },
+
+      renderPinDots() {
+        const dots = document.querySelectorAll('#pinDisplay .pin-dot');
+        dots.forEach((d, idx) => {
+          d.textContent = idx < this.pinBuffer.length ? '●' : '•';
+        });
+      },
+
+      // Hash simple déterministe (FNV-1a 32-bit hex) pour le code PIN
+      hashPin(prenom, pin) {
+        const str = prenom.toLowerCase().trim() + ':' + pin;
+        let h = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        return ('00000000' + (h >>> 0).toString(16)).slice(-8);
+      },
+
+      async submitLogin() {
+        const prenom = document.getElementById('studentSelect').value;
+        const msgEl = document.getElementById('loginMessage');
+        if (!prenom) {
+          msgEl.textContent = 'Sélectionne d’abord ton prénom dans la liste.';
+          return;
+        }
+        if (this.pinBuffer.length !== 4) {
+          msgEl.textContent = 'Le code PIN doit contenir exactement 4 chiffres.';
+          return;
+        }
+
+        const pinHash = this.hashPin(prenom, this.pinBuffer);
+        msgEl.textContent = 'Vérification du carnet de bord...';
+
+        // Vérification locale immédiate si déjà enregistré sur cette tablette
+        const localPin = localStorage.getItem('archipel_pin_' + prenom);
+        const localProfileRaw = localStorage.getItem('archipel_profile_' + prenom);
+
+        if (APPS_SCRIPT_URL) {
+          try {
+            const res = await fetch(APPS_SCRIPT_URL, {
+              method: 'POST',
+              body: JSON.stringify({ action: 'login', prenom, pinHash })
+            });
+            const data = await res.json();
+            if (!data.ok) {
+              msgEl.textContent = data.error || 'Code PIN incorrect.';
+              AudioFX.wrong();
+              return;
+            }
+            if (data.pilotage) {
+              this.pilotage = data.pilotage;
+              localStorage.setItem('archipel_pilotage', JSON.stringify(this.pilotage));
+            }
+            localStorage.setItem('archipel_pin_' + prenom, pinHash);
+            const serverProfile = this.parseStudentProfile(prenom, pinHash, data.student);
+            const localProfile = localProfileRaw ? JSON.parse(localProfileRaw) : null;
+            // Fusionne en gardant le meilleur avancement (local vs serveur)
+            this.currentUser = this.mergeProfiles(localProfile, serverProfile);
+            this.saveUserLocal();
+            this.setSyncState('ok', 'Synchronisé ✓');
+          } catch (e) {
+            // Repli hors-ligne si le réseau coupe
+            if (localPin && localPin !== pinHash) {
+              msgEl.textContent = 'Code PIN incorrect (mode hors-ligne).';
+              AudioFX.wrong();
+              return;
+            }
+            localStorage.setItem('archipel_pin_' + prenom, pinHash);
+            this.currentUser = localProfileRaw
+              ? JSON.parse(localProfileRaw)
+              : this.createEmptyProfile(prenom, pinHash);
+            this.setSyncState('offline', 'Mode hors-ligne');
+          }
+        } else {
+          if (localPin && localPin !== pinHash) {
+            msgEl.textContent = 'Code PIN incorrect.';
+            AudioFX.wrong();
+            return;
+          }
+          localStorage.setItem('archipel_pin_' + prenom, pinHash);
+          this.currentUser = localProfileRaw
+            ? JSON.parse(localProfileRaw)
+            : this.createEmptyProfile(prenom, pinHash);
+        }
+
+        AudioFX.success();
+        this.onLoggedIn();
+      },
+
+      createEmptyProfile(prenom, pinHash) {
+        return {
+          prenom,
+          pinHash,
+          islands: {},      // { "1": { stages: { "1": { validated: true, bestScore: 6, total: 6 } } } }
+          failedSkills: {}, // { "I1_NOMBRE_DE": 2 }
+          activeSession: null
+        };
+      },
+
+      parseStudentProfile(prenom, pinHash, st) {
+        let parsed = {};
+        try { parsed = JSON.parse(st.dataJson || '{}'); } catch (e) {}
+        return {
+          prenom,
+          pinHash,
+          islands: parsed.islands || {},
+          failedSkills: parsed.failedSkills || {},
+          activeSession: parsed.activeSession || null
+        };
+      },
+
+      mergeProfiles(localP, serverP) {
+        if (!localP) return serverP;
+        const merged = this.createEmptyProfile(serverP.prenom, serverP.pinHash);
+        const allIds = new Set([...Object.keys(localP.islands || {}), ...Object.keys(serverP.islands || {})]);
+        allIds.forEach(id => {
+          merged.islands[id] = { stages: {} };
+          for (let s = 1; s <= 4; s++) {
+            const ls = localP.islands?.[id]?.stages?.[s];
+            const ss = serverP.islands?.[id]?.stages?.[s];
+            if (ls || ss) {
+              merged.islands[id].stages[s] = {
+                validated: Boolean(ls?.validated || ss?.validated),
+                bestScore: Math.max(ls?.bestScore || 0, ss?.bestScore || 0),
+                total: ls?.total || ss?.total || 0
+              };
+            }
+          }
+        });
+        merged.failedSkills = Object.assign({}, serverP.failedSkills, localP.failedSkills);
+        merged.activeSession = localP.activeSession || serverP.activeSession || null;
+        return merged;
+      },
+
+      saveUserLocal() {
+        if (!this.currentUser) return;
+        localStorage.setItem('archipel_profile_' + this.currentUser.prenom, JSON.stringify(this.currentUser));
+        this.updateHeaderStats();
+      },
+
+      computeStats() {
+        let totalStars = 0;
+        const completedIslands = [];
+        for (let i = 1; i <= 19; i++) {
+          const stg = this.currentUser?.islands?.[i]?.stages || {};
+          let count = 0;
+          for (let s = 1; s <= 4; s++) {
+            if (stg[s]?.validated) count++;
+          }
+          totalStars += count;
+          if (count === 4) completedIslands.push(i);
+        }
+        const weakSkills = Object.entries(this.currentUser?.failedSkills || {})
+          .filter(([, cnt]) => cnt > 0)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 6)
+          .map(([k]) => k);
+
+        return {
+          totalStars,
+          ilesValideesStr: completedIslands.length ? '|' + completedIslands.join('|') + '|' : '',
+          notionsARevoirStr: weakSkills.join(', ')
+        };
+      },
+
+      updateHeaderStats() {
+        if (!this.currentUser) return;
+        const stats = this.computeStats();
+        document.getElementById('playerPill').style.display = 'inline-flex';
+        document.getElementById('btnLogout').style.display = 'inline-flex';
+        document.getElementById('playerNameDisplay').textContent = this.currentUser.prenom;
+        document.getElementById('playerStarsDisplay').textContent = stats.totalStars;
+      },
+
+      onLoggedIn() {
+        this.updateHeaderStats();
+        this.flushOutbox();
+        this.startBackgroundPolling();
+
+        // Reprise automatique si l'élève a été interrompu par la sonnerie en pleine étape !
+        if (this.currentUser.activeSession && this.currentUser.activeSession.questions?.length) {
+          this.session = this.currentUser.activeSession;
+          this.showToast('Reprise de ton étape en cours !');
+          this.switchView('viewQuiz');
+          this.renderCurrentQuestion();
+        } else {
+          this.showMap();
+        }
+      },
+
+      logout() {
+        clearTimeout(this.pollTimer);
+        this.currentUser = null;
+        this.session = null;
+        this.clearPin();
+        document.getElementById('playerPill').style.display = 'none';
+        document.getElementById('btnLogout').style.display = 'none';
+        document.getElementById('syncStatusPill').style.display = 'none';
+        this.switchView('viewLogin');
+      },
+
+      switchView(viewId) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      /**
+       * Synchronisation hybride : file d'attente Outbox + envoi Google Sheets
+       */
+      enqueueSync() {
+        if (!this.currentUser) return;
+        const stats = this.computeStats();
+        const payload = {
+          action: 'sync',
+          prenom: this.currentUser.prenom,
+          pinHash: this.currentUser.pinHash,
+          totalEtoiles: stats.totalStars,
+          ilesValidees: stats.ilesValideesStr,
+          notionsARevoir: stats.notionsARevoirStr,
+          dataJson: JSON.stringify({
+            islands: this.currentUser.islands,
+            failedSkills: this.currentUser.failedSkills,
+            activeSession: this.currentUser.activeSession
+          })
+        };
+        // Remplace l'élément en attente pour le même élève
+        this.syncQueue = this.syncQueue.filter(item => item.prenom !== payload.prenom);
+        this.syncQueue.push(payload);
+        localStorage.setItem('archipel_outbox', JSON.stringify(this.syncQueue));
+        this.setSyncState('pending', 'Envoi en cours...');
+        this.flushOutbox();
+      },
+
+      async flushOutbox() {
+        if (!APPS_SCRIPT_URL) {
+          this.setSyncState('offline', 'Sauvegardé sur tablette ✓');
+          return;
+        }
+        if (!this.syncQueue.length) {
+          this.setSyncState('ok', 'Synchronisé ✓');
+          return;
+        }
+
+        const nextItem = this.syncQueue[0];
+        try {
+          const res = await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify(nextItem)
+          });
+          const data = await res.json();
+          if (data.ok) {
+            this.syncQueue.shift();
+            localStorage.setItem('archipel_outbox', JSON.stringify(this.syncQueue));
+            if (data.pilotage) {
+              this.pilotage = data.pilotage;
+              localStorage.setItem('archipel_pilotage', JSON.stringify(this.pilotage));
+            }
+            this.setSyncState('ok', 'Synchronisé ✓');
+            if (this.syncQueue.length) this.flushOutbox();
+          } else {
+            this.setSyncState('pending', 'En attente de synchro');
+          }
+        } catch (err) {
+          this.setSyncState('offline', 'Hors-ligne (file conservée)');
+        }
+      },
+
+      /**
+       * Vérification des îles ouvertes toutes les 75s (+ décalage aléatoire 0-8s)
+       */
+      startBackgroundPolling() {
+        clearTimeout(this.pollTimer);
+        const jitter = Math.floor(Math.random() * 8000);
+        this.pollTimer = setTimeout(async () => {
+          await this.refreshPilotage(false);
+          if (this.currentUser) this.startBackgroundPolling();
+        }, 75000 + jitter);
+      },
+
+      async refreshPilotage(manual = false) {
+        if (!APPS_SCRIPT_URL) {
+          if (manual) this.showToast('Carte actualisée (mode local).');
+          return;
+        }
+        try {
+          const res = await fetch(APPS_SCRIPT_URL + '?action=pilotage');
+          const data = await res.json();
+          if (data.ok && data.pilotage) {
+            this.pilotage = data.pilotage;
+            localStorage.setItem('archipel_pilotage', JSON.stringify(this.pilotage));
+            if (document.getElementById('viewMap').classList.contains('active')) {
+              this.renderMap();
+            }
+            if (manual) this.showToast('Carte de l’archipel actualisée ✓');
+          }
+        } catch (e) {
+          if (manual) this.showToast('Impossible de joindre Google Sheets (hors-ligne).');
+        }
+      },
+
+      /**
+       * ====================================================================
+       * RENDU DE LA CARTE DE L'ARCHIPEL (19 ÎLES + ROUTES + PHARES + BRUME)
+       * ====================================================================
+       */
+      showMap() {
+        this.switchView('viewMap');
+        this.renderMap();
+      },
+
+      getIslandProgress(islandId) {
+        const stg = this.currentUser?.islands?.[islandId]?.stages || {};
+        let done = 0;
+        for (let s = 1; s <= 4; s++) {
+          if (stg[s]?.validated) done++;
+        }
+        return done;
+      },
+
+      renderMap() {
+        const svg = document.getElementById('archipelagoSvg');
+        let html = `
+          <defs>
+            <radialGradient id="islandGrad" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#86EFAC"/>
+              <stop offset="65%" stop-color="#22C55E"/>
+              <stop offset="100%" stop-color="#FDE68A"/>
+            </radialGradient>
+            <radialGradient id="islandDoneGrad" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#FDE047"/>
+              <stop offset="60%" stop-color="#4ADE80"/>
+              <stop offset="100%" stop-color="#F59E0B"/>
+            </radialGradient>
+            <filter id="fogBlur" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="4"/>
+            </filter>
+          </defs>
+        `;
+
+        // Vagues décoratives et Rose des Vents
+        html += `
+          <g opacity="0.35" stroke="#0284C7" stroke-width="2" fill="none">
+            <path d="M 60 120 Q 85 110 110 120 T 160 120" />
+            <path d="M 960 90 Q 985 80 1010 90 T 1060 90" />
+            <path d="M 520 710 Q 545 700 570 710 T 620 710" />
+            <path d="M 980 690 Q 1005 680 1030 690 T 1080 690" />
+          </g>
+          <!-- Rose des vents -->
+          <g transform="translate(95, 95)">
+            <circle cx="0" cy="0" r="44" fill="#FFFDF8" stroke="#8C6D46" stroke-width="3"/>
+            <polygon points="0,-36 8,-8 36,0 8,8 0,36 -8,8 -36,0 -8,-8" fill="#0E7490"/>
+            <polygon points="0,-36 8,-8 0,0" fill="#F59E0B"/>
+            <text x="0" y="-48" text-anchor="middle" font-size="13" font-weight="800" fill="#132A3E">N</text>
+            <text x="0" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#132A3E">S</text>
+            <text x="53" y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#132A3E">E</text>
+            <text x="-53" y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#132A3E">O</text>
+          </g>
+        `;
+
+        // Routes maritimes reliant les îles 1 -> 19
+        for (let i = 0; i < window.ISLANDS_META.length - 1; i++) {
+          const a = window.ISLANDS_META[i];
+          const b = window.ISLANDS_META[i + 1];
+          const aDone = this.getIslandProgress(a.id) === 4;
+          const strokeCol = aDone ? '#D97706' : '#0369A1';
+          const opacity = aDone ? '0.95' : '0.32';
+          const width = aDone ? '4.5' : '3';
+          html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"
+            stroke="${strokeCol}" stroke-width="${width}" stroke-dasharray="9,7" opacity="${opacity}"/>`;
+        }
+
+        // Trouver la dernière île ouverte pour y placer le navire
+        let shipTarget = window.ISLANDS_META[0];
+        window.ISLANDS_META.forEach(isl => {
+          if (this.pilotage[isl.id] && this.getIslandProgress(isl.id) < 4) {
+            shipTarget = isl;
+          }
+        });
+
+        // Dessin des 19 îles
+        window.ISLANDS_META.forEach(isl => {
+          const isOpen = Boolean(this.pilotage[isl.id]);
+          const hasContent = Boolean(window.ISLANDS_DATA[isl.id]);
+          const progress = this.getIslandProgress(isl.id);
+          const isCompleted = progress === 4;
+
+          html += `<g class="island-node ${isOpen ? '' : 'locked'}" transform="translate(${isl.x}, ${isl.y})"
+            onclick="App.openIsland(${isl.id})">`;
+
+          // Banc de sable + terre
+          html += `<ellipse cx="0" cy="4" rx="44" ry="27" fill="#FDE68A" stroke="#B45309" stroke-width="2"/>`;
+          html += `<ellipse class="island-land" cx="0" cy="0" rx="36" ry="21" fill="${isCompleted ? 'url(#islandDoneGrad)' : 'url(#islandGrad)'}"/>`;
+
+          if (!isOpen) {
+            // Brume et cadenas
+            html += `<ellipse cx="0" cy="0" rx="48" ry="30" fill="rgba(241,245,249,0.82)" filter="url(#fogBlur)"/>`;
+            html += `<text x="0" y="6" text-anchor="middle" font-size="22">🔒</text>`;
+          } else {
+            // Numéro de l'île
+            html += `<circle cx="-22" cy="-16" r="13" fill="#0E7490" stroke="#FFFFFF" stroke-width="2"/>`;
+            html += `<text x="-22" y="-11" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">${isl.id}</text>`;
+
+            // Phare (allumé si 4/4)
+            if (isCompleted) {
+              html += `<polygon points="18,-8 46,-26 46,10" fill="rgba(253,224,71,0.55)"/>`;
+              html += `<text x="16" y="-4" text-anchor="middle" font-size="22">🏮</text>`;
+            } else {
+              html += `<text x="14" y="-4" text-anchor="middle" font-size="19">${hasContent ? '🏝️' : '🧭'}</text>`;
+            }
+
+            // Pastille d'avancement des 4 pontons (0/4 à 4/4)
+            html += `<rect x="-24" y="13" width="48" height="19" rx="9" fill="${isCompleted ? '#15803D' : '#132A3E'}"/>`;
+            html += `<text x="0" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">${progress}/4</text>`;
+          }
+
+          // Étiquette nom de l'île
+          html += `<rect x="-66" y="35" width="132" height="20" rx="6" fill="rgba(255,253,248,0.92)" stroke="#D8C9A8" stroke-width="1"/>`;
+          html += `<text x="0" y="49" text-anchor="middle" font-size="11" font-weight="700" fill="#132A3E">${isl.short}</text>`;
+          html += `</g>`;
+        });
+
+        // Navire de l'élève à côté de l'île active
+        html += `<g transform="translate(${shipTarget.x - 42}, ${shipTarget.y - 26})">
+          <text x="0" y="0" font-size="28">⛵</text>
+        </g>`;
+
+        svg.innerHTML = html;
+      },
+
+      /**
+       * ====================================================================
+       * VUE D'UNE ÎLE & SES 4 ÉTAPES (8 - 12 - 15 - 20 MIN)
+       * ====================================================================
+       */
+      currentIslandId: null,
+
+      openIsland(islandId) {
+        const meta = window.ISLANDS_META.find(m => m.id === islandId);
+        if (!meta) return;
+
+        if (!this.pilotage[islandId]) {
+          AudioFX.wrong();
+          this.showToast('🔒 Cette île est encore dans la brume. Attends que ton professeur l’ouvre !');
+          return;
+        }
+        if (!window.ISLANDS_DATA[islandId]) {
+          this.showToast('🚧 Les pontons de cette île sont en cours de construction.');
+          return;
+        }
+
+        this.currentIslandId = islandId;
+        this.switchView('viewIsland');
+        this.renderIslandStages();
+      },
+
+      renderIslandStages() {
+        const id = this.currentIslandId;
+        const meta = window.ISLANDS_META.find(m => m.id === id);
+        const data = window.ISLANDS_DATA[id];
+        const stgProgress = this.currentUser?.islands?.[id]?.stages || {};
+        const doneCount = this.getIslandProgress(id);
+
+        document.getElementById('islandPeriodBadge').textContent = `${meta.period} · Île ${id} / 19`;
+        document.getElementById('islandTitle').textContent = `Île ${id} — ${meta.title}`;
+        document.getElementById('islandSubtitle').textContent = meta.desc;
+        document.getElementById('islandStarsBadge').textContent = `⭐ ${doneCount} / 4 pontons validés`;
+
+        const stagesDef = [
+          {
+            num: 1,
+            name: 'Étape 1 — Préparation de la coque',
+            duration: '⏱ ~8 min · 6 questions',
+            desc: 'Automatismes et application directe des méthodes du chapitre.'
+          },
+          {
+            num: 2,
+            name: 'Étape 2 — Réglage des voiles',
+            duration: '⏱ ~12 min · 8 questions',
+            desc: 'Approfondissement, figures géométriques et cas particuliers.'
+          },
+          {
+            num: 3,
+            name: 'Étape 3 — Tracé de la route',
+            duration: '⏱ ~15 min · 10 questions spiralaires',
+            desc: '4 questions du chapitre + 6 questions de révision ciblées sur tes notions à consolider.'
+          },
+          {
+            num: 4,
+            name: 'Étape 4 — Le Voyage',
+            duration: '⏱ ~20 min · Tâche complexe (5 paliers)',
+            desc: data.voyageTitle || 'Grande mission maritime en 5 paliers enchaînés avec coups de pouce.'
+          }
+        ];
+
+        const grid = document.getElementById('stagesGrid');
+        grid.innerHTML = stagesDef.map(s => {
+          const prevValidated = s.num === 1 || Boolean(stgProgress[s.num - 1]?.validated);
+          const cur = stgProgress[s.num];
+          const isValidated = Boolean(cur?.validated);
+          const statusClass = isValidated ? 'validated' : (!prevValidated ? 'locked' : '');
+          const scoreLabel = cur ? `Meilleur score : ${cur.bestScore}/${cur.total}` : 'Pas encore tenté';
+
+          return `
+            <div class="stage-card ${statusClass}">
+              <div>
+                <span class="stage-badge">${s.duration}</span>
+                <h3 style="margin:10px 0 6px; font-size:1.12rem;">${s.name}</h3>
+                <p style="margin:0 0 10px; font-size:0.94rem; color:var(--ink-muted);">${s.desc}</p>
+                <div style="font-size:0.88rem; font-weight:700; color:${isValidated ? '#15803D' : '#475569'};">
+                  ${isValidated ? '✅ Validé (≥ 70 %) · ' : ''}${scoreLabel}
+                </div>
+              </div>
+              <button type="button" class="${isValidated ? 'btn-outline' : 'btn-primary'}"
+                ${!prevValidated ? 'disabled' : ''}
+                onclick="App.startStage(${id}, ${s.num})">
+                ${!prevValidated ? '🔒 Valide l’étape ' + (s.num - 1) : (isValidated ? 'Rejouer ce ponton' : 'Embarquer →')}
+              </button>
+            </div>
+          `;
+        }).join('');
+      },
+
+      /**
+       * ====================================================================
+       * GÉNÉRATION DES ÉTAPES 1, 2, 3 (SPIRALAIRE) ET 4 (VOYAGE EN 5 PALIERS)
+       * ====================================================================
+       */
+      startStage(islandId, stageNum) {
+        const islandMod = window.ISLANDS_DATA[islandId];
+        if (!islandMod) return;
+
+        let questions = [];
+        if (stageNum === 1) {
+          questions = islandMod.generateStage1(); // 6 questions
+        } else if (stageNum === 2) {
+          questions = islandMod.generateStage2(); // 8 questions
+        } else if (stageNum === 3) {
+          questions = this.buildSpiralStage3(islandId); // 4 du ch. N + 6 des ch. 1..N-1
+        } else if (stageNum === 4) {
+          questions = islandMod.generateStage4(); // 5 paliers enchaînés
+        }
+
+        this.session = {
+          islandId,
+          stageNum,
+          questions,
+          index: 0,
+          score: 0,
+          answeredCurrent: false
+        };
+
+        this.currentUser.activeSession = this.session;
+        this.saveUserLocal();
+
+        this.switchView('viewQuiz');
+        this.renderCurrentQuestion();
+      },
+
+      /**
+       * Construction spiralaire de l'Étape 3 :
+       * - 4 questions du chapitre N
+       * - 6 questions tirées dans les chapitres 1 à N-1 en priorisant les skillId ratés
+       *   (Pour l'Île 1 où N=1, 4 questions fondamentales + 6 questions de consolidation ciblées sur les skillId ratés de l'Île 1)
+       */
+      buildSpiralStage3(islandId) {
+        const currentMod = window.ISLANDS_DATA[islandId];
+        const currentQs = currentMod.generateSpiralPool ? currentMod.generateSpiralPool(4) : currentMod.generateStage1().slice(0, 4);
+
+        const failedMap = this.currentUser?.failedSkills || {};
+        let reviewPool = [];
+
+        if (islandId === 1) {
+          reviewPool = currentMod.generateSpiralPool ? currentMod.generateSpiralPool(12) : currentMod.generateStage2();
+        } else {
+          for (let prevId = 1; prevId < islandId; prevId++) {
+            const prevMod = window.ISLANDS_DATA[prevId];
+            if (prevMod) {
+              const pool = prevMod.generateSpiralPool ? prevMod.generateSpiralPool(6) : prevMod.generateStage1();
+              pool.forEach(q => {
+                q.fromIsland = prevId;
+                reviewPool.push(q);
+              });
+            }
+          }
+        }
+
+        // Trier le pool de révision par priorité sur les skillId ratés par l'élève
+        reviewPool.sort((a, b) => {
+          const fa = failedMap[a.skillId] || 0;
+          const fb = failedMap[b.skillId] || 0;
+          if (fb !== fa) return fb - fa;
+          return Math.random() - 0.5;
+        });
+
+        // Sélectionner 6 questions variées en évitant les doublons d'énoncés
+        const chosenReview = [];
+        const seenPrompts = new Set(currentQs.map(q => q.prompt));
+        for (const q of reviewPool) {
+          if (chosenReview.length >= 6) break;
+          if (!seenPrompts.has(q.prompt)) {
+            seenPrompts.add(q.prompt);
+            chosenReview.push(q);
+          }
+        }
+
+        return MathFmt.shuffle([...currentQs, ...chosenReview]);
+      },
+
+      renderCurrentQuestion() {
+        const s = this.session;
+        const q = s.questions[s.index];
+        const total = s.questions.length;
+
+        const stageNames = {
+          1: 'Étape 1 — Préparation de la coque',
+          2: 'Étape 2 — Réglage des voiles',
+          3: 'Étape 3 — Tracé de la route (Spiralaire)',
+          4: 'Étape 4 — Le Voyage (Tâche complexe)'
+        };
+
+        document.getElementById('quizStageTitle').textContent = `Île ${s.islandId} · ${stageNames[s.stageNum]}`;
+        document.getElementById('quizCounter').textContent = s.stageNum === 4
+          ? `Palier ${s.index + 1} / ${total}`
+          : `Question ${s.index + 1} / ${total}`;
+        document.getElementById('quizProgressFill').style.width = `${Math.round((s.index / total) * 100)}%`;
+
+        // Bandeau scénario (pour l'étape 4 ou révision spiralaire)
+        const storyEl = document.getElementById('storyBanner');
+        if (q.storyContext) {
+          storyEl.style.display = 'block';
+          storyEl.innerHTML = q.storyContext;
+        } else if (q.fromIsland) {
+          storyEl.style.display = 'block';
+          storyEl.innerHTML = `🧭 <strong>Cap sur la mémoire (Rappel Île ${q.fromIsland}) :</strong> Mobilise tes acquis des chapitres précédents !`;
+        } else {
+          storyEl.style.display = 'none';
+        }
+
+        document.getElementById('skillTagDisplay').textContent = q.skillLabel ? `Compétence : ${q.skillLabel}` : '';
+        document.getElementById('questionPrompt').innerHTML = q.prompt;
+
+        const svgBox = document.getElementById('questionSvgBox');
+        if (q.svgHtml) {
+          svgBox.style.display = 'flex';
+          svgBox.innerHTML = q.svgHtml;
+        } else {
+          svgBox.style.display = 'none';
+          svgBox.innerHTML = '';
+        }
+
+        // Réinitialisation coup de pouce & journal de bord
+        const hintBox = document.getElementById('hintBox');
+        hintBox.classList.remove('visible');
+        hintBox.innerHTML = `<strong>💡 Coup de pouce :</strong> ${q.hint || 'Relis bien les données de l’énoncé et les codages.'}`;
+
+        const fb = document.getElementById('logbookFeedback');
+        fb.className = 'logbook-feedback';
+
+        document.getElementById('btnValidateAnswer').style.display = 'inline-flex';
+        document.getElementById('btnValidateAnswer').disabled = false;
+        document.getElementById('btnNextQuestion').style.display = 'none';
+
+        this.renderAnswerInput(q);
+      },
+
+      renderAnswerInput(q) {
+        const area = document.getElementById('answerArea');
+        this._selectedChoice = null;
+
+        if (q.inputType === 'choice' || q.inputType === 'symbol') {
+          area.innerHTML = `
+            <div class="choices-grid">
+              ${q.choices.map((ch, idx) => `
+                <button type="button" class="choice-btn" data-idx="${idx}" onclick="App.selectChoice(this, ${idx})">
+                  ${ch.label ?? ch}
+                </button>
+              `).join('')}
+            </div>
+          `;
+          return;
+        }
+
+        // Input texte/numérique/fraction/interactif avec pavé mathématique intégré tablette
+        const isReadonly = q.inputType === 'interactive' ? 'readonly' : '';
+        const placeholder = q.inputType === 'fraction'
+          ? 'Ex : 23/10'
+          : (q.inputType === 'interactive' ? 'Clique sur la figure ci-dessus...' : 'Tape ta réponse avec le pavé...');
+
+        area.innerHTML = `
+          <div class="math-input-row">
+            <input type="text" id="studentAnswerInput" class="math-input" inputmode="none" autocomplete="off"
+              ${isReadonly} placeholder="${placeholder}" />
+            ${q.unitSuffix ? `<span style="font-size:1.15rem; font-weight:700;">${q.unitSuffix}</span>` : ''}
+          </div>
+          ${q.inputType !== 'interactive' ? this.buildKeypadHtml() : ''}
+        `;
+      },
+
+      buildKeypadHtml() {
+        const keys = [
+          { label: '7', val: '7' }, { label: '8', val: '8' }, { label: '9', val: '9' },
+          { label: ',', val: ',', cls: 'sym' }, { label: '/', val: '/', cls: 'sym' }, { label: '⌫', action: 'del', cls: 'del' },
+          { label: '4', val: '4' }, { label: '5', val: '5' }, { label: '6', val: '6' },
+          { label: '∈', val: '∈', cls: 'sym' }, { label: '∉', val: '∉', cls: 'sym' }, { label: '°', val: '°', cls: 'sym' },
+          { label: '1', val: '1' }, { label: '2', val: '2' }, { label: '3', val: '3' },
+          { label: 'cm', val: ' cm', cls: 'sym' }, { label: 'cm²', val: ' cm²', cls: 'sym' }, { label: 'cm³', val: ' cm³', cls: 'sym' },
+          { label: '0', val: '0' }, { label: 'Espace', val: ' ', cls: 'sym' }, { label: 'Vider', action: 'clear', cls: 'del' }
+        ];
+        return `
+          <div class="keypad-grid">
+            ${keys.map(k => {
+              if (k.action === 'del') return `<button type="button" class="keypad-btn ${k.cls||''}" onclick="App.keypadBackspace()">${k.label}</button>`;
+              if (k.action === 'clear') return `<button type="button" class="keypad-btn ${k.cls||''}" onclick="App.keypadClear()">${k.label}</button>`;
+              return `<button type="button" class="keypad-btn ${k.cls||''}" onclick="App.keypadInsert('${k.val}')">${k.label}</button>`;
+            }).join('')}
+          </div>
+        `;
+      },
+
+      keypadInsert(str) {
+        const inp = document.getElementById('studentAnswerInput');
+        if (!inp || inp.disabled) return;
+        inp.value += str;
+        AudioFX.playTone(580, 0.04, 'sine');
+      },
+
+      keypadBackspace() {
+        const inp = document.getElementById('studentAnswerInput');
+        if (!inp || inp.disabled) return;
+        inp.value = inp.value.slice(0, -1);
+      },
+
+      keypadClear() {
+        const inp = document.getElementById('studentAnswerInput');
+        if (!inp || inp.disabled) return;
+        inp.value = '';
+      },
+
+      selectChoice(btn, idx) {
+        if (this.session.answeredCurrent) return;
+        document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        this._selectedChoice = idx;
+        AudioFX.playTone(520, 0.05, 'sine');
+      },
+
+      toggleHint() {
+        document.getElementById('hintBox').classList.toggle('visible');
+      },
+
+      setupKeyboardSupport() {
+        document.addEventListener('keydown', (e) => {
+          if (!document.getElementById('viewQuiz').classList.contains('active')) return;
+          if (this.session?.answeredCurrent) {
+            if (e.key === 'Enter') this.nextQuestion();
+            return;
+          }
+          const inp = document.getElementById('studentAnswerInput');
+          if (!inp) return;
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            this.validateAnswer();
+          } else if (e.key === 'Backspace') {
+            e.preventDefault();
+            this.keypadBackspace();
+          } else if (/^[0-9,./ ]$/.test(e.key)) {
+            e.preventDefault();
+            this.keypadInsert(e.key === '.' ? ',' : e.key);
+          }
+        });
+      },
+
+      checkAnswer(q, userRaw) {
+        if (q.inputType === 'choice' || q.inputType === 'symbol') {
+          if (this._selectedChoice === null) return { empty: true };
+          const chosenObj = q.choices[this._selectedChoice];
+          const chosenVal = chosenObj.value !== undefined ? chosenObj.value : chosenObj;
+          const isOk = MathFmt.normalize(chosenVal) === MathFmt.normalize(q.answer);
+          return { empty: false, isCorrect: isOk, chosenIdx: this._selectedChoice };
+        }
+
+        const normUser = MathFmt.normalize(userRaw);
+        if (!normUser) return { empty: true };
+
+        const acceptedList = Array.isArray(q.answer) ? q.answer : [q.answer];
+        let isCorrect = false;
+
+        for (const acc of acceptedList) {
+          const normAcc = MathFmt.normalize(acc);
+          if (normUser === normAcc) {
+            isCorrect = true;
+            break;
+          }
+          if (q.tolerance && q.tolerance > 0) {
+            const uNum = parseFloat(normUser.replace(',', '.'));
+            const aNum = parseFloat(normAcc.replace(',', '.'));
+            if (!isNaN(uNum) && !isNaN(aNum) && Math.abs(uNum - aNum) <= q.tolerance) {
+              isCorrect = true;
+              break;
+            }
+          }
+        }
+        return { empty: false, isCorrect };
+      },
+
+      validateAnswer() {
+        const s = this.session;
+        if (!s || s.answeredCurrent) return;
+        const q = s.questions[s.index];
+        const inp = document.getElementById('studentAnswerInput');
+        const userRaw = inp ? inp.value : '';
+
+        const verdict = this.checkAnswer(q, userRaw);
+        if (verdict.empty) {
+          this.showToast('Saisis ou sélectionne une réponse avant de valider !');
+          return;
+        }
+
+        s.answeredCurrent = true;
+        if (inp) inp.disabled = true;
+        document.getElementById('btnValidateAnswer').style.display = 'none';
+        document.getElementById('btnNextQuestion').style.display = 'inline-flex';
+        document.getElementById('btnNextQuestion').textContent =
+          (s.index + 1 < s.questions.length) ? 'Question suivante →' : 'Voir le bilan de l’étape ★';
+
+        // Mise à jour du score et du suivi des notions ratées (skillId)
+        if (!this.currentUser.failedSkills) this.currentUser.failedSkills = {};
+        if (verdict.isCorrect) {
+          s.score++;
+          AudioFX.success();
+          if (this.currentUser.failedSkills[q.skillId] > 0) {
+            this.currentUser.failedSkills[q.skillId]--;
+          }
+        } else {
+          AudioFX.wrong();
+          this.currentUser.failedSkills[q.skillId] = (this.currentUser.failedSkills[q.skillId] || 0) + 1;
+        }
+
+        // Surlignage QCM
+        if (q.inputType === 'choice' || q.inputType === 'symbol') {
+          document.querySelectorAll('.choice-btn').forEach((btn, idx) => {
+            btn.disabled = true;
+            const cVal = q.choices[idx].value !== undefined ? q.choices[idx].value : q.choices[idx];
+            if (MathFmt.normalize(cVal) === MathFmt.normalize(q.answer)) {
+              btn.classList.add('correct-highlight');
+            } else if (idx === verdict.chosenIdx && !verdict.isCorrect) {
+              btn.classList.add('wrong-highlight');
+            }
+          });
+        }
+
+        // Affichage du Journal de bord
+        const fb = document.getElementById('logbookFeedback');
+        fb.className = 'logbook-feedback visible ' + (verdict.isCorrect ? 'is-correct' : 'is-wrong');
+        document.getElementById('logbookTitle').innerHTML = verdict.isCorrect
+          ? '✅ Excellent cap ! Réponse validée dans le Journal de bord'
+          : '🧭 Oups, cap à corriger — Lis attentivement le Journal de bord';
+        const displayAns = q.displayAnswer || (Array.isArray(q.answer) ? q.answer[0] : q.answer);
+        document.getElementById('logbookAnswerLine').innerHTML = `Réponse attendue : <span class="math-inline">${displayAns}</span>`;
+        document.getElementById('logbookExplanation').innerHTML = `<strong>📖 Méthode du cours :</strong> ${q.explanation}`;
+
+        // Sauvegarde immédiate question par question dans localStorage
+        this.currentUser.activeSession = s;
+        this.saveUserLocal();
+      },
+
+      nextQuestion() {
+        const s = this.session;
+        if (!s) return;
+        if (s.index + 1 < s.questions.length) {
+          s.index++;
+          s.answeredCurrent = false;
+          this.currentUser.activeSession = s;
+          this.saveUserLocal();
+          this.renderCurrentQuestion();
+        } else {
+          this.finishStage();
+        }
+      },
+
+      finishStage() {
+        const s = this.session;
+        const total = s.questions.length;
+        const pct = Math.round((s.score / total) * 100);
+        const passed = pct >= 70;
+
+        if (!this.currentUser.islands[s.islandId]) {
+          this.currentUser.islands[s.islandId] = { stages: {} };
+        }
+        const prev = this.currentUser.islands[s.islandId].stages[s.stageNum];
+        this.currentUser.islands[s.islandId].stages[s.stageNum] = {
+          validated: Boolean(prev?.validated || passed),
+          bestScore: Math.max(prev?.bestScore || 0, s.score),
+          total
+        };
+
+        // Effacer la session en cours et synchroniser vers Google Sheets
+        this.currentUser.activeSession = null;
+        this.session = null;
+        this.saveUserLocal();
+        this.enqueueSync();
+
+        if (passed) AudioFX.fanfare();
+
+        document.getElementById('summaryEmoji').textContent = passed ? '🏆⛵' : '⚓🧭';
+        document.getElementById('summaryHeading').textContent = passed
+          ? 'Ponton validé ! Cap sur la suite !'
+          : 'Presque ! Il faut au moins 70 % pour valider ce ponton.';
+        const circle = document.getElementById('summaryScoreCircle');
+        circle.className = 'score-circle' + (passed ? ' passed' : '');
+        document.getElementById('summaryScoreText').textContent = `${s.score}/${total}`;
+        document.getElementById('summaryPercentText').textContent = `${pct} %`;
+        document.getElementById('summaryMessage').textContent = passed
+          ? 'Bravo ! Ton avancement est enregistré et synchronisé avec le carnet de bord de la classe.'
+          : 'Relis bien les fiches méthodes du Journal de bord puis retente cette étape avec de nouvelles valeurs.';
+
+        this._lastFinishedStage = { islandId: s.islandId, stageNum: s.stageNum };
+        this.switchView('viewSummary');
+      },
+
+      retryStage() {
+        if (this._lastFinishedStage) {
+          this.startStage(this._lastFinishedStage.islandId, this._lastFinishedStage.stageNum);
+        }
+      },
+
+      backToIsland() {
+        if (this._lastFinishedStage) {
+          this.openIsland(this._lastFinishedStage.islandId);
+        } else {
+          this.showMap();
+        }
+      },
+
+      exitStage() {
+        // La session reste sauvegardée dans activeSession si l'élève veut la reprendre plus tard
+        this.openIsland(this.session.islandId);
+      }
+    };
+
+    /**
+     * ========================================================================
+     * ÎLE 1 — NOMBRES ENTIERS ET DÉCIMAUX (1/2)
+     * Références cours : 25Nombres1.pdf, cahier_2025_6e_N1_cours.pdf, BO Cycle 3
+     * ========================================================================
+     */
+    window.ISLANDS_DATA[1] = {
+      voyageTitle: "L'Expédition de l'Astrolabe et le Trésor des Trois Archipels",
+
+      // Générateurs atomiques par compétence (skillId)
+      generators: {
+        // 1. Grands nombres entiers (classes & écriture en chiffres)
+        grandsNombres() {
+          const milliards = MathFmt.randInt(2, 48);
+          const millions = MathFmt.pick([7, 14, 125, 308]);
+          const mille = MathFmt.pick([6, 42, 234, 509]);
+          const unites = MathFmt.pick([15, 84, 253, 907]);
+          const val = milliards * 1e9 + millions * 1e6 + mille * 1e3 + unites;
+          const formatted = MathFmt.formatInt(val);
+
+          const wordsMrd = `${milliards} milliard${milliards > 1 ? 's' : ''}`;
+          const wordsMln = `${millions} million${millions > 1 ? 's' : ''}`;
+          const wordsMil = `${mille} mille`;
+          const wordsUni = `${unites}`;
+
+          return {
+            id: 'I1_GN_' + val,
+            skillId: 'I1_GRANDS_NOMBRES',
+            skillLabel: 'Grands nombres entiers et classes',
+            prompt: `Écris en chiffres le grand nombre suivant en séparant les classes par un espace :<br><em>« ${wordsMrd} ${wordsMln} ${wordsMil} ${wordsUni} »</em>`,
+            inputType: 'number',
+            answer: [formatted, String(val)],
+            displayAnswer: formatted,
+            hint: 'Chaque classe (milliards, millions, mille, unités) contient 3 chiffres. Complète avec des zéros à gauche dans chaque classe si nécessaire.',
+            explanation: `On place chaque tranche de 3 chiffres dans le tableau de numération :<br>• Classe des milliards : <strong>${milliards}</strong><br>• Classe des millions : <strong>${String(millions).padStart(3, '0')}</strong><br>• Classe des mille : <strong>${String(mille).padStart(3, '0')}</strong><br>• Classe des unités : <strong>${String(unites).padStart(3, '0')}</strong><br>On obtient : <strong>${formatted}</strong>.`
+          };
+        },
+
+        // 2. Rang d'un chiffre dans un nombre décimal (ex. 52,493 / 41 876,74 / 67,5357)
+        rangChiffre() {
+          const bank = [
+            { num: '52,493', digit: '4', rank: 'dixièmes', pos: '1er chiffre après la virgule' },
+            { num: '52,493', digit: '9', rank: 'centièmes', pos: '2e chiffre après la virgule' },
+            { num: '52,493', digit: '3', rank: 'millièmes', pos: '3e chiffre après la virgule' },
+            { num: '41 876,74', digit: '8', rank: 'centaines', pos: '3e chiffre de la partie entière en partant de la droite' },
+            { num: '67,5357', digit: '7', rank: 'dix-millièmes', pos: '4e chiffre après la virgule' },
+            { num: '50 384,209', digit: '9', rank: 'millièmes', pos: '3e chiffre après la virgule' },
+            { num: '8 932,15', digit: '9', rank: 'centaines', pos: '3e chiffre avant la virgule' }
+          ];
+          const item = MathFmt.pick(bank);
+          const choices = ['centaines', 'dixièmes', 'centièmes', 'millièmes', 'dix-millièmes'];
+          if (!choices.includes(item.rank)) choices[0] = item.rank;
+
+          return {
+            id: 'I1_RC_' + item.num + '_' + item.digit,
+            skillId: 'I1_RANG_CHIFFRE',
+            skillLabel: 'Rang des chiffres (partie entière et décimale)',
+            prompt: `Dans le nombre <span class="math-inline">${item.num}</span>, quel est le rang du chiffre <strong>${item.digit}</strong> ?`,
+            inputType: 'choice',
+            choices: MathFmt.shuffle(choices),
+            answer: item.rank,
+            displayAnswer: item.rank,
+            hint: 'La virgule sépare la partie entière (unités, dizaines, centaines...) de la partie décimale (dixièmes, centièmes, millièmes, dix-millièmes).',
+            explanation: `Dans <strong>${item.num}</strong>, le chiffre <strong>${item.digit}</strong> est situé au rang des <strong>${item.rank}</strong> (${item.pos}).`
+          };
+        },
+
+        // 3. Distinction "chiffre des..." vs "nombre de..." (cœur de l'évaluation Chapitre 1)
+        nombreDe() {
+          const cases = [
+            {
+              num: '7 524', target: 'centaines', ans: '75',
+              expl: `On cherche combien il y a de paquets de 100 dans 7 524 :<br>$7\\,524 = (75 \\times 100) + 24$.<br>Attention à ne pas confondre avec le <em>chiffre</em> des centaines (qui est 5) : le <strong>nombre de centaines</strong> est <strong>75</strong>.`
+            },
+            {
+              num: '52,493', target: 'dixièmes', ans: '524',
+              expl: `Dans $52,493$, il y a 52 unités (soit 520 dixièmes) plus 4 dixièmes :<br>$52,493 = \\frac{524}{10} + \\frac{93}{1\\,000}$.<br>Le <strong>nombre de dixièmes</strong> est donc <strong>524</strong>.`
+            },
+            {
+              num: '38,472', target: 'centièmes', ans: '3847', alt: '3 847',
+              expl: `En lisant le nombre jusqu'au rang des centièmes, on obtient :<br>$38,472 = \\frac{3\\,847}{100} + \\frac{2}{1\\,000}$.<br>Le <strong>nombre de centièmes</strong> est donc <strong>3 847</strong>.`
+            },
+            {
+              num: '9 381', target: 'dizaines', ans: '938',
+              expl: `On décompose par paquets de 10 : $9\\,381 = (938 \\times 10) + 1$.<br>Le <strong>nombre de dizaines</strong> est <strong>938</strong> (alors que le chiffre des dizaines est 8).`
+            }
+          ];
+          const item = MathFmt.pick(cases);
+          return {
+            id: 'I1_ND_' + item.num + '_' + item.target,
+            skillId: 'I1_NOMBRE_DE',
+            skillLabel: 'Différence entre chiffre des... et nombre de...',
+            prompt: `Dans le nombre <span class="math-inline">${item.num}</span>, détermine le <strong>nombre de ${item.target}</strong> (et non pas seulement le chiffre !).`,
+            inputType: 'number',
+            answer: item.alt ? [item.ans, item.alt] : item.ans,
+            displayAnswer: item.alt || item.ans,
+            hint: `Le « nombre de ${item.target} » correspond à la quantité totale de ${item.target} contenue dans tout le nombre (on lit tous les chiffres depuis la gauche jusqu'au rang des ${item.target}).`,
+            explanation: item.expl.replace(/\$/g, '')
+          };
+        },
+
+        // 4. Automatismes du BO sur les unités de numération (1/10 = 0,1 ; 1/100 = 0,01 ; 1/10 = 10/100...)
+        equivalencesAuto() {
+          const bank = [
+            {
+              prompt: `Complète l'égalité automatique du cours : ${MathFmt.fracHtml(1, 10)} = ?`,
+              ans: '0,1',
+              expl: `Un dixième s'écrit en écriture décimale <strong>0,1</strong> (1 au rang des dixièmes).`
+            },
+            {
+              prompt: `Complète l'égalité automatique du cours : ${MathFmt.fracHtml(1, 100)} = ?`,
+              ans: '0,01',
+              expl: `Un centième s'écrit en écriture décimale <strong>0,01</strong> (1 au 2e rang après la virgule).`
+            },
+            {
+              prompt: `Complète l'égalité automatique du cours : ${MathFmt.fracHtml(1, 1000)} = ?`,
+              ans: '0,001',
+              expl: `Un millième s'écrit en écriture décimale <strong>0,001</strong> (1 au 3e rang après la virgule).`
+            },
+            {
+              prompt: `Combien faut-il de centièmes pour faire un dixième ? Complète : ${MathFmt.fracHtml(1, 10)} = <span class="math-inline">? / 100</span>`,
+              ans: '10',
+              expl: `Dans 1 dixième, il y a <strong>10</strong> centièmes : ${MathFmt.fracHtml(1, 10)} = ${MathFmt.fracHtml(10, 100)}.`
+            },
+            {
+              prompt: `Combien faut-il de millièmes pour faire une unité ? Complète : <span class="math-inline">1 = ? × 0,001</span>`,
+              ans: ['1000', '1 000'],
+              display: '1 000',
+              expl: `Une unité vaut <strong>1 000</strong> millièmes : $1 = \\frac{1\\,000}{1\\,000} = 1\\,000 \\times 0,001$.`.replace(/\$/g, '')
+            }
+          ];
+          const item = MathFmt.pick(bank);
+          return {
+            id: 'I1_EQ_' + Math.random().toString(36).slice(2, 6),
+            skillId: 'I1_EQUIVALENCES_AUTO',
+            skillLabel: 'Automatismes sur les unités de numération',
+            prompt: item.prompt,
+            inputType: 'number',
+            answer: item.ans,
+            displayAnswer: item.display || (Array.isArray(item.ans) ? item.ans[0] : item.ans),
+            hint: 'Rappelle-toi les équivalences fondamentales : 1 unité = 10 dixièmes = 100 centièmes = 1 000 millièmes.',
+            explanation: item.expl
+          };
+        },
+
+        // 5. Passage fraction décimale <-> écriture à virgule (ex. 25Nombres1.pdf)
+        fracDecimale() {
+          const mode = MathFmt.randInt(0, 1);
+          if (mode === 0) {
+            const dens = [10, 100, 1000];
+            const den = MathFmt.pick(dens);
+            const num = MathFmt.pick([7, 13, 49, 56, 65, 203, 4107]);
+            const decVal = num / den;
+            const decStr = MathFmt.formatDec(decVal);
+            return {
+              id: 'I1_FD_2DEC_' + num + '_' + den,
+              skillId: 'I1_FRAC_DECIMALE',
+              skillLabel: 'Passer d’une fraction décimale à l’écriture à virgule',
+              prompt: `Écris la fraction décimale ${MathFmt.fracHtml(num, den)} sous forme décimale (à virgule) :`,
+              inputType: 'number',
+              answer: decStr,
+              displayAnswer: decStr,
+              hint: `Le dénominateur est ${MathFmt.formatInt(den)} : place le dernier chiffre du numérateur au rang des ${den === 10 ? 'dixièmes' : den === 100 ? 'centièmes' : 'millièmes'}.`,
+              explanation: `Pour ${MathFmt.fracHtml(num, den)}, le dernier chiffre <strong>${num % 10}</strong> passe au rang des ${den === 10 ? 'dixièmes' : den === 100 ? 'centièmes' : 'millièmes'}. On obtient <strong>${decStr}</strong>.`
+            };
+          } else {
+            const bank = [
+              { dec: '2,3', num: 23, den: 10 },
+              { dec: '45,67', num: 4567, den: 100 },
+              { dec: '0,038', num: 38, den: 1000 },
+              { dec: '14,06', num: 1406, den: 100 },
+              { dec: '0,13', num: 13, den: 100 }
+            ];
+            const item = MathFmt.pick(bank);
+            return {
+              id: 'I1_FD_2FRAC_' + item.num,
+              skillId: 'I1_FRAC_DECIMALE',
+              skillLabel: 'Passer de l’écriture à virgule à une fraction décimale',
+              prompt: `Écris le nombre décimal <span class="math-inline">${item.dec}</span> sous la forme d'une unique fraction décimale (ex. <code>23/10</code>) :`,
+              inputType: 'fraction',
+              answer: `${item.num}/${item.den}`,
+              displayAnswer: `${item.num}/${item.den}`,
+              hint: 'Compte le nombre de chiffres après la virgule : 1 chiffre → sur 10 ; 2 chiffres → sur 100 ; 3 chiffres → sur 1 000.',
+              explanation: `Dans <strong>${item.dec}</strong>, le dernier chiffre est au rang des ${item.den === 10 ? 'dixièmes' : item.den === 100 ? 'centièmes' : 'millièmes'}. On écrit donc ${MathFmt.fracHtml(item.num, item.den)} (soit <strong>${item.num}/${item.den}</strong>).`
+            };
+          }
+        },
+
+        // 6. Décomposition et sommes non ordonnées (exemple officiel BO : 4 + 1/10 + 7/1000 = 4,107)
+        decompositionBO() {
+          const bank = [
+            {
+              expr: `4 + ${MathFmt.fracHtml(1, 10)} + ${MathFmt.fracHtml(7, 1000)}`,
+              ans: '4,107',
+              expl: `• Partie entière : <strong>4</strong><br>• Dixièmes : <strong>1</strong><br>• Centièmes : <strong>0</strong> (attention au zéro intercalé !)<br>• Millièmes : <strong>7</strong><br>Résultat : <strong>4,107</strong>.`
+            },
+            {
+              expr: `7 + ${MathFmt.fracHtml(3, 100)} + ${MathFmt.fracHtml(9, 10)} + ${MathFmt.fracHtml(4, 1000)}`,
+              ans: '7,934',
+              expl: `Attention, les fractions ne sont pas dans l'ordre ! On remet dans l'ordre du tableau :<br>7 unités + 9 dixièmes + 3 centièmes + 4 millièmes = <strong>7,934</strong>.`
+            },
+            {
+              expr: `${MathFmt.fracHtml(6, 1000)} + 40 + ${MathFmt.fracHtml(8, 10)}`,
+              ans: '40,806',
+              expl: `On range chaque rang :<br>40 unités + 8 dixièmes + 0 centième + 6 millièmes = <strong>40,806</strong>.`
+            },
+            {
+              expr: `5 + ${MathFmt.fracHtml(4, 10)} + ${MathFmt.fracHtml(9, 100)} + ${MathFmt.fracHtml(3, 1000)}`,
+              ans: '5,493',
+              expl: `5 unités + 4 dixièmes + 9 centièmes + 3 millièmes = <strong>5,493</strong> (qui se lit « cinq unités et quatre-cent-quatre-vingt-treize millièmes »).`
+            }
+          ];
+          const item = MathFmt.pick(bank);
+          return {
+            id: 'I1_DEC_' + item.ans,
+            skillId: 'I1_DECOMPOSITION',
+            skillLabel: 'Recomposer un décimal à partir de fractions décimales',
+            prompt: `Écris sous forme d'un nombre décimal à virgule :<br><span class="math-inline">${item.expr} = ?</span>`,
+            inputType: 'number',
+            answer: item.ans,
+            displayAnswer: item.ans,
+            hint: 'Attention à l’ordre des fractions ! Repère d’abord la partie entière, puis les dixièmes (/10), les centièmes (/100) et les millièmes (/1 000). Mets un 0 s’il manque un rang.',
+            explanation: item.expl
+          };
+        }
+      },
+
+      // Étape 1 : 6 questions d'automatismes et d'application directe
+      generateStage1() {
+        const g = this.generators;
+        return [
+          g.grandsNombres(),
+          g.rangChiffre(),
+          g.equivalencesAuto(),
+          g.equivalencesAuto(),
+          g.fracDecimale(),
+          g.fracDecimale()
+        ];
+      },
+
+      // Étape 2 : 8 questions d'approfondissement (nombre de..., sommes non ordonnées, pièges du zéro)
+      generateStage2() {
+        const g = this.generators;
+        return [
+          g.grandsNombres(),
+          g.rangChiffre(),
+          g.nombreDe(),
+          g.nombreDe(),
+          g.fracDecimale(),
+          g.decompositionBO(),
+          g.decompositionBO(),
+          g.equivalencesAuto()
+        ];
+      },
+
+      // Réserve pour l'étape 3 spiralaire
+      generateSpiralPool(count) {
+        const g = this.generators;
+        const fns = [g.grandsNombres, g.rangChiffre, g.nombreDe, g.equivalencesAuto, g.fracDecimale, g.decompositionBO];
+        const out = [];
+        for (let i = 0; i < count; i++) {
+          out.push(fns[i % fns.length].call(g));
+        }
+        return out;
+      },
+
+      // Étape 4 : Le Voyage — 1 tâche complexe en 5 paliers enchaînés
+      generateStage4() {
+        return [
+          {
+            id: 'I1_VOY_1',
+            skillId: 'I1_GRANDS_NOMBRES',
+            skillLabel: 'Palier 1/5 — Lecture du parchemin de bord',
+            storyContext: '📜 <strong>Le Voyage — L’Expédition de l’Astrolabe (Palier 1/5) :</strong> Dans la cabine du capitaine, tu découvres un vieux portulan indiquant la distance totale parcourue par la flotte royale à travers les océans.',
+            prompt: 'Le journal indique : <em>« Trois milliards quarante-deux millions huit mille sept-cent-quinze brasses »</em>. Écris ce nombre entier en chiffres (avec les espaces entre classes) :',
+            inputType: 'number',
+            answer: ['3 042 008 715', '3042008715'],
+            displayAnswer: '3 042 008 715',
+            hint: 'Décompose par tranches de 3 chiffres : 3 milliards | 042 millions | 008 mille | 715 unités.',
+            explanation: 'Chaque classe possède 3 chiffres : <strong>3 042 008 715</strong>.'
+          },
+          {
+            id: 'I1_VOY_2',
+            skillId: 'I1_FRAC_DECIMALE',
+            skillLabel: 'Palier 2/5 — Réglage du sextant',
+            storyContext: '🔭 <strong>L’Expédition de l’Astrolabe (Palier 2/5) :</strong> Pour viser l’étoile polaire, le navigateur doit convertir l’angle relevé sur la graduation en millièmes de degré.',
+            prompt: `L'instrument affiche ${MathFmt.fracHtml(2408, 1000)} degrés. Donne l'écriture décimale (à virgule) de cette mesure :`,
+            inputType: 'number',
+            answer: '2,408',
+            displayAnswer: '2,408',
+            hint: '2 408 millièmes = 2 000 millièmes + 408 millièmes = 2 unités et 408 millièmes.',
+            explanation: `${MathFmt.fracHtml(2408, 1000)} = 2 + ${MathFmt.fracHtml(408, 1000)} = <strong>2,408</strong>.`
+          },
+          {
+            id: 'I1_VOY_3',
+            skillId: 'I1_DECOMPOSITION',
+            skillLabel: 'Palier 3/5 — Latitude de l’île secrète',
+            storyContext: '🧭 <strong>L’Expédition de l’Astrolabe (Palier 3/5) :</strong> La latitude nord de l’île au trésor est codée sous forme d’une somme mélangée dans le carnet.',
+            prompt: `Calcule la latitude exacte en écriture décimale :<br><span class="math-inline">${MathFmt.fracHtml(9, 1000)} + 27 + ${MathFmt.fracHtml(5, 100)}</span>`,
+            inputType: 'number',
+            answer: '27,059',
+            displayAnswer: '27,059',
+            hint: 'Attention : il n’y a aucune fraction sur 10 ! Le chiffre des dixièmes est donc 0.',
+            explanation: '27 unités + 0 dixième + 5 centièmes + 9 millièmes = <strong>27,059</strong>.'
+          },
+          {
+            id: 'I1_VOY_4',
+            skillId: 'I1_NOMBRE_DE',
+            skillLabel: 'Palier 4/5 — Partage de la réserve d’or',
+            storyContext: '💰 <strong>L’Expédition de l’Astrolabe (Palier 4/5) :</strong> Dans la cale, la balance indique qu’il reste exactement <span class="math-inline">46,852</span> lingots d’or.',
+            prompt: 'Le quartier-maître doit distribuer des pièces valant chacune un centième de lingot (<span class="math-inline">0,01</span>). Quel est le <strong>nombre total de centièmes</strong> contenus dans <span class="math-inline">46,852</span> ?',
+            inputType: 'number',
+            answer: ['4685', '4 685'],
+            displayAnswer: '4 685',
+            hint: 'Dans 46,852, lis le nombre entier formé depuis la gauche jusqu’au rang des centièmes (le chiffre 5).',
+            explanation: '$46,852 = \\frac{4\\,685}{100} + \\frac{2}{1\\,000}$. On peut donc former <strong>4 685</strong> pièces d’un centième (et il restera 2 millièmes).'.replace(/\$/g, '')
+          },
+          {
+            id: 'I1_VOY_5',
+            skillId: 'I1_RANG_CHIFFRE',
+            skillLabel: 'Palier 5/5 — Le code du coffre du Capitaine',
+            storyContext: '🔐 <strong>L’Expédition de l’Astrolabe (Palier 5/5) :</strong> Tu es devant le coffre final ! La serrure demande un code à 4 chiffres issu du nombre <span class="math-inline">84,719</span>.',
+            prompt: 'Forme le code à 4 chiffres composé dans l’ordre :<br>1) du chiffre des <strong>millièmes</strong> de <span class="math-inline">84,719</span><br>2) du chiffre des <strong>dizaines</strong> de <span class="math-inline">84,719</span><br>3) du chiffre des <strong>dixièmes</strong> de <span class="math-inline">84,719</span><br>4) du chiffre des <strong>centièmes</strong> de <span class="math-inline">84,719</span>',
+            inputType: 'number',
+            answer: ['9871', '9 871'],
+            displayAnswer: '9871',
+            hint: 'Dans 84,719 : 8 est aux dizaines, 4 aux unités, 7 aux dixièmes, 1 aux centièmes et 9 aux millièmes.',
+            explanation: 'Millièmes = <strong>9</strong>, Dizaines = <strong>8</strong>, Dixièmes = <strong>7</strong>, Centièmes = <strong>1</strong>. Le code du coffre est <strong>9871</strong> !'
+          }
+        ];
+      }
+    };
+
+    /**
+     * ========================================================================
+     * ÎLE 2 — DROITES, SEGMENTS ET MÉDIATRICES
+     * Références cours : 25Para_Perp.pdf, 25Long.pdf, cahier_2025_6e_G1_cours.pdf
+     * ========================================================================
+     */
+    window.ISLANDS_DATA[2] = {
+      voyageTitle: "La Carte au Trésor du Phare d'Euclide",
+
+      generators: {
+        // 1. Notations exactes : droite (AB), segment [AB], demi-droite [AB), longueur AB = ... cm
+        notationsBase() {
+          const bank = [
+            {
+              prompt: 'Comment note-t-on en mathématiques <strong>le segment d’extrémités A et B</strong> ?',
+              choices: ['[AB]', '(AB)', '[AB)', 'AB'],
+              ans: '[AB]',
+              expl: 'Un segment est limité par deux points (ses extrémités). On utilise donc deux crochets : <strong>[AB]</strong> (ou [BA]).'
+            },
+            {
+              prompt: 'Comment note-t-on <strong>la demi-droite d’origine M passant par N</strong> ?',
+              choices: ['[MN)', '(MN]', '(MN)', '[MN]'],
+              ans: '[MN)',
+              expl: 'La demi-droite est limitée d’un seul côté par son origine M (crochet <strong>[</strong>) et illimitée du côté de N (parenthèse <strong>)</strong>) : <strong>[MN)</strong>.'
+            },
+            {
+              prompt: 'La distance entre les points R et S mesure 5 cm. Quelle écriture est <strong>mathématiquement correcte</strong> ?',
+              choices: ['RS = 5 cm', '[RS] = 5 cm', '(RS) = 5 cm', '[RS) = 5 cm'],
+              ans: 'RS = 5 cm',
+              expl: 'Règle du cours : une longueur est un nombre, on l’écrit <strong>sans crochets ni parenthèses</strong> : <strong>RS = 5 cm</strong> (et jamais [RS] = 5 cm !).'
+            },
+            {
+              prompt: 'Sur la figure ci-dessous, la droite (d) passe par les points A, B et C. Parmi ces écritures, laquelle <strong>ne désigne pas</strong> la droite (d) ?',
+              svg: SVGTools.geometryFigure({
+                width: 480, height: 120,
+                lines: [{ x1: 30, y1: 65, x2: 450, y2: 65, label: '(d)', labelPos: { x: 435, y: 48 } }],
+                points: [
+                  { x: 100, y: 65, label: 'A', style: 'tick', dy: -16 },
+                  { x: 230, y: 65, label: 'B', style: 'tick', dy: -16 },
+                  { x: 360, y: 65, label: 'C', style: 'tick', dy: -16 }
+                ]
+              }),
+              choices: ['[AC]', '(AC)', '(BA)', '(CB)'],
+              ans: '[AC]',
+              expl: 'Une droite se nomme à l’aide de deux de ses points entre <strong>parenthèses</strong> : (AB), (BA), (AC), (CA), (BC) ou (CB). <strong>[AC]</strong> avec des crochets désigne le segment !'
+            }
+          ];
+          const item = MathFmt.pick(bank);
+          return {
+            id: 'I2_NOT_' + Math.random().toString(36).slice(2, 6),
+            skillId: 'I2_NOTATIONS_BASE',
+            skillLabel: 'Notations géométriques : droite, segment, demi-droite, longueur',
+            prompt: item.prompt,
+            svgHtml: item.svg || '',
+            inputType: 'choice',
+            choices: MathFmt.shuffle(item.choices),
+            answer: item.ans,
+            displayAnswer: item.ans,
+            hint: 'Parenthèses ( ) = droite illimitée ; Crochets [ ] = segment limité ; Crochet + parenthèse [ ) = demi-droite limitée à son origine ; Sans rien = longueur.',
+            explanation: item.expl
+          };
+        },
+
+        // 2. Appartenance (∈ / ∉), alignement et les 4 subtilités du cours
+        appartenanceSubtilites() {
+          // Figure classique du cours : A, B, C alignés dans cet ordre sur (d), E aligné hors du trait, D extérieur
+          const fig = SVGTools.geometryFigure({
+            width: 520, height: 175,
+            lines: [{ x1: 85, y1: 105, x2: 455, y2: 105, label: '(d)', labelPos: { x: 445, y: 88 } }],
+            points: [
+              { x: 130, y: 105, label: 'A', style: 'tick', dy: -16 },
+              { x: 240, y: 105, label: 'B', style: 'tick', dy: -16 },
+              { x: 390, y: 105, label: 'C', style: 'tick', dy: -16 },
+              { x: 45,  y: 105, label: 'E', style: 'cross', dy: -14, color: '#0369A1' },
+              { x: 270, y: 42,  label: 'D', style: 'cross', dy: -12, color: '#DC2626' }
+            ]
+          });
+
+          const cases = [
+            {
+              prompt: 'Observe la figure : les points A, B et C sont alignés dans cet ordre sur la droite (d).<br>Complète par <strong>∈</strong> ou <strong>∉</strong> : <span class="math-inline">A ... [BC)</span>',
+              ans: '∉',
+              expl: 'Le crochet <strong>[</strong> bloque la demi-droite <strong>[BC)</strong> à son origine <strong>B</strong> : elle part de B et passe par C vers la droite. Le point A est de l’autre côté de B, donc <strong>A ∉ [BC)</strong>.'
+            },
+            {
+              prompt: 'Observe la figure : les points A, B et C sont alignés dans cet ordre.<br>Complète par <strong>∈</strong> ou <strong>∉</strong> : <span class="math-inline">A ... (BC)</span>',
+              ans: '∈',
+              expl: 'Une droite est <strong>illimitée</strong> des deux côtés ! Comme A, B et C sont alignés, le point A appartient bien à la droite (BC) : <strong>A ∈ (BC)</strong>.'
+            },
+            {
+              prompt: 'Le point E est aligné avec A et B, mais situé à gauche du trait noir dessiné.<br>Complète par <strong>∈</strong> ou <strong>∉</strong> : <span class="math-inline">E ... (AB)</span>',
+              ans: '∈',
+              expl: 'Le trait dessiné n’est qu’une représentation partielle : une droite est <strong>illimitée</strong>. Comme E est aligné avec A et B, on a <strong>E ∈ (AB)</strong>.'
+            },
+            {
+              prompt: 'Observe la position du point D.<br>Complète par <strong>∈</strong> ou <strong>∉</strong> : <span class="math-inline">D ... [AC]</span>',
+              ans: '∉',
+              expl: 'Le point D n’est pas sur la droite (d), il n’appartient donc pas au segment [AC] : <strong>D ∉ [AC]</strong>.'
+            }
+          ];
+          const item = MathFmt.pick(cases);
+          return {
+            id: 'I2_APP_' + Math.random().toString(36).slice(2, 6),
+            skillId: 'I2_APPARTENANCE_ALIGN',
+            skillLabel: 'Appartenance (∈ / ∉) et subtilités droite / demi-droite',
+            prompt: item.prompt,
+            svgHtml: fig,
+            inputType: 'symbol',
+            choices: ['∈', '∉'],
+            answer: item.ans,
+            displayAnswer: item.ans,
+            hint: 'Attention aux crochets [ ] qui bloquent le segment ou l’origine de la demi-droite, alors que les parenthèses ( ) désignent une droite illimitée !',
+            explanation: item.expl
+          };
+        },
+
+        // 3. Positions relatives de deux droites (perpendiculaires ⊥, parallèles //, sécantes) + codages
+        positionsDroites() {
+          // Figure inspirée de 25Para_Perp.pdf : (d1) et (d2) toutes deux perpendiculaires à (h)
+          const fig = SVGTools.geometryFigure({
+            width: 500, height: 240,
+            lines: [
+              { x1: 60, y1: 65,  x2: 440, y2: 95,  label: '(d₁)', labelPos: { x: 420, y: 80 } },
+              { x1: 50, y1: 165, x2: 430, y2: 195, label: '(d₂)', labelPos: { x: 410, y: 180 } },
+              { x1: 185, y1: 20, x2: 155, y2: 225, label: '(h)',  labelPos: { x: 172, y: 28 }, color: '#0369A1' },
+              { x1: 270, y1: 20, x2: 390, y2: 225, label: '(k)',  labelPos: { x: 378, y: 218 }, color: '#64748B' }
+            ],
+            rightAngles: [
+              { vx: 177.2, vy: 74.2, ax: 240, ay: 79.2, bx: 168, by: 135 },
+              { vx: 162.5, vy: 173.9, ax: 230, ay: 179.2, bx: 155, by: 225 }
+            ]
+          });
+
+          const bank = [
+            {
+              prompt: 'Grâce aux codages de la figure, quelle notation traduit la position des droites <strong>(d₁)</strong> et <strong>(h)</strong> ?',
+              choices: ['(d₁) ⊥ (h)', '(d₁) // (h)', '(d₁) = (h)', '(d₁) ∈ (h)'],
+              ans: '(d₁) ⊥ (h)',
+              expl: 'Le petit carré vert indique un angle droit : les droites (d₁) et (h) sont <strong>perpendiculaires</strong>, ce qui se note <strong>(d₁) ⊥ (h)</strong>.'
+            },
+            {
+              prompt: 'Les droites (d₁) et (d₂) sont toutes les deux perpendiculaires à la droite (h). Quelle notation traduit la position de <strong>(d₁)</strong> et <strong>(d₂)</strong> ?',
+              choices: ['(d₁) // (d₂)', '(d₁) ⊥ (d₂)', '(d₁) ∉ (d₂)', '[d₁] // [d₂]'],
+              ans: '(d₁) // (d₂)',
+              expl: 'Deux droites perpendiculaires à une même troisième droite sont <strong>parallèles</strong> entre elles : on note <strong>(d₁) // (d₂)</strong>.'
+            },
+            {
+              prompt: 'Comment qualifie-t-on les droites <strong>(d₁)</strong> et <strong>(k)</strong> ?',
+              choices: ['Sécantes mais non perpendiculaires', 'Parallèles', 'Perpendiculaires', 'Confondues'],
+              ans: 'Sécantes mais non perpendiculaires',
+              expl: 'Les droites (d₁) et (k) se coupent en un point sans former d’angle droit : elles sont <strong>sécantes mais non perpendiculaires</strong>.'
+            }
+          ];
+          const item = MathFmt.pick(bank);
+          return {
+            id: 'I2_POS_' + Math.random().toString(36).slice(2, 6),
+            skillId: 'I2_POSITIONS_DROITES',
+            skillLabel: 'Reconnaître droites perpendiculaires (⊥), parallèles (//) et sécantes',
+            prompt: item.prompt,
+            svgHtml: fig,
+            inputType: 'choice',
+            choices: MathFmt.shuffle(item.choices),
+            answer: item.ans,
+            displayAnswer: item.ans,
+            hint: 'Le symbole ⊥ signifie « est perpendiculaire à » (angle droit codé). Le symbole // signifie « est parallèle à ».',
+            explanation: item.expl
+          };
+        },
+
+        // 4. Modèles pré-algébriques de longueurs sur segments superposés (fil rouge algèbre Période 1)
+        preAlgebreSegments() {
+          const mode = MathFmt.randInt(0, 1);
+          if (mode === 0) {
+            // AB + x = AC
+            const ab = MathFmt.randInt(3, 8);
+            const x = MathFmt.randInt(4, 11);
+            const ac = ab + x;
+            const fig = SVGTools.geometryFigure({
+              width: 500, height: 130,
+              segments: [
+                { x1: 60, y1: 65, x2: 210, y2: 65, label: `${ab} cm`, labelPos: { x: 135, y: 48 } },
+                { x1: 210, y1: 65, x2: 430, y2: 65, label: `x = ?`, labelPos: { x: 320, y: 48 }, color: '#0284C7' }
+              ],
+              points: [
+                { x: 60,  y: 65, label: 'A', style: 'tick', dy: 26 },
+                { x: 210, y: 65, label: 'B', style: 'tick', dy: 26 },
+                { x: 430, y: 65, label: 'C', style: 'tick', dy: 26 }
+              ]
+            });
+            return {
+              id: 'I2_ALG1_' + ac + '_' + ab,
+              skillId: 'I2_PRE_ALGEBRE_SEG',
+              skillLabel: 'Modélisation pré-algébrique sur segments alignés',
+              prompt: `Les points A, B et C sont alignés dans cet ordre. On sait que <span class="math-inline">AC = ${ac} cm</span> et <span class="math-inline">AB = ${ab} cm</span>.<br>Calcule la longueur inconnue <span class="math-inline">x = BC</span> (en cm) :`,
+              svgHtml: fig,
+              inputType: 'number',
+              unitSuffix: 'cm',
+              answer: String(x),
+              displayAnswer: `${x} cm`,
+              hint: `Comme B ∈ [AC], on a l'égalité : AB + BC = AC, soit ${ab} + x = ${ac}.`,
+              explanation: `Puisque le point B appartient au segment [AC], on a :<br>$AB + BC = AC$, soit $${ab} + x = ${ac}$.<br>Donc $x = ${ac} - ${ab} = \\mathbf{${x}\\text{ cm}}$.`.replace(/\$/g, '')
+            };
+          } else {
+            // I milieu de [AB] et BC donné -> trouver AC ou AB
+            const half = MathFmt.randInt(3, 7);
+            const bc = MathFmt.randInt(4, 9);
+            const ac = 2 * half + bc;
+            const fig = SVGTools.geometryFigure({
+              width: 520, height: 135,
+              segments: [
+                { x1: 50,  y1: 70, x2: 180, y2: 70, ticks: 2, label: `${half} cm`, labelPos: { x: 115, y: 50 } },
+                { x1: 180, y1: 70, x2: 310, y2: 70, ticks: 2 },
+                { x1: 310, y1: 70, x2: 460, y2: 70, label: `${bc} cm`, labelPos: { x: 385, y: 50 }, color: '#0369A1' }
+              ],
+              points: [
+                { x: 50,  y: 70, label: 'A', style: 'tick', dy: 26 },
+                { x: 180, y: 70, label: 'I', style: 'tick', dy: 26, color: '#DC2626' },
+                { x: 310, y: 70, label: 'B', style: 'tick', dy: 26 },
+                { x: 460, y: 70, label: 'C', style: 'tick', dy: 26 }
+              ]
+            });
+            return {
+              id: 'I2_ALG2_' + half + '_' + bc,
+              skillId: 'I2_PRE_ALGEBRE_SEG',
+              skillLabel: 'Milieu d’un segment et calcul de longueur',
+              prompt: `Les points A, I, B et C sont alignés dans cet ordre. Observe le codage sur [AB]. Sachant que <span class="math-inline">AI = ${half} cm</span> et <span class="math-inline">BC = ${bc} cm</span>, calcule la longueur totale <span class="math-inline">AC</span> (en cm) :`,
+              svgHtml: fig,
+              inputType: 'number',
+              unitSuffix: 'cm',
+              answer: String(ac),
+              displayAnswer: `${ac} cm`,
+              hint: 'Le codage (//) montre que I est le milieu du segment [AB], donc IB = AI.',
+              explanation: `D'après le codage, I est le milieu de [AB], donc $IB = AI = ${half}\\text{ cm}$ et $AB = 2 \\times ${half} = ${2*half}\\text{ cm}$.<br>Comme B ∈ [AC], on ajoute : $AC = AB + BC = ${2*half} + ${bc} = \\mathbf{${ac}\\text{ cm}}$.`.replace(/\$/g, '')
+            };
+          }
+        },
+
+        // 5. Définition et propriété caractéristique de la médiatrice (25Long.pdf + cahier_2025_6e_G1_cours.pdf)
+        mediatrice() {
+          const mode = MathFmt.randInt(0, 2);
+          if (mode === 0) {
+            // Définition + double codage (perpendiculaire en son milieu)
+            const fig = SVGTools.geometryFigure({
+              width: 460, height: 220,
+              segments: [
+                { x1: 80,  y1: 120, x2: 230, y2: 120, ticks: 1 },
+                { x1: 230, y1: 120, x2: 380, y2: 120, ticks: 1 }
+              ],
+              lines: [
+                { x1: 230, y1: 25, x2: 230, y2: 205, label: '(d)', labelPos: { x: 244, y: 40 }, color: '#16A34A' }
+              ],
+              rightAngles: [
+                { vx: 230, vy: 120, ax: 280, ay: 120, bx: 230, by: 70 }
+              ],
+              points: [
+                { x: 80,  y: 120, label: 'A', style: 'tick', dy: 26 },
+                { x: 230, y: 120, label: 'I', style: 'tick', dx: -14, dy: 26 },
+                { x: 380, y: 120, label: 'B', style: 'tick', dy: 26 }
+              ]
+            });
+            return {
+              id: 'I2_MED_DEF',
+              skillId: 'I2_MEDIATRICE',
+              skillLabel: 'Définition de la médiatrice d’un segment',
+              prompt: 'Observe attentivement les deux codages de la figure. Quelle affirmation est <strong>exacte</strong> ?',
+              svgHtml: fig,
+              inputType: 'choice',
+              choices: MathFmt.shuffle([
+                'La droite (d) est la médiatrice du segment [AB]',
+                'La droite (d) est simplement parallèle au segment [AB]',
+                'Le segment [AB] est la médiatrice de la droite (d)',
+                'On ne peut rien affirmer car aucune longueur n’est écrite'
+              ]),
+              answer: 'La droite (d) est la médiatrice du segment [AB]',
+              displayAnswer: 'La droite (d) est la médiatrice du segment [AB]',
+              hint: 'La médiatrice d’un segment est la droite perpendiculaire à ce segment en son milieu (il faut deux codages : angle droit + égalité des deux moitiés).',
+              explanation: 'La droite (d) est perpendiculaire à [AB] (petit carré) et passe par son milieu I (codage / de chaque côté) : c’est donc la <strong>médiatrice du segment [AB]</strong>.'
+            };
+          } else if (mode === 1) {
+            // Propriété d'équidistance : M sur la médiatrice de [AB], MA = d -> MB = ?
+            const dist = MathFmt.pick([4, 5, 6, 7, 8, 9]);
+            const fig = SVGTools.geometryFigure({
+              width: 460, height: 230,
+              segments: [
+                { x1: 80,  y1: 165, x2: 230, y2: 165, ticks: 1 },
+                { x1: 230, y1: 165, x2: 380, y2: 165, ticks: 1 },
+                { x1: 80,  y1: 165, x2: 230, y2: 55,  dashed: true, noEndTicks: true, label: `${dist} cm`, labelPos: { x: 135, y: 100 }, color: '#0369A1' },
+                { x1: 380, y1: 165, x2: 230, y2: 55,  dashed: true, noEndTicks: true, label: '?', labelPos: { x: 320, y: 100 }, color: '#DC2626' }
+              ],
+              lines: [
+                { x1: 230, y1: 20, x2: 230, y2: 215, label: '(d)', labelPos: { x: 245, y: 34 }, color: '#16A34A' }
+              ],
+              rightAngles: [
+                { vx: 230, vy: 165, ax: 280, ay: 165, bx: 230, by: 115 }
+              ],
+              points: [
+                { x: 80,  y: 165, label: 'A', style: 'tick', dy: 26 },
+                { x: 380, y: 165, label: 'B', style: 'tick', dy: 26 },
+                { x: 230, y: 55,  label: 'M', style: 'cross', dx: -16, dy: -6, color: '#DC2626' }
+              ]
+            });
+            return {
+              id: 'I2_MED_EQU_' + dist,
+              skillId: 'I2_MEDIATRICE',
+              skillLabel: 'Propriété caractéristique de la médiatrice (équidistance)',
+              prompt: `La droite (d) est la médiatrice du segment [AB] et le point M appartient à (d). Sachant que <span class="math-inline">MA = ${dist} cm</span>, quelle est la distance <span class="math-inline">MB</span> (en cm) ?`,
+              svgHtml: fig,
+              inputType: 'number',
+              unitSuffix: 'cm',
+              answer: String(dist),
+              displayAnswer: `${dist} cm`,
+              hint: 'Propriété du cours : tout point de la médiatrice d’un segment est équidistant (à égale distance) des deux extrémités de ce segment.',
+              explanation: `Puisque M appartient à la médiatrice (d) du segment [AB], M est <strong>équidistant</strong> des extrémités A et B.<br>On a donc $MB = MA = \\mathbf{${dist}\\text{ cm}}$.`.replace(/\$/g, '')
+            };
+          } else {
+            // Réciproque de la propriété caractéristique : PA = PB -> P appartient à la médiatrice de [AB]
+            const d = MathFmt.randInt(5, 11);
+            return {
+              id: 'I2_MED_REC_' + d,
+              skillId: 'I2_MEDIATRICE',
+              skillLabel: 'Reconnaître un point de la médiatrice par équidistance',
+              prompt: `On sait que <span class="math-inline">PA = ${d} cm</span> et <span class="math-inline">PB = ${d} cm</span>. Que peut-on en déduire pour le point P ?`,
+              inputType: 'choice',
+              choices: MathFmt.shuffle([
+                'Le point P appartient à la médiatrice du segment [AB]',
+                'Le point P est forcément le milieu du segment [AB]',
+                'Les points A, P et B sont forcément alignés',
+                'La droite (AB) est la médiatrice de [PA]'
+              ]),
+              answer: 'Le point P appartient à la médiatrice du segment [AB]',
+              displayAnswer: 'Le point P appartient à la médiatrice du segment [AB]',
+              hint: 'Propriété réciproque : si un point est équidistant des deux extrémités d’un segment, alors il appartient à la médiatrice de ce segment.',
+              explanation: `Comme $PA = PB = ${d}\\text{ cm}$, le point P est équidistant des extrémités A et B. Il appartient donc à la <strong>médiatrice du segment [AB]</strong> (attention : il n'est pas forcément le milieu, il peut être n'importe où sur la médiatrice !).`.replace(/\$/g, '')
+            };
+          }
+        }
+      },
+
+      // Étape 1 : 6 questions d'automatismes et bases
+      generateStage1() {
+        const g = this.generators;
+        return [
+          g.notationsBase(),
+          g.notationsBase(),
+          g.appartenanceSubtilites(),
+          g.positionsDroites(),
+          g.mediatrice(),
+          g.preAlgebreSegments()
+        ];
+      },
+
+      // Étape 2 : 8 questions d'approfondissement (subtilités, double perpendicularité, équidistance)
+      generateStage2() {
+        const g = this.generators;
+        return [
+          g.notationsBase(),
+          g.appartenanceSubtilites(),
+          g.appartenanceSubtilites(),
+          g.positionsDroites(),
+          g.positionsDroites(),
+          g.preAlgebreSegments(),
+          g.mediatrice(),
+          g.mediatrice()
+        ];
+      },
+
+      // Réserve pour l'étape 3 spiralaire
+      generateSpiralPool(count) {
+        const g = this.generators;
+        const fns = [g.notationsBase, g.appartenanceSubtilites, g.positionsDroites, g.preAlgebreSegments, g.mediatrice];
+        const out = [];
+        for (let i = 0; i < count; i++) {
+          out.push(fns[i % fns.length].call(g));
+        }
+        return out;
+      },
+
+      // Étape 4 : Le Voyage — 1 tâche complexe en 5 paliers enchaînés
+      generateStage4() {
+        const voyageMapSvg = SVGTools.geometryFigure({
+          width: 540, height: 250,
+          lines: [
+            { x1: 40, y1: 185, x2: 500, y2: 185, label: '(c)', labelPos: { x: 485, y: 170 } },
+            { x1: 270, y1: 20, x2: 270, y2: 235, label: '(m)', labelPos: { x: 285, y: 34 }, color: '#16A34A' }
+          ],
+          segments: [
+            { x1: 110, y1: 185, x2: 270, y2: 185, ticks: 2 },
+            { x1: 270, y1: 185, x2: 430, y2: 185, ticks: 2 },
+            { x1: 110, y1: 185, x2: 270, y2: 65, dashed: true, noEndTicks: true, label: '7,5 km', labelPos: { x: 168, y: 112 }, color: '#0369A1' },
+            { x1: 430, y1: 185, x2: 270, y2: 65, dashed: true, noEndTicks: true, color: '#DC2626' }
+          ],
+          rightAngles: [
+            { vx: 270, vy: 185, ax: 320, ay: 185, bx: 270, by: 135 }
+          ],
+          points: [
+            { x: 65,  y: 185, label: 'R', style: 'cross', dy: -14, color: '#0369A1' },
+            { x: 110, y: 185, label: 'A', style: 'tick', dy: 26 },
+            { x: 270, y: 185, label: 'I', style: 'tick', dx: -14, dy: 26 },
+            { x: 430, y: 185, label: 'B', style: 'tick', dy: 26 },
+            { x: 270, y: 65,  label: 'T', style: 'cross', dx: -16, dy: -6, color: '#DC2626' }
+          ]
+        });
+
+        return [
+          {
+            id: 'I2_VOY_1',
+            skillId: 'I2_APPARTENANCE_ALIGN',
+            skillLabel: 'Palier 1/5 — Lecture du chenal principal',
+            storyContext: '🗺️ <strong>Le Voyage — La Carte au Trésor du Phare d’Euclide (Palier 1/5) :</strong> Deux phares A et B bordent le chenal rectiligne (c). Un récif R est aligné avec A et B, à l’ouest de A.',
+            prompt: 'Observe la carte : le récif R est-il sur la demi-droite <strong>[AB)</strong> ? Complète par <strong>∈</strong> ou <strong>∉</strong> : <span class="math-inline">R ... [AB)</span>',
+            svgHtml: voyageMapSvg,
+            inputType: 'symbol',
+            choices: ['∈', '∉'],
+            answer: '∉',
+            displayAnswer: '∉',
+            hint: 'La demi-droite [AB) a pour origine le phare A et part vers le phare B (vers l’est). Le récif R est situé avant A.',
+            explanation: 'La demi-droite [AB) commence en A et se prolonge du côté de B. Comme R est situé de l’autre côté de A, <strong>R ∉ [AB)</strong> (en revanche R ∈ (AB)).'
+          },
+          {
+            id: 'I2_VOY_2',
+            skillId: 'I2_PRE_ALGEBRE_SEG',
+            skillLabel: 'Palier 2/5 — Distance entre les deux phares',
+            storyContext: '⚓ <strong>La Carte au Trésor du Phare d’Euclide (Palier 2/5) :</strong> La bouée centrale I est placée exactement à <strong>4,8 km</strong> du phare A.',
+            prompt: 'Grâce au codage sur le segment [AB], calcule la distance totale <span class="math-inline">AB</span> entre les deux phares (en km) :',
+            svgHtml: voyageMapSvg,
+            inputType: 'number',
+            unitSuffix: 'km',
+            answer: '9,6',
+            displayAnswer: '9,6 km',
+            hint: 'Le codage (//) indique que I est le milieu du segment [AB], donc AB = 2 × AI.',
+            explanation: 'I est le milieu de [AB], donc $AB = 2 \\times 4,8 = \\mathbf{9,6\\text{ km}}$.'.replace(/\$/g, '')
+          },
+          {
+            id: 'I2_VOY_3',
+            skillId: 'I2_MEDIATRICE',
+            skillLabel: 'Palier 3/5 — Identification de la passe secrète (m)',
+            storyContext: '🧭 <strong>La Carte au Trésor du Phare d’Euclide (Palier 3/5) :</strong> Le manuscrit indique : <em>« Emprunte la droite (m) qui coupe perpendiculairement le segment [AB] en son milieu I »</em>.',
+            prompt: 'Quel nom géométrique précis porte la droite <strong>(m)</strong> par rapport au segment [AB] ?',
+            svgHtml: voyageMapSvg,
+            inputType: 'choice',
+            choices: MathFmt.shuffle([
+              'La médiatrice du segment [AB]',
+              'La parallèle au segment [AB]',
+              'La demi-droite [IB)',
+              'La corde du segment [AB]'
+            ]),
+            answer: 'La médiatrice du segment [AB]',
+            displayAnswer: 'La médiatrice du segment [AB]',
+            hint: 'Relis la définition : la droite perpendiculaire à un segment en son milieu s’appelle la...',
+            explanation: 'La droite (m) est perpendiculaire à [AB] en son milieu I : c’est donc la <strong>médiatrice du segment [AB]</strong>.'
+          },
+          {
+            id: 'I2_VOY_4',
+            skillId: 'I2_MEDIATRICE',
+            skillLabel: 'Palier 4/5 — Triangulation du coffre immergé T',
+            storyContext: '💎 <strong>La Carte au Trésor du Phare d’Euclide (Palier 4/5) :</strong> Le trésor T est immergé sur la droite (m), à exactement <span class="math-inline">7,5 km</span> du phare A.',
+            prompt: 'Quelle est la distance exacte <span class="math-inline">TB</span> entre le trésor T et le phare B (en km) ?',
+            svgHtml: voyageMapSvg,
+            inputType: 'number',
+            unitSuffix: 'km',
+            answer: '7,5',
+            displayAnswer: '7,5 km',
+            hint: 'Le point T est sur la médiatrice (m) du segment [AB] : il est donc à égale distance de A et de B.',
+            explanation: 'Tout point de la médiatrice de [AB] est équidistant de A et de B. Comme $T \\in (m)$, on a $TB = TA = \\mathbf{7,5\\text{ km}}$.'.replace(/\$/g, '')
+          },
+          {
+            id: 'I2_VOY_5',
+            skillId: 'I2_POSITIONS_DROITES',
+            skillLabel: 'Palier 5/5 — Route de sortie parallèle',
+            storyContext: '⛵ <strong>La Carte au Trésor du Phare d’Euclide (Palier 5/5) :</strong> Le coffre est à bord ! Pour regagner le large sans heurter les récifs, le capitaine trace une route (s) passant par T et <strong>perpendiculaire à la médiatrice (m)</strong>.',
+            prompt: 'Sachant que <span class="math-inline">(c) ⊥ (m)</span> et que <span class="math-inline">(s) ⊥ (m)</span>, quelle est la position de la route <strong>(s)</strong> par rapport au chenal <strong>(c)</strong> ?',
+            svgHtml: voyageMapSvg,
+            inputType: 'choice',
+            choices: MathFmt.shuffle([
+              'Les droites (s) et (c) sont parallèles : (s) // (c)',
+              'Les droites (s) et (c) sont perpendiculaires : (s) ⊥ (c)',
+              'Les droites (s) et (c) se coupent en I',
+              'On ne peut pas le savoir sans rapporteur'
+            ]),
+            answer: 'Les droites (s) et (c) sont parallèles : (s) // (c)',
+            displayAnswer: 'Les droites (s) et (c) sont parallèles : (s) // (c)',
+            hint: 'Deux droites perpendiculaires à une même droite (m) sont...',
+            explanation: 'Comme (s) et (c) sont toutes les deux perpendiculaires à la même droite (m), elles sont <strong>parallèles</strong> entre elles : <strong>(s) // (c)</strong>. Bon vent, capitaine !'
+          }
+        ];
+      }
+    };
+
+    // ================= ZONE D'AJOUT DES ÎLES 3 À 19 =================
+    // Collez ici directement les blocs window.ISLANDS_DATA[3] = { ... }; à window.ISLANDS_DATA[19] = { ... };
+
+
+    // ==================================================================
+    // DÉMARRAGE DE L'APPLICATION
+    // ==================================================================
+    window.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+</body>
+</html>
