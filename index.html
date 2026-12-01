@@ -4798,12 +4798,15 @@
     
     /**
      * ========================================================================
-     * ÎLE 4 (100 % PROCÉDURALE) — DISTANCES, CERCLES ET DISQUES
+     * ÎLE 4 — DISTANCES, CERCLES ET DISQUES (VERSION ENRICHIE + ÉNIGME PIRATE)
+     * Références cours : 25Long.pdf (Partie 3), cahier_2025_6e_G1_cours.pdf
      * ========================================================================
      */
     window.ISLANDS_DATA[4] = {
       voyageTitle: "La Balise du Phare d'Alexandrie et la Zone des Récifs",
+      pirateTitle: "Les Trois Balises du Lagon d'Alexandrie : trace la figure sur ton ardoise et calcule la distance totale.",
 
+      // Helper SVG paramétrique (lettres aléatoires + cercle/disque)
       _buildCircleSvg(opts = {}) {
         const w = 440, h = 250, cx = 200, cy = 125, r = 82;
         const O = opts.center || 'O';
@@ -4814,13 +4817,17 @@
 
         if (opts.showElements) {
           const [A, B, C, E, F] = opts.pts;
+          // Diamètre [AB]
           svg += `<line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="#132A3E" stroke-width="2.2"/>`;
+          // Rayon [OC]
           const angC = -Math.PI / 3;
           const xC = cx + r * Math.cos(angC), yC = cy + r * Math.sin(angC);
           svg += `<line x1="${cx}" y1="${cy}" x2="${xC}" y2="${yC}" stroke="#16A34A" stroke-width="2.4"/>`;
+          // Corde [EF]
           const xE = cx + r * Math.cos(2.3), yE = cy + r * Math.sin(2.3);
           const xF = cx + r * Math.cos(0.75), yF = cy + r * Math.sin(0.75);
           svg += `<line x1="${xE}" y1="${yE}" x2="${xF}" y2="${yF}" stroke="#D97706" stroke-width="2.4"/>`;
+          // Arc rouge entre C et F
           svg += `<path d="M ${xC} ${yC} A ${r} ${r} 0 0 1 ${xF} ${yF}" fill="none" stroke="#DC2626" stroke-width="4.2"/>`;
 
           [
@@ -4844,6 +4851,8 @@
 
           svg += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy + r}" stroke="#475569" stroke-width="1.8" stroke-dasharray="5,4"/>`;
           svg += `<text x="${cx + 8}" y="${cy + r / 2 + 4}" font-family="Lexend, sans-serif" font-size="13" font-weight="700" fill="#475569">R = ${opts.radius} cm</text>`;
+          svg += `<line x1="${cx - 4}" y1="${cy - 4}" x2="${cx + 4}" y2="${cy + 4}" stroke="#132A3E" stroke-width="2.2"/>`;
+          svg += `<line x1="${cx - 4}" y1="${cy + 4}" x2="${cx + 4}" y2="${cy - 4}" stroke="#132A3E" stroke-width="2.2"/>`;
           svg += `<text x="${cx - 14}" y="${cy + 14}" font-family="Lexend, sans-serif" font-size="15" font-weight="800" fill="#132A3E">${O}</text>`;
 
           [pA, pB, pD].forEach(p => {
@@ -4857,99 +4866,150 @@
       },
 
       generators: {
-        vocabulaireCercle() {
+        // ====================================================================
+        // NIVEAU ÉTAPE 1 — AUTOMATISMES DIRECTS (Minuteur souple 8 min)
+        // ====================================================================
+
+        // 1. Vocabulaire précis du cercle (rayon, diamètre, corde, arc de cercle)
+        vocabulaireDirect() {
           const O = MathFmt.pick(['O', 'I', 'K', 'M']);
           const pts = MathFmt.shuffle(['A', 'B', 'C', 'E', 'F', 'R', 'S']).slice(0, 5);
           const [A, B, C, E, F] = pts;
           const fig = window.ISLANDS_DATA[4]._buildCircleSvg({ showElements: true, center: O, pts });
           const mode = MathFmt.randInt(0, 3);
+
           const items = [
             {
-              prompt: `Sur le cercle (C) de centre ${O}, comment appelle-t-on le segment <strong>[${E}${F}]</strong> qui joint deux points du cercle sans passer par ${O} ?`,
+              prompt: `Sur le cercle (C) de centre ${O}, comment appelle-t-on le segment <strong>[${E}${F}]</strong> qui joint deux points du cercle sans passer par le centre ${O} ?`,
               ans: 'Une corde',
-              expl: `Un segment joignant deux points d’un cercle s’appelle <strong>une corde</strong>.`
+              expl: `Un segment qui joint deux points d’un cercle s’appelle <strong>une corde</strong>.`
             },
             {
-              prompt: `Sur le cercle (C) de centre ${O}, comment appelle-t-on le segment <strong>[${A}${B}]</strong> qui joint deux points du cercle en passant par ${O} ?`,
+              prompt: `Sur le cercle (C) de centre ${O}, comment appelle-t-on le segment <strong>[${A}${B}]</strong> qui joint deux points du cercle en passant par le centre ${O} ?`,
               ans: 'Un diamètre',
-              expl: `Une corde passant par le centre ${O} s’appelle <strong>un diamètre</strong>.`
+              expl: `Une corde qui passe par le centre ${O} s’appelle <strong>un diamètre</strong>.`
             },
             {
               prompt: `Sur le cercle (C) de centre ${O}, comment appelle-t-on la portion de courbe tracée en rouge entre ${C} et ${F} ?`,
               ans: 'Un arc de cercle',
-              expl: `Une portion de cercle délimitée par deux points s’appelle <strong>un arc de cercle</strong>.`
+              expl: `Une portion de cercle délimitée par deux points du cercle s’appelle <strong>un arc de cercle</strong>.`
             },
             {
-              prompt: `Sur le cercle (C) de centre ${O}, comment appelle-t-on le segment <strong>[${O}${C}]</strong> ?`,
+              prompt: `Sur le cercle (C) de centre ${O}, comment appelle-t-on le segment <strong>[${O}${C}]</strong> qui joint le centre à un point du cercle ?`,
               ans: 'Un rayon',
-              expl: `Un segment joignant le centre ${O} à un point du cercle s’appelle <strong>un rayon</strong>.`
+              expl: `Un segment qui joint le centre ${O} à un point du cercle s’appelle <strong>un rayon</strong>.`
             }
           ];
           const chosen = items[mode];
           return {
-            id: `I4_VOC_${O}_${A}${B}_${mode}`,
+            id: `I4_N1_VOC_${O}_${A}${B}_${mode}`,
             skillId: 'I4_VOCABULAIRE_CERCLE',
-            skillLabel: 'Vocabulaire du cercle : centre, rayon, diamètre, corde, arc',
+            skillLabel: 'Vocabulaire du cercle : rayon, diamètre, corde, arc',
             prompt: chosen.prompt,
             svgHtml: fig,
             inputType: 'choice',
             choices: MathFmt.shuffle(['Une corde', 'Un diamètre', 'Un rayon', 'Un arc de cercle']),
             answer: chosen.ans,
             displayAnswer: chosen.ans,
-            hint: 'Centre ↔ cercle = rayon ; 2 points du cercle = corde ; passe par le centre = diamètre ; portion de courbe = arc.',
+            hint: 'Centre ↔ point du cercle = rayon ; 2 points du cercle = corde ; passe par le centre = diamètre ; morceau de courbe = arc.',
             explanation: chosen.expl
           };
         },
 
-        rayonDiametre() {
+        // 2. Relation rayon <-> diamètre (D = 2 × R et R = D ÷ 2)
+        rayonDiametreDirect() {
           if (MathFmt.randInt(0, 1) === 0) {
-            const diam = MathFmt.randInt(5, 17);
-            const radStr = MathFmt.formatDec(diam / 2);
+            const diam = MathFmt.randInt(5, 19);
+            const radVal = diam / 2;
+            const radStr = MathFmt.formatDec(radVal);
             return {
-              id: `I4_RD_D2R_${diam}`,
+              id: `I4_N1_D2R_${diam}`,
               skillId: 'I4_RAYON_DIAMETRE',
-              skillLabel: 'Calculer le rayon à partir du diamètre',
-              prompt: `Pour tracer un cercle de diamètre <span class="math-inline">${diam} cm</span> au compas, quel écartement (en cm) dois-tu prendre ?`,
+              skillLabel: 'Calculer le rayon à partir du diamètre (écartement du compas)',
+              prompt: `Pour tracer un cercle de <strong>diamètre ${diam} cm</strong> au compas, quel écartement (en cm) dois-tu prendre entre la pointe et le crayon ?`,
               inputType: 'number',
               unitSuffix: 'cm',
               answer: radStr,
               displayAnswer: `${radStr} cm`,
-              hint: 'L’écartement du compas correspond au rayon = Diamètre ÷ 2.',
-              explanation: `<span class="math-inline">Rayon = ${diam} ÷ 2 = <strong>${radStr} cm</strong></span>.`
+              hint: 'L’écartement du compas correspond au rayon, qui est la moitié du diamètre : Rayon = Diamètre ÷ 2.',
+              explanation: `Le rayon vaut la moitié du diamètre :<br><span class="math-inline">Rayon = ${diam} ÷ 2 = <strong>${radStr} cm</strong></span>.`,
+              diagnose(raw) {
+                if (Number(raw) === diam * 2) {
+                  return `Attention, tu as multiplié par 2 au lieu de diviser par 2 ! Le rayon est la <strong>moitié</strong> du diamètre (${diam} ÷ 2 = ${radStr} cm).`;
+                }
+                if (Number(raw) === diam) {
+                  return `${diam} cm est le <strong>diamètre</strong> complet ! Au compas, on ouvre de la moitié seulement (le rayon : ${radStr} cm).`;
+                }
+                return null;
+              }
             };
           } else {
-            const rad = MathFmt.randInt(24, 85) / 10;
+            const rad = MathFmt.randInt(25, 85) / 10;
             const radStr = MathFmt.formatDec(rad);
-            const diamStr = MathFmt.formatDec(+(rad * 2).toFixed(1));
+            const diamVal = +(rad * 2).toFixed(1);
+            const diamStr = MathFmt.formatDec(diamVal);
             return {
-              id: `I4_RD_R2D_${radStr}`,
+              id: `I4_N1_R2D_${radStr}`,
               skillId: 'I4_RAYON_DIAMETRE',
               skillLabel: 'Calculer le diamètre à partir du rayon',
-              prompt: `Un cercle a pour rayon <span class="math-inline">${radStr} cm</span>. Quelle est la longueur de son diamètre (en cm) ?`,
+              prompt: `Un cercle a pour <strong>rayon ${radStr} cm</strong>. Quelle est la longueur de son <strong>diamètre</strong> (en cm) ?`,
               inputType: 'number',
               unitSuffix: 'cm',
               answer: diamStr,
               displayAnswer: `${diamStr} cm`,
-              hint: 'Diamètre = 2 × Rayon.',
-              explanation: `<span class="math-inline">Diamètre = 2 × ${radStr} = <strong>${diamStr} cm</strong></span>.`
+              hint: 'Le diamètre mesure le double du rayon : Diamètre = 2 × Rayon.',
+              explanation: `<span class="math-inline">Diamètre = 2 × ${radStr} = <strong>${diamStr} cm</strong></span>.`,
+              diagnose(raw) {
+                const uNum = parseFloat(MathFmt.normalize(raw).replace(',', '.'));
+                if (!isNaN(uNum) && Math.abs(uNum - rad / 2) < 0.01) {
+                  return `Tu as divisé par 2 au lieu de multiplier par 2 ! Le diamètre est le <strong>double</strong> du rayon (<span class="math-inline">2 × ${radStr} = ${diamStr} cm</span>).`;
+                }
+                return null;
+              }
             };
           }
         },
 
-        cercleVsDisque() {
+        // 3. Propriété fondamentale du cercle : tout point du cercle est à distance R du centre
+        appartenanceCercleDirect() {
+          const O = MathFmt.pick(['O', 'I', 'K']);
+          const M = MathFmt.pick(['A', 'B', 'M', 'P', 'S']);
+          const R = MathFmt.randInt(3, 12);
+          return {
+            id: `I4_N1_DIST_${O}${M}_${R}`,
+            skillId: 'I4_DISTANCES_ENSEMBLE',
+            skillLabel: 'Utiliser la définition du cercle pour trouver une distance',
+            prompt: `Le point <strong>${M}</strong> appartient au cercle de centre <strong>${O}</strong> et de rayon <span class="math-inline">${R} cm</span>.<br>Quelle est la distance <span class="math-inline">${O}${M}</span> (en cm) ?`,
+            inputType: 'number',
+            unitSuffix: 'cm',
+            answer: String(R),
+            displayAnswer: `${R} cm`,
+            hint: 'Tous les points d’un cercle sont situés à la même distance du centre : cette distance s’appelle le rayon.',
+            explanation: `Puisque ${M} est sur le cercle de centre ${O} et de rayon ${R} cm, la distance de ${M} à ${O} vaut le rayon : <span class="math-inline">${O}${M} = <strong>${R} cm</strong></span>.`
+          };
+        },
+
+        // ====================================================================
+        // NIVEAU ÉTAPE 2 — CERCLE VS DISQUE, ENSEMBLES & INTERSECTIONS (Chrono)
+        // ====================================================================
+
+        // 1. Distinction fine Cercle (= R) vs Disque (<= R) et comparaison aux inégalités
+        cercleVsDisqueApprofondi() {
           const R = MathFmt.randInt(3, 8);
           const O = MathFmt.pick(['O', 'I', 'K']);
           const testLabels = GeoLabels.triplet();
           const [A, B, D] = testLabels;
-          const fig = window.ISLANDS_DATA[4]._buildCircleSvg({ showPointsTest: true, shadeDisk: true, radius: R, center: O, testLabels });
-          const mode = MathFmt.randInt(0, 2);
+          const fig = window.ISLANDS_DATA[4]._buildCircleSvg({
+            showPointsTest: true, shadeDisk: true, radius: R, center: O, testLabels
+          });
+          const mode = MathFmt.randInt(0, 3);
 
           if (mode === 0) {
             return {
-              id: `I4_CD_IN_${O}_${A}_${R}`,
+              id: `I4_N2_CD_IN_${O}_${A}_${R}`,
               skillId: 'I4_CERCLE_DISQUE',
-              skillLabel: 'Distinguer cercle (= R) et disque (≤ R)',
-              prompt: `Cercle et disque de centre ${O} et de rayon <span class="math-inline">${R} cm</span>. Quelle affirmation est <strong>vraie</strong> pour le point <strong>${A}</strong> ?`,
+              skillLabel: 'Distinguer cercle (= R) et disque (≤ R) pour un point intérieur',
+              prompt: `On considère le cercle et le disque de centre ${O} et de rayon <span class="math-inline">${R} cm</span>. Observe le point <strong>${A}</strong> à l’intérieur : quelle affirmation est <strong>vraie</strong> ?`,
               svgHtml: fig,
               inputType: 'choice',
               choices: MathFmt.shuffle([
@@ -4960,34 +5020,43 @@
               ]),
               answer: `Le point ${A} appartient au disque, mais n’appartient pas au cercle`,
               displayAnswer: `Le point ${A} appartient au disque, mais n’appartient pas au cercle`,
-              hint: `${O}${A} < ${R} cm : ${A} est à l’intérieur.`,
-              explanation: `<span class="math-inline">${O}${A} &lt; ${R} cm</span> : ${A} appartient <strong>au disque</strong> mais pas au cercle.`
+              hint: `${O}${A} < ${R} cm : le cercle n'est que le contour, tandis que le disque est toute la surface intérieure + le contour.`,
+              explanation: `Comme <span class="math-inline">${O}${A} &lt; ${R} cm</span>, ${A} est à l’intérieur : il appartient <strong>au disque</strong>, mais pas au cercle.`
             };
           } else if (mode === 1) {
+            const trapChoice = `Le point ${B} appartient uniquement au cercle (et pas au disque)`;
+            const rightChoice = `Le point ${B} appartient au cercle et au disque`;
             return {
-              id: `I4_CD_ON_${O}_${B}_${R}`,
+              id: `I4_N2_CD_ON_${O}_${B}_${R}`,
               skillId: 'I4_CERCLE_DISQUE',
-              skillLabel: 'Distinguer cercle (= R) et disque (≤ R)',
-              prompt: `Cercle et disque de centre ${O} et de rayon <span class="math-inline">${R} cm</span>. Quelle affirmation est <strong>vraie</strong> pour le point <strong>${B}</strong> ?`,
+              skillLabel: 'Piège du contour : un point du cercle appartient aussi au disque',
+              prompt: `On considère le cercle et le disque de centre ${O} et de rayon <span class="math-inline">${R} cm</span>. Observe le point <strong>${B}</strong> placé sur le tracé : quelle affirmation est <strong>vraie</strong> ?`,
               svgHtml: fig,
               inputType: 'choice',
               choices: MathFmt.shuffle([
-                `Le point ${B} appartient au cercle et au disque`,
-                `Le point ${B} appartient uniquement au cercle (et pas au disque)`,
+                rightChoice,
+                trapChoice,
                 `Le point ${B} appartient uniquement au disque (et pas au cercle)`,
                 `On a ${O}${B} < ${R} cm`
               ]),
-              answer: `Le point ${B} appartient au cercle et au disque`,
-              displayAnswer: `Le point ${B} appartient au cercle et au disque`,
-              hint: 'Le disque contient le cercle et son intérieur (distance ≤ R).',
-              explanation: `<span class="math-inline">${O}${B} = ${R} cm</span> : ${B} appartient <strong>au cercle et au disque</strong>.`
+              answer: rightChoice,
+              displayAnswer: rightChoice,
+              hint: `Le disque est formé des points à une distance inférieure OU ÉGALE à ${R} cm (≤ ${R} cm) : il contient donc aussi le bord !`,
+              explanation: `Comme <span class="math-inline">${O}${B} = ${R} cm</span>, ${B} est sur le cercle, et comme le disque comprend le bord et l’intérieur (<span class="math-inline">≤ ${R} cm</span>), ${B} appartient <strong>au cercle et au disque</strong>.`,
+              diagnose(raw) {
+                const chosen = raw || (App._selectedChoice !== null && this.choices ? String(this.choices[App._selectedChoice]) : '');
+                if (chosen === trapChoice) {
+                  return `Piège classique ! Contrairement à l'intérieur strict, le <strong>disque</strong> contient tous les points à une distance <em>inférieure ou égale</em> à ${R} cm : son contour (le cercle) fait donc partie du disque !`;
+                }
+                return null;
+              }
             };
-          } else {
+          } else if (mode === 2) {
             return {
-              id: `I4_CD_CMP_${O}_${R}`,
+              id: `I4_N2_CD_CMP_${O}_${R}`,
               skillId: 'I4_CERCLE_DISQUE',
-              skillLabel: 'Comparer des distances au rayon d’un cercle',
-              prompt: `Sur la figure (rayon <span class="math-inline">${R} cm</span>), compare <span class="math-inline">${O}${A}</span>, <span class="math-inline">${O}${B}</span> et <span class="math-inline">${O}${D}</span> à <span class="math-inline">${R} cm</span> :`,
+              skillLabel: 'Traduire une position par des inégalités (<, =, >)',
+              prompt: `Sur la figure ci-dessous (rayon <span class="math-inline">${R} cm</span>), compare les distances <span class="math-inline">${O}${A}</span>, <span class="math-inline">${O}${B}</span> et <span class="math-inline">${O}${D}</span> à <span class="math-inline">${R} cm</span> :`,
               svgHtml: fig,
               inputType: 'choice',
               choices: MathFmt.shuffle([
@@ -5001,44 +5070,170 @@
               hint: 'Intérieur → < R ; Sur le cercle → = R ; Extérieur → > R.',
               explanation: `<span class="math-inline">${O}${A} &lt; ${R} cm</span>, <span class="math-inline">${O}${B} = ${R} cm</span> et <span class="math-inline">${O}${D} &gt; ${R} cm</span>.`
             };
+          } else {
+            // Cas numérique : OM donné, appartient-il au disque / au cercle ?
+            const distM = MathFmt.formatDec(+(R - 0.3).toFixed(1));
+            return {
+              id: `I4_N2_CD_NUM_${O}_${R}_${distM}`,
+              skillId: 'I4_CERCLE_DISQUE',
+              skillLabel: 'Déterminer l’appartenance au cercle ou au disque à partir d’une distance',
+              prompt: `On considère le cercle (C) et le disque (D) de centre ${O} et de rayon <span class="math-inline">${R} cm</span>. Un point M vérifie <span class="math-inline">${O}M = ${distM} cm</span>.<br>Quelle affirmation est <strong>vraie</strong> ?`,
+              inputType: 'choice',
+              choices: MathFmt.shuffle([
+                `M ∈ (D) et M ∉ (C)`,
+                `M ∈ (C) et M ∈ (D)`,
+                `M ∈ (C) et M ∉ (D)`,
+                `M ∉ (C) et M ∉ (D)`
+              ]),
+              answer: `M ∈ (D) et M ∉ (C)`,
+              displayAnswer: `M ∈ (D) et M ∉ (C)`,
+              hint: `Compare ${distM} cm à ${R} cm : comme ${distM} < ${R}, M est à l’intérieur du disque.`,
+              explanation: `Comme <span class="math-inline">${O}M = ${distM} &lt; ${R} cm</span>, le point M appartient au disque (D) mais n’est pas sur le cercle (C) : <strong>M ∈ (D) et M ∉ (C)</strong>.`
+            };
           }
         },
 
-        distancesEnsemblePoints() {
-          const [A, B, M] = GeoLabels.triplet();
-          const r1 = MathFmt.randInt(3, 6);
-          const r2 = MathFmt.randInt(3, 7);
+        // 2. Ensembles de points et intersections de deux cercles
+        ensemblesEtIntersections() {
+          const mode = MathFmt.randInt(0, 2);
+          if (mode === 0) {
+            const M = MathFmt.pick(['A', 'I', 'M', 'O', 'P']);
+            const rVal = MathFmt.formatDec(MathFmt.randInt(25, 75) / 10);
+            const isDisk = MathFmt.randInt(0, 1) === 0;
+            const phrase = isDisk
+              ? `l’ensemble de tous les points du plan situés à une distance <strong>inférieure ou égale à ${rVal} cm</strong> du point ${M}`
+              : `l’ensemble de tous les points du plan situés à une distance <strong>exactement égale à ${rVal} cm</strong> du point ${M}`;
+            const ans = isDisk
+              ? `Le disque de centre ${M} et de rayon ${rVal} cm`
+              : `Le cercle de centre ${M} et de rayon ${rVal} cm`;
+            return {
+              id: `I4_N2_ENS_DEF_${M}_${rVal}_${isDisk}`,
+              skillId: 'I4_DISTANCES_ENSEMBLE',
+              skillLabel: 'Définition ensembliste du cercle et du disque (BO)',
+              prompt: `Comment appelle-t-on ${phrase} ?`,
+              inputType: 'choice',
+              choices: MathFmt.shuffle([
+                `Le cercle de centre ${M} et de rayon ${rVal} cm`,
+                `Le disque de centre ${M} et de rayon ${rVal} cm`,
+                `Le cercle de centre ${M} et de diamètre ${rVal} cm`,
+                `La médiatrice passant par ${M}`
+              ]),
+              answer: ans,
+              displayAnswer: ans,
+              hint: 'Distance = R → cercle ; Distance ≤ R → disque.',
+              explanation: `Définition du programme : ${phrase} est <strong>${ans.toLowerCase()}</strong>.`
+            };
+          } else if (mode === 1) {
+            // Intersection de deux cercles de rayons différents -> trouver la somme MA + MB
+            const [A, B, M] = GeoLabels.triplet();
+            const r1 = MathFmt.randInt(3, 6);
+            const r2 = MathFmt.randInt(4, 7);
+            const sum = r1 + r2;
+            return {
+              id: `I4_N2_INTER_SUM_${A}${B}${M}_${r1}_${r2}`,
+              skillId: 'I4_DISTANCES_ENSEMBLE',
+              skillLabel: 'Exploiter l’intersection de deux cercles (compas)',
+              prompt: `On trace le cercle (C₁) de centre ${A} et de rayon <strong>${r1} cm</strong>, et le cercle (C₂) de centre ${B} et de rayon <strong>${r2} cm</strong>.<br>Le point <strong>${M}</strong> est un point d’intersection de (C₁) et (C₂). Calcule la somme <span class="math-inline">${M}${A} + ${M}${B}</span> (en cm) :`,
+              inputType: 'number',
+              unitSuffix: 'cm',
+              answer: String(sum),
+              displayAnswer: `${sum} cm`,
+              hint: `Comme ${M} appartient aux deux cercles à la fois, ${M}${A} = ${r1} cm et ${M}${B} = ${r2} cm.`,
+              explanation: `• ${M} ∈ (C₁) donc <span class="math-inline">${M}${A} = ${r1} cm</span>.<br>• ${M} ∈ (C₂) donc <span class="math-inline">${M}${B} = ${r2} cm</span>.<br>• Somme : <span class="math-inline">${M}${A} + ${M}${B} = ${r1} + ${r2} = <strong>${sum} cm</strong></span>.`
+            };
+          } else {
+            // Diamètre -> milieu = centre du cercle -> rayon
+            const [M, N] = MathFmt.shuffle(['A', 'B', 'E', 'F', 'M', 'N', 'R', 'S']).slice(0, 2);
+            const O = MathFmt.pick(['O', 'I', 'K']);
+            const diam = MathFmt.pick([7, 9, 11, 13, 15]);
+            const radStr = MathFmt.formatDec(diam / 2);
+            return {
+              id: `I4_N2_DIAM_MID_${O}_${M}${N}_${diam}`,
+              skillId: 'I4_RAYON_DIAMETRE',
+              skillLabel: 'Propriété : le milieu d’un diamètre est le centre du cercle',
+              prompt: `Dans un cercle de centre <strong>${O}</strong>, le segment <strong>[${M}${N}]</strong> est un diamètre de longueur <span class="math-inline">${diam} cm</span>.<br>Quelle est la longueur <span class="math-inline">${O}${M}</span> (en cm) ?`,
+              inputType: 'number',
+              unitSuffix: 'cm',
+              answer: radStr,
+              displayAnswer: `${radStr} cm`,
+              hint: 'Le centre O est le milieu de tout diamètre [MN], et [OM] est un rayon.',
+              explanation: `Le milieu d’un diamètre est le centre du cercle : <span class="math-inline">${O}${M} = ${M}${N} ÷ 2 = ${diam} ÷ 2 = <strong>${radStr} cm</strong></span>.`
+            };
+          }
+        },
+
+        // 3. Subtilités corde vs diamètre & points équidistants du centre
+        subtilitesCordeDiametre() {
+          const bank = [
+            {
+              prompt: 'Parmi les affirmations suivantes sur un cercle de centre O, laquelle est <strong>toujours vraie</strong> ?',
+              choices: [
+                'Tout diamètre est une corde, mais une corde n’est pas toujours un diamètre',
+                'Toute corde est un diamètre du cercle',
+                'Un rayon est une corde qui passe par le centre O',
+                'Le centre O appartient au cercle'
+              ],
+              ans: 'Tout diamètre est une corde, mais une corde n’est pas toujours un diamètre',
+              expl: 'Une corde relie deux points du cercle : si elle passe par le centre O, c’est un diamètre ; sinon, c’est une corde qui n’est pas un diamètre. (Remarque : le centre O appartient au <em>disque</em>, jamais au cercle !)'
+            },
+            {
+              prompt: 'Sur un cercle de centre O, on place deux points distincts E et F. Quelle égalité est <strong>obligatoirement vraie</strong> ?',
+              choices: [
+                'OE = OF',
+                'EF = OE',
+                'EF = 2 × OE',
+                'OE = 2 × OF'
+              ],
+              ans: 'OE = OF',
+              expl: 'Les segments [OE] et [OF] sont deux <strong>rayons</strong> du même cercle : ils ont donc exactement la même longueur (<span class="math-inline">OE = OF</span>).'
+            }
+          ];
+          const item = MathFmt.pick(bank);
           return {
-            id: `I4_ENS_${A}${B}${M}_${r1}_${r2}`,
-            skillId: 'I4_DISTANCES_ENSEMBLE',
-            skillLabel: 'Problèmes de distances à un point et intersections de cercles',
-            prompt: `On trace le cercle (C₁) de centre ${A} et de rayon <strong>${r1} cm</strong>, et le cercle (C₂) de centre ${B} et de rayon <strong>${r2} cm</strong>.<br>Si ${M} est un point d’intersection de (C₁) et (C₂), quelle est la longueur <span class="math-inline">${M}${B}</span> (en cm) ?`,
-            inputType: 'number',
-            unitSuffix: 'cm',
-            answer: String(r2),
-            displayAnswer: `${r2} cm`,
-            hint: `Le point ${M} appartient au cercle (C₂) de centre ${B} et de rayon ${r2} cm.`,
-            explanation: `Puisque ${M} appartient au cercle de centre ${B} et de rayon ${r2} cm, <span class="math-inline">${M}${B} = <strong>${r2} cm</strong></span>.`
+            id: 'I4_N2_SUB_' + Math.random().toString(36).slice(2, 6),
+            skillId: 'I4_VOCABULAIRE_CERCLE',
+            skillLabel: 'Propriétés des cordes, diamètres et rayons d’un cercle',
+            prompt: item.prompt,
+            inputType: 'choice',
+            choices: MathFmt.shuffle(item.choices),
+            answer: item.ans,
+            displayAnswer: item.ans,
+            hint: 'Tous les rayons d’un même cercle ont la même longueur, et un diamètre est une corde particulière passant par le centre.',
+            explanation: item.expl
           };
         }
       },
 
+      // Étape 1 : 6 questions d'automatismes directs (minuteur souple 8 min)
       generateStage1() {
         const g = this.generators;
-        return [g.vocabulaireCercle, g.rayonDiametre, g.cercleVsDisque, g.distancesEnsemblePoints];
+        return [
+          g.vocabulaireDirect.bind(g),
+          g.rayonDiametreDirect.bind(g),
+          g.appartenanceCercleDirect.bind(g)
+        ];
       },
 
+      // Étape 2 : 8 questions d'approfondissement (cercle vs disque, ensembles, intersections, subtilités)
       generateStage2() {
         const g = this.generators;
-        return [g.vocabulaireCercle, g.rayonDiametre, g.cercleVsDisque, g.distancesEnsemblePoints];
+        return [
+          g.cercleVsDisqueApprofondi.bind(g),
+          g.ensemblesEtIntersections.bind(g),
+          g.subtilitesCordeDiametre.bind(g)
+        ];
       },
 
       generateSpiralPool(count) {
         const g = this.generators;
-        const fns = [g.vocabulaireCercle, g.rayonDiametre, g.cercleVsDisque, g.distancesEnsemblePoints];
+        const fns = [
+          g.vocabulaireDirect, g.rayonDiametreDirect, g.appartenanceCercleDirect,
+          g.cercleVsDisqueApprofondi, g.ensemblesEtIntersections, g.subtilitesCordeDiametre
+        ];
         return App.collectUnique(() => MathFmt.pick(fns).call(g), count);
       },
 
+      // Étape 4 : Le Voyage — La Balise du Phare d'Alexandrie (5 paliers paramétrés)
       generateStage4() {
         const diamP = MathFmt.pick([10, 12, 14, 16]);
         const radP = diamP / 2;
@@ -5082,7 +5277,13 @@
             answer: String(radP),
             displayAnswer: `${radP} milles`,
             hint: 'Rayon = Diamètre ÷ 2.',
-            explanation: `<span class="math-inline">${diamP} ÷ 2 = <strong>${radP} milles</strong></span>.`
+            explanation: `<span class="math-inline">${diamP} ÷ 2 = <strong>${radP} milles</strong></span>.`,
+            diagnose(raw) {
+              if (Number(raw) === diamP * 2) {
+                return `Tu as doublé le diamètre au lieu de prendre sa moitié ! Le rayon vaut <span class="math-inline">${diamP} ÷ 2 = ${radP} milles</span>.`;
+              }
+              return null;
+            }
           },
           {
             id: `I4_VOY_2_${distN}`,
@@ -5114,7 +5315,7 @@
             choices: MathFmt.shuffle(['Une corde', 'Un diamètre', 'Un rayon', 'Un arc de cercle']),
             answer: 'Une corde',
             displayAnswer: 'Une corde',
-            hint: 'Segment joignant deux points d’un cercle.',
+            hint: 'Segment joignant deux points d’un cercle sans passer par le centre.',
             explanation: 'Le segment [AC] est <strong>une corde</strong>.'
           },
           {
@@ -5147,10 +5348,56 @@
             ]),
             answer: `SN > ${reefR} mille (strictement supérieure à ${reefR} mille)`,
             displayAnswer: `SN > ${reefR} mille`,
-            hint: `Le disque comprend tous les points à une distance ≤ ${reefR} mille.`,
+            hint: `Le disque comprend tous les points à une distance ≤ ${reefR} mille (bord compris).`,
             explanation: `Pour éviter le disque (bord compris), il faut maintenir <span class="math-inline"><strong>SN &gt; ${reefR} mille</strong></span>.`
           }
         ];
+      },
+
+      // ======================================================================
+      // ÉTAPE 5 (BONUS FACULTATIF) — L'ÉNIGME DU PIRATE (Style Professeur Layton)
+      // ======================================================================
+      generateStage5() {
+        const [A, B, M, S] = MathFmt.shuffle(['A', 'B', 'E', 'F', 'M', 'N', 'R', 'S', 'T']).slice(0, 4);
+        const O = MathFmt.pick(['O', 'I']);
+        const K = MathFmt.pick(['K', 'J', 'P']);
+
+        const R1 = MathFmt.randInt(4, 8);        // Rayon de (C1)
+        const dAB = 2 * R1;                     // Diamètre [AB] de (C1) -> milieu = O
+        const R2 = MathFmt.randInt(R1 + 1, R1 + 4); // Rayon de (C2) de centre B (< 2*R1 donc 2 intersections S)
+        const okDist = MathFmt.randInt(1, R1 - 1);  // K ∈ [OB] avec OK = okDist -> KB = R1 - okDist
+
+        const distOM = R1;
+        const distBS = R2;
+        const distKB = R1 - okDist;
+        const totalAns = distOM + distBS + distKB;
+
+        return {
+          id: `I4_PIRATE_${A}${B}_${dAB}_${R2}_${okDist}`,
+          skillId: 'I4_DISTANCES_ENSEMBLE',
+          skillLabel: 'Énigme du Pirate — Déduction sur cercles, diamètres et distances',
+          storyContext: `🏴‍☠️ <strong>Les Trois Balises du Lagon d’Alexandrie (Énigme du Pirate) :</strong> Trace un segment horizontal <span class="math-inline">[${A}${B}]</span> sur ton <strong>ardoise</strong> et construis la figure étape par étape.`,
+          prompt: `Déchiffre les 4 relevés du navigateur pour calculer la somme des longueurs <span class="math-inline">${O}${M} + ${B}${S} + ${K}${B}</span> (en cm) :<br>
+            <strong>1.</strong> On trace un segment <span class="math-inline">[${A}${B}]</span> de longueur <strong>${dAB} cm</strong>, puis le cercle <strong>(C₁)</strong> de <strong>diamètre <span class="math-inline">[${A}${B}]</span></strong> et de centre <strong>${O}</strong>.<br>
+            <strong>2.</strong> Une balise <strong>${M}</strong> est placée sur le cercle <strong>(C₁)</strong>.<br>
+            <strong>3.</strong> On trace le cercle <strong>(C₂)</strong> de centre <strong>${B}</strong> et de rayon <strong>${R2} cm</strong>. Les cercles (C₁) et (C₂) se coupent en un point <strong>${S}</strong>.<br>
+            <strong>4.</strong> Un récif <strong>${K}</strong> appartient au rayon <span class="math-inline">[${O}${B}]</span> tel que <span class="math-inline">${O}${K} = ${okDist} cm</span>.<br>
+            <strong>Question :</strong> Calcule <span class="math-inline">${O}${M} + ${B}${S} + ${K}${B}</span> (en cm) :`,
+          inputType: 'number',
+          unitSuffix: 'cm',
+          answer: String(totalAns),
+          displayAnswer: `${totalAns} cm`,
+          hint: `1) Le milieu ${O} du diamètre [${A}${B}] est le centre de (C₁) : quel est le rayon de (C₁) ? 2) ${M} ∈ (C₁) donne ${O}${M}. 3) ${S} ∈ (C₂) donne ${B}${S}. 4) ${K} ∈ [${O}${B}] donne ${K}${B} = ${O}${B} − ${O}${K}.`,
+          progressiveHints: [
+            `• (C₁) a pour diamètre <span class="math-inline">${A}${B} = ${dAB} cm</span>, donc son rayon vaut <span class="math-inline">${dAB} ÷ 2 = <strong>${R1} cm</strong></span>.<br>• Comme ${M} ∈ (C₁), on a <span class="math-inline">${O}${M} = <strong>${R1} cm</strong></span>. Comme ${S} ∈ (C₂) (centre ${B}, rayon ${R2} cm), on a <span class="math-inline">${B}${S} = <strong>${R2} cm</strong></span>.`,
+            `• Il reste à trouver <span class="math-inline">${K}${B}</span> : le segment <span class="math-inline">[${O}${B}]</span> est un rayon de (C₁), donc <span class="math-inline">${O}${B} = ${R1} cm</span>. Comme ${K} ∈ [${O}${B}] et <span class="math-inline">${O}${K} = ${okDist} cm</span>, calcule <span class="math-inline">${K}${B} = ${R1} − ${okDist} = <strong>${distKB} cm</strong></span> !`
+          ],
+          explanation: `• <strong>Rayon de (C₁) :</strong> Le milieu ${O} du diamètre [${A}${B}] est le centre de (C₁), donc le rayon de (C₁) vaut <span class="math-inline">${dAB} ÷ 2 = <strong>${R1} cm</strong></span>.<br>
+            • <strong>Distance ${O}${M} :</strong> Comme ${M} ∈ (C₁), <span class="math-inline">${O}${M} = <strong>${distOM} cm</strong></span>.<br>
+            • <strong>Distance ${B}${S} :</strong> Comme ${S} est à l’intersection de (C₁) et (C₂), ${S} ∈ (C₂), donc <span class="math-inline">${B}${S} = <strong>${distBS} cm</strong></span>.<br>
+            • <strong>Distance ${K}${B} :</strong> [${O}${B}] est un rayon de (C₁) (<span class="math-inline">${O}${B} = ${R1} cm</span>) et ${K} ∈ [${O}${B}], donc <span class="math-inline">${K}${B} = ${R1} − ${okDist} = <strong>${distKB} cm</strong></span>.<br>
+            • <strong>Total :</strong> <span class="math-inline">${O}${M} + ${B}${S} + ${K}${B} = ${distOM} + ${distBS} + ${distKB} = <strong>${totalAns} cm</strong></span> !`
+        };
       }
     };
 
