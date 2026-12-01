@@ -3240,214 +3240,493 @@
       }
     };
 
-    /**
+   /**
      * ========================================================================
-     * ÎLE 2 (100 % PROCÉDURALE) — DROITES, SEGMENTS ET MÉDIATRICES
+     * ÎLE 2 — DROITES, SEGMENTS ET MÉDIATRICES (VERSION ENRICHIE + ÉNIGME PIRATE)
+     * Références cours : Séance Droites (Parties 1-2), Éval Flash, 25Long.pdf, G1
      * ========================================================================
      */
     window.ISLANDS_DATA[2] = {
       voyageTitle: "La Carte au Trésor du Phare d'Euclide",
+      pirateTitle: "Le Relèvement des Quatre Balises : schématise la figure sur ton ardoise et déduis la distance finale.",
 
       generators: {
-        notationsBase() {
-          const [A, B, C] = GeoLabels.triplet();
-          const lineN = GeoLabels.line();
-          const lenVal = MathFmt.randInt(3, 12);
-          const mode = MathFmt.randInt(0, 3);
+        // ====================================================================
+        // NIVEAU ÉTAPE 1 — AUTOMATISMES DIRECTS (Minuteur souple 8 min)
+        // ====================================================================
+
+        // 1. Traduction bidirectionnelle (Math <-> Français, sans effet devinette)
+        notationsTraduction() {
+          const [A, B] = MathFmt.shuffle(['A', 'B', 'E', 'F', 'K', 'L', 'M', 'N', 'R', 'S', 'T']).slice(0, 2);
+          const lenVal = MathFmt.randInt(3, 14);
+          const mode = MathFmt.randInt(0, 5);
 
           if (mode === 0) {
             return {
-              id: `I2_NOT_SEG_${A}${B}`,
+              id: `I2_N1_M2F_SEG_${A}${B}`,
               skillId: 'I2_NOTATIONS_BASE',
-              skillLabel: 'Notations : droite, segment, demi-droite, longueur',
-              prompt: `Comment note-t-on en mathématiques <strong>le segment d’extrémités ${A} et ${B}</strong> ?`,
+              skillLabel: 'Traduire une notation géométrique en français',
+              prompt: `Que désigne l’écriture mathématique <span class="math-inline">[${A}${B}]</span> ?`,
               inputType: 'choice',
-              choices: MathFmt.shuffle([`[${A}${B}]`, `(${A}${B})`, `[${A}${B})`, `${A}${B}`]),
-              answer: `[${A}${B}]`,
-              displayAnswer: `[${A}${B}]`,
-              hint: 'Un segment est limité aux deux extrémités par des crochets.',
-              explanation: `Un segment d’extrémités ${A} et ${B} se note avec deux crochets : <strong>[${A}${B}]</strong>.`
+              choices: MathFmt.shuffle([
+                `Le segment d’extrémités ${A} et ${B}`,
+                `La droite passant par ${A} et ${B}`,
+                `La demi-droite d’origine ${A} passant par ${B}`,
+                `La longueur entre ${A} et ${B}`
+              ]),
+              answer: `Le segment d’extrémités ${A} et ${B}`,
+              displayAnswer: `Le segment d’extrémités ${A} et ${B}`,
+              hint: 'Les deux crochets [ ] limitent la portion de droite des deux côtés.',
+              explanation: `Avec deux crochets, <strong>[${A}${B}]</strong> désigne <strong>le segment d’extrémités ${A} et ${B}</strong>.`
             };
           } else if (mode === 1) {
+            // Demi-droite (y compris ordre alphabétique inversé comme [TS) dans l'éval flash)
             return {
-              id: `I2_NOT_RAY_${A}${B}`,
+              id: `I2_N1_M2F_RAY_${A}${B}`,
               skillId: 'I2_NOTATIONS_BASE',
-              skillLabel: 'Notations : droite, segment, demi-droite, longueur',
-              prompt: `Comment note-t-on <strong>la demi-droite d’origine ${A} passant par ${B}</strong> ?`,
+              skillLabel: 'Traduire une notation de demi-droite (origine vs prolongement)',
+              prompt: `Que désigne l’écriture mathématique <span class="math-inline">[${A}${B})</span> ?`,
               inputType: 'choice',
-              choices: MathFmt.shuffle([`[${A}${B})`, `(${A}${B}]`, `(${A}${B})`, `[${A}${B}]`]),
-              answer: `[${A}${B})`,
-              displayAnswer: `[${A}${B})`,
-              hint: 'Crochet du côté de l’origine, parenthèse du côté illimité.',
-              explanation: `La demi-droite d’origine ${A} passant par ${B} se note <strong>[${A}${B})</strong>.`
+              choices: MathFmt.shuffle([
+                `La demi-droite d’origine ${A} passant par ${B}`,
+                `La demi-droite d’origine ${B} passant par ${A}`,
+                `Le segment d’extrémités ${A} et ${B}`,
+                `La droite passant par ${A} et ${B}`
+              ]),
+              answer: `La demi-droite d’origine ${A} passant par ${B}`,
+              displayAnswer: `La demi-droite d’origine ${A} passant par ${B}`,
+              hint: 'Le crochet [ indique toujours le point de départ (l’origine) de la demi-droite.',
+              explanation: `Le crochet est placé du côté de ${A} : <strong>[${A}${B})</strong> est <strong>la demi-droite d’origine ${A} passant par ${B}</strong>.`
             };
           } else if (mode === 2) {
             return {
-              id: `I2_NOT_LEN_${A}${B}_${lenVal}`,
+              id: `I2_N1_M2F_LEN_${A}${B}_${lenVal}`,
               skillId: 'I2_NOTATIONS_BASE',
-              skillLabel: 'Notations : droite, segment, demi-droite, longueur',
-              prompt: `La distance entre ${A} et ${B} vaut ${lenVal} cm. Quelle écriture est <strong>exacte</strong> ?`,
+              skillLabel: 'Distinguer l’objet [AB] et sa longueur AB',
+              prompt: `Que signifie l’écriture <span class="math-inline">${A}${B} = ${lenVal} cm</span> ?`,
               inputType: 'choice',
-              choices: MathFmt.shuffle([`${A}${B} = ${lenVal} cm`, `[${A}${B}] = ${lenVal} cm`, `(${A}${B}) = ${lenVal} cm`, `[${A}${B}) = ${lenVal} cm`]),
+              choices: MathFmt.shuffle([
+                `La longueur du segment [${A}${B}] vaut ${lenVal} cm`,
+                `Le segment [${A}${B}] s’appelle ${lenVal} cm`,
+                `La droite (${A}${B}) mesure ${lenVal} cm`,
+                `La demi-droite [${A}${B}) mesure ${lenVal} cm`
+              ]),
+              answer: `La longueur du segment [${A}${B}] vaut ${lenVal} cm`,
+              displayAnswer: `La longueur du segment [${A}${B}] vaut ${lenVal} cm`,
+              hint: 'Sans crochets ni parenthèses, deux lettres majuscules désignent un nombre : une distance.',
+              explanation: `Sans crochets, <strong>${A}${B}</strong> désigne <strong>la longueur du segment [${A}${B}]</strong> (soit ${lenVal} cm).`
+            };
+          } else if (mode === 3) {
+            // Sens Français -> Mathématiques (production pure, sans choix parallèle/perpendiculaire devinable)
+            return {
+              id: `I2_N1_F2M_RAY_${A}${B}`,
+              skillId: 'I2_NOTATIONS_BASE',
+              skillLabel: 'Écrire la notation d’une demi-droite',
+              prompt: `Écris la notation mathématique de : <em>« La demi-droite d’origine <strong>${A}</strong> passant par <strong>${B}</strong> »</em>.`,
+              inputType: 'choice',
+              choices: MathFmt.shuffle([`[${A}${B})`, `[${B}${A})`, `(${A}${B}]`, `[${A}${B}]`]),
+              answer: `[${A}${B})`,
+              displayAnswer: `[${A}${B})`,
+              hint: `Commence par un crochet du côté de l'origine ${A}, puis termine par une parenthèse du côté de ${B}.`,
+              explanation: `L’origine est ${A} (crochet <strong>[</strong>) et elle se prolonge du côté de ${B} (parenthèse <strong>)</strong>) : <strong>[${A}${B})</strong>.`,
+              diagnose(raw) {
+                const chosen = raw || (App._selectedChoice !== null && this.choices ? String(this.choices[App._selectedChoice]) : '');
+                if (chosen === `[${B}${A})`) {
+                  return `Attention à l’ordre des lettres ! [${B}${A}) aurait pour origine ${B}, alors que l’énoncé précise que l’origine est <strong>${A}</strong>.`;
+                }
+                return null;
+              }
+            };
+          } else if (mode === 4) {
+            return {
+              id: `I2_N1_F2M_LEN_${A}${B}_${lenVal}`,
+              skillId: 'I2_NOTATIONS_BASE',
+              skillLabel: 'Écrire correctement une égalité de longueur',
+              prompt: `Quelle écriture traduit : <em>« La longueur du segment [${A}${B}] est égale à ${lenVal} cm »</em> ?`,
+              inputType: 'choice',
+              choices: MathFmt.shuffle([
+                `${A}${B} = ${lenVal} cm`,
+                `[${A}${B}] = ${lenVal} cm`,
+                `(${A}${B}) = ${lenVal} cm`,
+                `[${A}${B}) = ${lenVal} cm`
+              ]),
               answer: `${A}${B} = ${lenVal} cm`,
               displayAnswer: `${A}${B} = ${lenVal} cm`,
-              hint: 'Une longueur est un nombre : on l’écrit sans crochets ni parenthèses.',
-              explanation: `On écrit toujours <strong>${A}${B} = ${lenVal} cm</strong> sans crochets.`
+              hint: 'Une longueur est un nombre : on n’écrit jamais de crochets autour d’une longueur.',
+              explanation: `Règle du cours : on écrit <strong>${A}${B} = ${lenVal} cm</strong> (sans crochets).`,
+              diagnose(raw) {
+                const chosen = raw || (App._selectedChoice !== null && this.choices ? String(this.choices[App._selectedChoice]) : '');
+                if (chosen === `[${A}${B}] = ${lenVal} cm`) {
+                  return `Erreur classique : <strong>[${A}${B}]</strong> désigne l’objet géométrique (le dessin du segment), alors que sa longueur s’écrit sans crochets : <strong>${A}${B} = ${lenVal} cm</strong>.`;
+                }
+                return null;
+              }
             };
           } else {
-            const svg = SVGTools.geometryFigure({
-              width: 480, height: 120,
-              lines: [{ x1: 30, y1: 65, x2: 450, y2: 65, label: lineN, labelPos: { x: 432, y: 48 } }],
-              points: [
-                { x: 100, y: 65, label: A, style: 'tick', dy: -16 },
-                { x: 230, y: 65, label: B, style: 'tick', dy: -16 },
-                { x: 360, y: 65, label: C, style: 'tick', dy: -16 }
-              ]
-            });
+            const [d1, d2] = MathFmt.pick([['(d₁)', '(d₂)'], ['(d₃)', '(d₄)'], ['(g)', '(h)']]);
+            const isPerp = MathFmt.randInt(0, 1) === 0;
+            const phrase = isPerp
+              ? `Les droites ${d1} et ${d2} sont perpendiculaires.`
+              : `Les droites ${d1} et ${d2} sont parallèles.`;
+            const ans = isPerp ? `${d1} ⊥ ${d2}` : `${d1} // ${d2}`;
             return {
-              id: `I2_NOT_LINE_${A}${B}${C}`,
-              skillId: 'I2_NOTATIONS_BASE',
-              skillLabel: 'Différents noms d’une même droite',
-              prompt: `Les points ${A}, ${B} et ${C} sont sur la droite ${lineN}. Quelle écriture <strong>ne désigne pas</strong> la droite ${lineN} ?`,
-              svgHtml: svg,
+              id: `I2_N1_F2M_REL_${d1}_${d2}_${isPerp}`,
+              skillId: 'I2_POSITIONS_DROITES',
+              skillLabel: 'Utiliser les symboles ⊥ et //',
+              prompt: `Quelle notation mathématique traduit la phrase :<br><em>« ${phrase} »</em>`,
               inputType: 'choice',
-              choices: MathFmt.shuffle([`[${A}${C}]`, `(${A}${C})`, `(${B}${A})`, `(${C}${B})`]),
-              answer: `[${A}${C}]`,
-              displayAnswer: `[${A}${C}]`,
-              hint: 'Une droite s’écrit entre parenthèses ( ), jamais entre crochets [ ].',
-              explanation: `<strong>[${A}${C}]</strong> désigne le segment d’extrémités ${A} et ${C}, pas la droite ${lineN}.`
+              choices: MathFmt.shuffle([`${d1} ⊥ ${d2}`, `${d1} // ${d2}`, `${d1} ∈ ${d2}`, `[${d1}] = [${d2}]`]),
+              answer: ans,
+              displayAnswer: ans,
+              hint: '⊥ signifie « perpendiculaire à » (comme un angle droit) ; // signifie « parallèle à » (deux rails).',
+              explanation: `On écrit : <strong>${ans}</strong>.`
             };
           }
         },
 
-        appartenanceSubtilites() {
-          const [A, B, C] = GeoLabels.triplet();
-          const E = GeoLabels.otherPoint([A, B, C]);
-          const D = GeoLabels.otherPoint([A, B, C, E]);
-          const lineN = GeoLabels.line();
-
+        // 2. Lecture directe de codages élémentaires (angle droit et milieu)
+        codagesDirects() {
+          const [A, B, D] = GeoLabels.triplet();
+          const I = GeoLabels.otherPoint([A, B, D]);
+          const d1 = '(d)', d2 = "(d')";
           const fig = SVGTools.geometryFigure({
-            width: 520, height: 175,
-            lines: [{ x1: 85, y1: 105, x2: 455, y2: 105, label: lineN, labelPos: { x: 440, y: 88 } }],
+            width: 440, height: 220,
+            lines: [
+              { x1: 50, y1: 165, x2: 390, y2: 165, label: d1, labelPos: { x: 375, y: 150 } },
+              { x1: 210, y1: 20, x2: 210, y2: 205, label: d2, labelPos: { x: 226, y: 34 }, color: '#0369A1' }
+            ],
+            segments: [
+              { x1: 210, y1: 45, x2: 210, y2: 105, ticks: 2, noEndTicks: true },
+              { x1: 210, y1: 105, x2: 210, y2: 165, ticks: 2, noEndTicks: true }
+            ],
+            rightAngles: [{ vx: 210, vy: 165, ax: 260, ay: 165, bx: 210, by: 115 }],
             points: [
-              { x: 130, y: 105, label: A, style: 'tick', dy: -16 },
-              { x: 240, y: 105, label: B, style: 'tick', dy: -16 },
-              { x: 390, y: 105, label: C, style: 'tick', dy: -16 },
-              { x: 45,  y: 105, label: E, style: 'cross', dy: -14, color: '#0369A1' },
-              { x: 270, y: 42,  label: D, style: 'cross', dy: -12, color: '#DC2626' }
+              { x: 100, y: 165, label: A, style: 'tick', dy: 24 },
+              { x: 210, y: 165, label: B, style: 'cross', dx: -16, dy: 24 },
+              { x: 210, y: 105, label: I, style: 'tick', dx: -16, dy: 5, color: '#DC2626' },
+              { x: 210, y: 45,  label: D, style: 'tick', dx: -16, dy: 5 }
             ]
           });
 
-          const cases = [
-            {
-              prompt: `Les points ${A}, ${B} et ${C} sont alignés dans cet ordre sur ${lineN}.<br>Complète par <strong>∈</strong> ou <strong>∉</strong> : <span class="math-inline">${A} ... [${B}${C})</span>`,
-              ans: '∉',
-              expl: `La demi-droite <strong>[${B}${C})</strong> a pour origine ${B} et part vers ${C} (à droite). ${A} est avant ${B}, donc <strong>${A} ∉ [${B}${C})</strong>.`
-            },
-            {
-              prompt: `Les points ${A}, ${B} et ${C} sont alignés dans cet ordre.<br>Complète par <strong>∈</strong> ou <strong>∉</strong> : <span class="math-inline">${A} ... (${B}${C})</span>`,
-              ans: '∈',
-              expl: `La droite (${B}${C}) est illimitée des deux côtés : comme ${A}, ${B} et ${C} sont alignés, <strong>${A} ∈ (${B}${C})</strong>.`
-            },
-            {
-              prompt: `Le point ${E} est aligné avec ${A} et ${B}, mais situé à gauche du trait dessiné.<br>Complète par <strong>∈</strong> ou <strong>∉</strong> : <span class="math-inline">${E} ... (${A}${B})</span>`,
-              ans: '∈',
-              expl: `Une droite est illimitée au-delà du trait dessiné : <strong>${E} ∈ (${A}${B})</strong>.`
-            },
-            {
-              prompt: `Observe le point ${D} au-dessus de la droite.<br>Complète par <strong>∈</strong> ou <strong>∉</strong> : <span class="math-inline">${D} ... [${A}${C}]</span>`,
-              ans: '∉',
-              expl: `Le point ${D} n’est pas sur la droite ${lineN}, donc <strong>${D} ∉ [${A}${C}]</strong>.`
-            }
-          ];
-          const item = MathFmt.pick(cases);
-          return {
-            id: `I2_APP_${A}${B}${C}_` + Math.random().toString(36).slice(2, 6),
-            skillId: 'I2_APPARTENANCE_ALIGN',
-            skillLabel: 'Appartenance (∈ / ∉) et alignement',
-            prompt: item.prompt,
-            svgHtml: fig,
-            inputType: 'symbol',
-            choices: ['∈', '∉'],
-            answer: item.ans,
-            displayAnswer: item.ans,
-            hint: 'Crochets [ ] = limité ; Parenthèses ( ) = droite illimitée.',
-            explanation: item.expl
-          };
+          if (MathFmt.randInt(0, 1) === 0) {
+            return {
+              id: `I2_N1_COD_PERP_${B}`,
+              skillId: 'I2_POSITIONS_DROITES',
+              skillLabel: 'Lire un codage d’angle droit',
+              prompt: `Observe le codage en ${B}. Quelle affirmation est <strong>certaine</strong> ?`,
+              svgHtml: fig,
+              inputType: 'choice',
+              choices: MathFmt.shuffle([
+                `Les droites ${d1} et ${d2} sont perpendiculaires`,
+                `Les droites ${d1} et ${d2} sont parallèles`,
+                `Les points ${A}, ${B} et ${D} sont alignés`,
+                `Le point ${B} est le milieu de [${A}${D}]`
+              ]),
+              answer: `Les droites ${d1} et ${d2} sont perpendiculaires`,
+              displayAnswer: `Les droites ${d1} et ${d2} sont perpendiculaires`,
+              hint: 'Le petit carré vert code un angle droit (90°).',
+              explanation: `Le petit carré vert indique que ${d1} et ${d2} se coupent en formant un angle droit : elles sont <strong>perpendiculaires</strong>.`
+            };
+          } else {
+            return {
+              id: `I2_N1_COD_MID_${I}_${B}${D}`,
+              skillId: 'I2_NOTATIONS_BASE',
+              skillLabel: 'Lire un codage de milieu d’un segment',
+              prompt: `Observe le codage (//) sur le segment [${B}${D}]. Que représente le point <strong>${I}</strong> ?`,
+              svgHtml: fig,
+              inputType: 'choice',
+              choices: MathFmt.shuffle([
+                `Le milieu du segment [${B}${D}]`,
+                `Le sommet de l’angle droit`,
+                `Un point extérieur à la droite ${d2}`,
+                `Le milieu du segment [${A}${B}]`
+              ]),
+              answer: `Le milieu du segment [${B}${D}]`,
+              displayAnswer: `Le milieu du segment [${B}${D}]`,
+              hint: `Le point ${I} appartient au segment [${B}${D}] et les deux morceaux [${I}${B}] et [${I}${D}] portent le même codage.`,
+              explanation: `${I} ∈ [${B}${D}] et ${I}${B} = ${I}${D} : le point ${I} est <strong>le milieu du segment [${B}${D}]</strong>.`
+            };
+          }
         },
 
-        positionsDroites() {
-          const pairs = [
-            ['(d₁)', '(d₂)', '(h)', '(k)'],
-            ['(m)', '(n)', '(p)', '(s)'],
-            ['(g₁)', '(g₂)', '(Δ)', '(r)']
-          ];
-          const [d1, d2, h, k] = MathFmt.pick(pairs);
+        // 3. Appartenance directe (visuellement claire)
+        appartenanceDirecte() {
+          const [A, B, C] = GeoLabels.triplet();
+          const D = GeoLabels.otherPoint([A, B, C]);
+          const lineN = GeoLabels.line();
           const fig = SVGTools.geometryFigure({
-            width: 500, height: 240,
-            lines: [
-              { x1: 60, y1: 65,  x2: 440, y2: 95,  label: d1, labelPos: { x: 420, y: 80 } },
-              { x1: 50, y1: 165, x2: 430, y2: 195, label: d2, labelPos: { x: 410, y: 180 } },
-              { x1: 185, y1: 20, x2: 155, y2: 225, label: h,  labelPos: { x: 172, y: 28 }, color: '#0369A1' },
-              { x1: 270, y1: 20, x2: 390, y2: 225, label: k,  labelPos: { x: 378, y: 218 }, color: '#64748B' }
+            width: 480, height: 155,
+            lines: [{ x1: 50, y1: 105, x2: 430, y2: 105, label: lineN, labelPos: { x: 415, y: 88 } }],
+            points: [
+              { x: 110, y: 105, label: A, style: 'tick', dy: -16 },
+              { x: 230, y: 105, label: B, style: 'tick', dy: -16 },
+              { x: 360, y: 105, label: C, style: 'tick', dy: -16 },
+              { x: 250, y: 40,  label: D, style: 'cross', dy: -12, color: '#DC2626' }
+            ]
+          });
+
+          if (MathFmt.randInt(0, 1) === 0) {
+            return {
+              id: `I2_N1_APP_IN_${B}_${A}${C}`,
+              skillId: 'I2_APPARTENANCE_ALIGN',
+              skillLabel: 'Utiliser les symboles ∈ et ∉ (cas directs)',
+              prompt: `Observe la figure. Complète par <strong>∈</strong> ou <strong>∉</strong> : <span class="math-inline">${B} ... [${A}${C}]</span>`,
+              svgHtml: fig,
+              inputType: 'symbol',
+              choices: ['∈', '∉'],
+              answer: '∈',
+              displayAnswer: `${B} ∈ [${A}${C}]`,
+              hint: `Le point ${B} est situé sur le morceau de droite compris entre ${A} et ${C}.`,
+              explanation: `Le point ${B} est bien sur le segment [${A}${C}] : on écrit <strong>${B} ∈ [${A}${C}]</strong>.`
+            };
+          } else {
+            return {
+              id: `I2_N1_APP_OUT_${D}_${A}${C}`,
+              skillId: 'I2_APPARTENANCE_ALIGN',
+              skillLabel: 'Utiliser les symboles ∈ et ∉ (cas directs)',
+              prompt: `Observe la figure. Complète par <strong>∈</strong> ou <strong>∉</strong> : <span class="math-inline">${D} ... (${A}${C})</span>`,
+              svgHtml: fig,
+              inputType: 'symbol',
+              choices: ['∈', '∉'],
+              answer: '∉',
+              displayAnswer: `${D} ∉ (${A}${C})`,
+              hint: `Le point ${D} n'est pas aligné avec ${A} et ${C}.`,
+              explanation: `Le point ${D} n’est pas sur la droite (${A}${C}) : on écrit <strong>${D} ∉ (${A}${C})</strong>.`
+            };
+          }
+        },
+
+        // 4. Calcul simple avec le milieu d'un segment
+        milieuCalculDirect() {
+          const [A, I, B] = GeoLabels.triplet();
+          const half = MathFmt.randInt(3, 12);
+          const full = half * 2;
+          const fig = SVGTools.geometryFigure({
+            width: 440, height: 120,
+            segments: [
+              { x1: 70, y1: 65, x2: 220, y2: 65, ticks: 1 },
+              { x1: 220, y1: 65, x2: 370, y2: 65, ticks: 1 }
             ],
-            rightAngles: [
-              { vx: 177.2, vy: 74.2, ax: 240, ay: 79.2, bx: 168, by: 135 },
-              { vx: 162.5, vy: 173.9, ax: 230, ay: 179.2, bx: 155, by: 225 }
+            points: [
+              { x: 70,  y: 65, label: A, style: 'tick', dy: 25 },
+              { x: 220, y: 65, label: I, style: 'tick', dy: 25, color: '#DC2626' },
+              { x: 370, y: 65, label: B, style: 'tick', dy: 25 }
+            ]
+          });
+
+          if (MathFmt.randInt(0, 1) === 0) {
+            return {
+              id: `I2_N1_MID_MUL_${A}${B}_${half}`,
+              skillId: 'I2_PRE_ALGEBRE_SEG',
+              skillLabel: 'Calculer une longueur grâce au milieu d’un segment',
+              prompt: `Sur la figure codée, <span class="math-inline">${A}${I} = ${half} cm</span>. Calcule la longueur <span class="math-inline">${A}${B}</span> (en cm) :`,
+              svgHtml: fig,
+              inputType: 'number',
+              unitSuffix: 'cm',
+              answer: String(full),
+              displayAnswer: `${full} cm`,
+              hint: `${I} est le milieu de [${A}${B}], donc ${A}${B} = 2 × ${A}${I}.`,
+              explanation: `Le codage montre que ${I} est le milieu de [${A}${B}] : <span class="math-inline">${A}${B} = 2 × ${half} = <strong>${full} cm</strong></span>.`
+            };
+          } else {
+            return {
+              id: `I2_N1_MID_DIV_${A}${B}_${full}`,
+              skillId: 'I2_PRE_ALGEBRE_SEG',
+              skillLabel: 'Calculer la moitié d’un segment grâce à son milieu',
+              prompt: `Sur la figure codée, <span class="math-inline">${A}${B} = ${full} cm</span>. Calcule la longueur <span class="math-inline">${I}${B}</span> (en cm) :`,
+              svgHtml: fig,
+              inputType: 'number',
+              unitSuffix: 'cm',
+              answer: String(half),
+              displayAnswer: `${half} cm`,
+              hint: `${I} partage [${A}${B}] en deux segments de même longueur : ${I}${B} = ${A}${B} ÷ 2.`,
+              explanation: `<span class="math-inline">${I}${B} = ${full} ÷ 2 = <strong>${half} cm</strong></span>.`
+            };
+          }
+        },
+
+        // ====================================================================
+        // NIVEAU ÉTAPE 2 — SUBTILITÉS, CODAGES TROMPEURS & MÉDIATRICE (Chrono)
+        // ====================================================================
+
+        // 1. Subtilité 1 : Origine de la demi-droite [BC) vs droite (BC)
+        subtiliteDemiDroite() {
+          const [A, B, C] = GeoLabels.triplet();
+          const lineN = GeoLabels.line();
+          const fig = SVGTools.geometryFigure({
+            width: 480, height: 140,
+            lines: [{ x1: 50, y1: 80, x2: 430, y2: 80, label: lineN, labelPos: { x: 415, y: 63 } }],
+            points: [
+              { x: 110, y: 80, label: A, style: 'tick', dy: -16 },
+              { x: 240, y: 80, label: B, style: 'tick', dy: -16 },
+              { x: 370, y: 80, label: C, style: 'tick', dy: -16 }
             ]
           });
 
           const mode = MathFmt.randInt(0, 2);
           if (mode === 0) {
             return {
-              id: `I2_POS_PERP_${d1}_${h}`,
-              skillId: 'I2_POSITIONS_DROITES',
-              skillLabel: 'Reconnaître droites perpendiculaires (⊥) et parallèles (//)',
-              prompt: `Grâce aux codages, quelle notation traduit la position de <strong>${d1}</strong> et <strong>${h}</strong> ?`,
+              id: `I2_N2_RAY_OUT_${A}_${B}${C}`,
+              skillId: 'I2_APPARTENANCE_ALIGN',
+              skillLabel: 'Subtilité : origine bloquante d’une demi-droite [BC)',
+              prompt: `Les points ${A}, ${B} et ${C} sont alignés dans cet ordre.<br>Complète par <strong>∈</strong> ou <strong>∉</strong> : <span class="math-inline">${A} ... [${B}${C})</span>`,
               svgHtml: fig,
-              inputType: 'choice',
-              choices: MathFmt.shuffle([`${d1} ⊥ ${h}`, `${d1} // ${h}`, `${d1} = ${h}`, `${d1} ∈ ${h}`]),
-              answer: `${d1} ⊥ ${h}`,
-              displayAnswer: `${d1} ⊥ ${h}`,
-              hint: 'Le petit carré vert code un angle droit.',
-              explanation: `${d1} et ${h} se coupent en formant un angle droit : <strong>${d1} ⊥ ${h}</strong>.`
+              inputType: 'symbol',
+              choices: ['∈', '∉'],
+              answer: '∉',
+              displayAnswer: `${A} ∉ [${B}${C})`,
+              hint: `Le crochet [ bloque la demi-droite [${B}${C}) à son origine ${B} : elle part de ${B} vers ${C} (à droite).`,
+              explanation: `La demi-droite <strong>[${B}${C})</strong> démarre en ${B} et se dirige vers ${C}. Le point ${A} est situé de l’autre côté de ${B}, donc <strong>${A} ∉ [${B}${C})</strong>.`,
+              diagnose() {
+                return `Piège classique ! Tu as raisonné comme si c’était la droite (${B}${C}). Le crochet <strong>[</strong> arrête net la demi-droite en <strong>${B}</strong> : elle ne passe pas par ${A}.`;
+              }
             };
           } else if (mode === 1) {
             return {
-              id: `I2_POS_PAR_${d1}_${d2}`,
-              skillId: 'I2_POSITIONS_DROITES',
-              skillLabel: 'Propriété des deux perpendiculaires à une même droite',
-              prompt: `Les droites ${d1} et ${d2} sont toutes deux perpendiculaires à ${h}. Quelle est la position de <strong>${d1}</strong> et <strong>${d2}</strong> ?`,
+              id: `I2_N2_LINE_IN_${A}_${B}${C}`,
+              skillId: 'I2_APPARTENANCE_ALIGN',
+              skillLabel: 'Subtilité : comparer [BC) et (BC)',
+              prompt: `Les points ${A}, ${B} et ${C} sont alignés dans cet ordre.<br>Complète par <strong>∈</strong> ou <strong>∉</strong> : <span class="math-inline">${A} ... (${B}${C})</span>`,
               svgHtml: fig,
-              inputType: 'choice',
-              choices: MathFmt.shuffle([`${d1} // ${d2}`, `${d1} ⊥ ${d2}`, `${d1} ∉ ${d2}`, `${d1} = ${d2}`]),
-              answer: `${d1} // ${d2}`,
-              displayAnswer: `${d1} // ${d2}`,
-              hint: 'Deux droites perpendiculaires à une même troisième droite sont...',
-              explanation: `Deux droites perpendiculaires à une même droite sont parallèles : <strong>${d1} // ${d2}</strong>.`
+              inputType: 'symbol',
+              choices: ['∈', '∉'],
+              answer: '∈',
+              displayAnswer: `${A} ∈ (${B}${C})`,
+              hint: `Les deux parenthèses (${B}${C}) désignent une droite : elle est illimitée des deux côtés !`,
+              explanation: `Une droite est <strong>illimitée</strong> des deux côtés. Comme ${A}, ${B} et ${C} sont alignés, <strong>${A} ∈ (${B}${C})</strong>.`
             };
           } else {
             return {
-              id: `I2_POS_SEC_${d1}_${k}`,
-              skillId: 'I2_POSITIONS_DROITES',
-              skillLabel: 'Identifier des droites sécantes',
-              prompt: `Comment qualifie-t-on les droites <strong>${d1}</strong> et <strong>${k}</strong> ?`,
+              id: `I2_N2_RAY_INV_${C}_${B}${A}`,
+              skillId: 'I2_APPARTENANCE_ALIGN',
+              skillLabel: 'Subtilité : demi-droite orientée vers la gauche [BA)',
+              prompt: `Les points ${A}, ${B} et ${C} sont alignés dans cet ordre.<br>Complète par <strong>∈</strong> ou <strong>∉</strong> : <span class="math-inline">${C} ... [${B}${A})</span>`,
               svgHtml: fig,
-              inputType: 'choice',
-              choices: MathFmt.shuffle(['Sécantes mais non perpendiculaires', 'Parallèles', 'Perpendiculaires', 'Confondues']),
-              answer: 'Sécantes mais non perpendiculaires',
-              displayAnswer: 'Sécantes mais non perpendiculaires',
-              hint: 'Elles se coupent en un point sans former d’angle droit.',
-              explanation: `${d1} et ${k} se coupent sans angle droit : elles sont <strong>sécantes mais non perpendiculaires</strong>.`
+              inputType: 'symbol',
+              choices: ['∈', '∉'],
+              answer: '∉',
+              displayAnswer: `${C} ∉ [${B}${A})`,
+              hint: `Quelle est l'origine de [${B}${A}) ? C'est ${B}, et elle part vers ${A} (à gauche).`,
+              explanation: `La demi-droite <strong>[${B}${A})</strong> a pour origine ${B} et se prolonge vers ${A} (à gauche). Le point ${C} est à droite de ${B}, donc <strong>${C} ∉ [${B}${A})</strong>.`
             };
           }
         },
 
+        // 2. Subtilité 2 : Point aligné situé en dehors du trait noir dessiné à l'écran
+        subtiliteDroiteIllimitee() {
+          const [A, B] = MathFmt.shuffle(['A', 'B', 'M', 'N', 'R', 'S']).slice(0, 2);
+          const E = GeoLabels.otherPoint([A, B]);
+          const lineN = GeoLabels.line();
+          const fig = SVGTools.geometryFigure({
+            width: 500, height: 135,
+            lines: [{ x1: 120, y1: 75, x2: 440, y2: 75, label: lineN, labelPos: { x: 425, y: 58 } }],
+            points: [
+              { x: 185, y: 75, label: A, style: 'tick', dy: -16 },
+              { x: 345, y: 75, label: B, style: 'tick', dy: -16 },
+              { x: 52,  y: 75, label: E, style: 'cross', dy: -14, color: '#0369A1' }
+            ]
+          });
+
+          if (MathFmt.randInt(0, 1) === 0) {
+            return {
+              id: `I2_N2_INF_LINE_${E}_${A}${B}`,
+              skillId: 'I2_APPARTENANCE_ALIGN',
+              skillLabel: 'Subtilité : la droite est illimitée au-delà du trait dessiné',
+              prompt: `Le point <strong>${E}</strong> est aligné avec ${A} et ${B}, mais il est placé à gauche du trait noir dessiné.<br>Complète par <strong>∈</strong> ou <strong>∉</strong> : <span class="math-inline">${E} ... (${A}${B})</span>`,
+              svgHtml: fig,
+              inputType: 'symbol',
+              choices: ['∈', '∉'],
+              answer: '∈',
+              displayAnswer: `${E} ∈ (${A}${B})`,
+              hint: 'Sur une feuille ou un écran, on ne peut dessiner qu’un morceau d’une droite, mais une droite est infinie !',
+              explanation: `Une droite est <strong>illimitée</strong>. Même si le trait noir s’arrête avant ${E}, le point ${E} est aligné avec ${A} et ${B} : on a donc <strong>${E} ∈ (${A}${B})</strong>.`,
+              diagnose() {
+                return `Le trait noir dessiné s’arrête avant ${E}, mais en mathématiques <strong>une droite est infinie</strong> des deux côtés ! Comme ${E} est aligné avec ${A} et ${B}, ${E} appartient bien à (${A}${B}).`;
+              }
+            };
+          } else {
+            return {
+              id: `I2_N2_INF_SEG_${E}_${A}${B}`,
+              skillId: 'I2_APPARTENANCE_ALIGN',
+              skillLabel: 'Distinguer (AB) et [AB] pour un point extérieur',
+              prompt: `Le point <strong>${E}</strong> est aligné avec ${A} et ${B}, situé à gauche de ${A}.<br>Complète par <strong>∈</strong> ou <strong>∉</strong> : <span class="math-inline">${E} ... [${A}${B}]</span>`,
+              svgHtml: fig,
+              inputType: 'symbol',
+              choices: ['∈', '∉'],
+              answer: '∉',
+              displayAnswer: `${E} ∉ [${A}${B}]`,
+              hint: `Le segment [${A}${B}] s'arrête net aux deux extrémités ${A} et ${B}.`,
+              explanation: `Contrairement à la droite (${A}${B}), le segment <strong>[${A}${B}]</strong> est limité par ${A} et ${B} : donc <strong>${E} ∉ [${A}${B}]</strong>.`
+            };
+          }
+        },
+
+        // 3. Subtilité 3 : L'œil nu trompeur contre le codage mathématique
+        oeilContreCodage() {
+          if (MathFmt.randInt(0, 1) === 0) {
+            // Droites qui semblent perpendiculaires à l'œil nu (87°) MAIS SANS CODAGE
+            const fig = SVGTools.geometryFigure({
+              width: 420, height: 220,
+              lines: [
+                { x1: 60, y1: 120, x2: 360, y2: 112, label: '(d₁)', labelPos: { x: 345, y: 98 } },
+                { x1: 205, y1: 20, x2: 215, y2: 205, label: '(d₂)', labelPos: { x: 225, y: 34 }, color: '#0369A1' }
+              ]
+            });
+            return {
+              id: 'I2_N2_EYE_NOCODE',
+              skillId: 'I2_POSITIONS_DROITES',
+              skillLabel: 'Rigueur géométrique : ne jamais se fier à l’œil nu sans codage',
+              prompt: `À l’œil nu, ces deux droites semblent former un angle droit, mais <strong>aucun symbole n’est codé</strong>. Que peut-on affirmer avec certitude ?`,
+              svgHtml: fig,
+              inputType: 'choice',
+              choices: MathFmt.shuffle([
+                'On sait seulement qu’elles sont sécantes (on ne peut pas affirmer qu’elles sont perpendiculaires)',
+                'On peut affirmer que (d₁) ⊥ (d₂) car ça se voit sur le dessin',
+                'On peut affirmer que (d₁) // (d₂)',
+                'Ces deux droites ne se coupent pas'
+              ]),
+              answer: 'On sait seulement qu’elles sont sécantes (on ne peut pas affirmer qu’elles sont perpendiculaires)',
+              displayAnswer: 'On ne peut pas affirmer qu’elles sont perpendiculaires sans codage',
+              hint: 'En géométrie au collège, un dessin à main levée ou sans codage ne prouve jamais un angle droit (ici l’angle vaut 87° !).',
+              explanation: `Règle d’or de la géométrie : <strong>on ne se fie jamais à l’œil nu</strong>. Sans le petit carré de l’angle droit (ni donnée dans l’énoncé), on peut seulement dire que (d₁) et (d₂) sont <strong>sécantes</strong>.`
+            };
+          } else {
+            // Droites inclinées à 25° MAIS AVEC CODAGE D'ANGLE DROIT
+            const fig = SVGTools.geometryFigure({
+              width: 440, height: 230,
+              lines: [
+                { x1: 96, y1: 48, x2: 404, y2: 192, label: '(g₁)', labelPos: { x: 388, y: 174 } },
+                { x1: 290, y1: 34, x2: 210, y2: 206, label: '(g₂)', labelPos: { x: 300, y: 46 }, color: '#0369A1' }
+              ],
+              rightAngles: [{ vx: 250, vy: 120, ax: 404, ay: 192, bx: 290, by: 34 }]
+            });
+            return {
+              id: 'I2_N2_EYE_TILTED',
+              skillId: 'I2_POSITIONS_DROITES',
+              skillLabel: 'Reconnaître des droites perpendiculaires inclinées grâce au codage',
+              prompt: `Les droites (g₁) et (g₂) ne sont ni horizontale ni verticale, mais observe le symbole à leur intersection. Quelle écriture est <strong>exacte</strong> ?`,
+              svgHtml: fig,
+              inputType: 'choice',
+              choices: MathFmt.shuffle([
+                '(g₁) ⊥ (g₂)',
+                '(g₁) // (g₂)',
+                'Elles ne sont pas perpendiculaires car elles sont penchées',
+                '(g₁) = (g₂)'
+              ]),
+              answer: '(g₁) ⊥ (g₂)',
+              displayAnswer: '(g₁) ⊥ (g₂)',
+              hint: 'Deux droites perpendiculaires n’ont pas besoin d’être horizontale et verticale : seul compte le codage de l’angle droit.',
+              explanation: `Le petit carré vert code un angle droit à l’intersection : on a donc bien <strong>(g₁) ⊥ (g₂)</strong> même si la figure est inclinée.`
+            };
+          }
+        },
+
+        // 4. Modélisation pré-algébrique sur segments superposés (fil rouge algèbre)
         preAlgebreSegments() {
           if (MathFmt.randInt(0, 1) === 0) {
             const [A, B, C] = GeoLabels.triplet();
-            const ab = MathFmt.randInt(3, 9);
-            const x = MathFmt.randInt(4, 13);
+            const ab = MathFmt.randInt(4, 11);
+            const x = MathFmt.randInt(3, 14);
             const ac = ab + x;
             const fig = SVGTools.geometryFigure({
               width: 500, height: 130,
@@ -3462,54 +3741,68 @@
               ]
             });
             return {
-              id: `I2_ALG1_${A}${B}${C}_${ac}_${ab}`,
+              id: `I2_N2_ALG1_${A}${B}${C}_${ac}_${ab}`,
               skillId: 'I2_PRE_ALGEBRE_SEG',
-              skillLabel: 'Modélisation pré-algébrique sur segments alignés',
-              prompt: `Les points ${A}, ${B} et ${C} sont alignés dans cet ordre. Sachant que <span class="math-inline">${A}${C} = ${ac} cm</span> et <span class="math-inline">${A}${B} = ${ab} cm</span>, calcule <span class="math-inline">x = ${B}${C}</span> (en cm) :`,
+              skillLabel: 'Modélisation pré-algébrique : AB + x = AC',
+              prompt: `Les points ${A}, ${B} et ${C} sont alignés dans cet ordre. On sait que <span class="math-inline">${A}${C} = ${ac} cm</span> et <span class="math-inline">${A}${B} = ${ab} cm</span>.<br>Calcule la longueur inconnue <span class="math-inline">x = ${B}${C}</span> (en cm) :`,
               svgHtml: fig,
               inputType: 'number',
               unitSuffix: 'cm',
               answer: String(x),
               displayAnswer: `${x} cm`,
-              hint: `${A}${B} + x = ${A}${C}, donc x = ${ac} − ${ab}.`,
-              explanation: `<span class="math-inline">${ab} + x = ${ac}</span> donc <span class="math-inline">x = ${ac} − ${ab} = <strong>${x} cm</strong></span>.`
+              hint: `Traduis par l'égalité : ${ab} + x = ${ac}.`,
+              explanation: `Comme ${B} ∈ [${A}${C}], on a <span class="math-inline">${ab} + x = ${ac}</span>, donc <span class="math-inline">x = ${ac} − ${ab} = <strong>${x} cm</strong></span>.`,
+              diagnose(raw) {
+                if (Number(raw) === ac + ab) {
+                  return `Attention : ${ac} cm est déjà la longueur <strong>totale</strong> [${A}${C}] ! Il faut soustraire ${ab} cm, et non l'additionner.`;
+                }
+                return null;
+              }
             };
           } else {
+            // Problème inverse à 2 étapes : AC et BC donnés -> trouver AI (avec I milieu de [AB])
             const [A, I, B, C] = GeoLabels.quad();
-            const half = MathFmt.randInt(3, 8);
+            const half = MathFmt.randInt(3, 9);
             const bc = MathFmt.randInt(4, 11);
             const ac = 2 * half + bc;
             const fig = SVGTools.geometryFigure({
               width: 520, height: 135,
               segments: [
-                { x1: 50,  y1: 70, x2: 180, y2: 70, ticks: 2, label: `${half} cm`, labelPos: { x: 115, y: 50 } },
-                { x1: 180, y1: 70, x2: 310, y2: 70, ticks: 2 },
-                { x1: 310, y1: 70, x2: 460, y2: 70, label: `${bc} cm`, labelPos: { x: 385, y: 50 }, color: '#0369A1' }
+                { x1: 50,  y1: 70, x2: 185, y2: 70, ticks: 2 },
+                { x1: 185, y1: 70, x2: 320, y2: 70, ticks: 2 },
+                { x1: 320, y1: 70, x2: 465, y2: 70, label: `${bc} cm`, labelPos: { x: 392, y: 50 }, color: '#0369A1' }
               ],
               points: [
                 { x: 50,  y: 70, label: A, style: 'tick', dy: 26 },
-                { x: 180, y: 70, label: I, style: 'tick', dy: 26, color: '#DC2626' },
-                { x: 310, y: 70, label: B, style: 'tick', dy: 26 },
-                { x: 460, y: 70, label: C, style: 'tick', dy: 26 }
+                { x: 185, y: 70, label: I, style: 'tick', dy: 26, color: '#DC2626' },
+                { x: 320, y: 70, label: B, style: 'tick', dy: 26 },
+                { x: 465, y: 70, label: C, style: 'tick', dy: 26 }
               ]
             });
             return {
-              id: `I2_ALG2_${A}${I}${B}${C}_${half}_${bc}`,
+              id: `I2_N2_ALG2_${A}${I}${B}${C}_${half}_${bc}`,
               skillId: 'I2_PRE_ALGEBRE_SEG',
-              skillLabel: 'Milieu d’un segment et calcul de longueur',
-              prompt: `Les points ${A}, ${I}, ${B} et ${C} sont alignés dans cet ordre. Observe le codage sur [${A}${B}]. Si <span class="math-inline">${A}${I} = ${half} cm</span> et <span class="math-inline">${B}${C} = ${bc} cm</span>, calcule <span class="math-inline">${A}${C}</span> (en cm) :`,
+              skillLabel: 'Raisonnement en deux étapes (soustraction puis milieu)',
+              prompt: `Les points ${A}, ${I}, ${B} et ${C} sont alignés dans cet ordre. Observe le codage sur [${A}${B}].<br>Sachant que la longueur totale <span class="math-inline">${A}${C} = ${ac} cm</span> et que <span class="math-inline">${B}${C} = ${bc} cm</span>, calcule la longueur <span class="math-inline">${A}${I}</span> (en cm) :`,
               svgHtml: fig,
               inputType: 'number',
               unitSuffix: 'cm',
-              answer: String(ac),
-              displayAnswer: `${ac} cm`,
-              hint: `${I} est le milieu de [${A}${B}], donc ${A}${B} = 2 × ${half} cm.`,
-              explanation: `<span class="math-inline">${A}${B} = 2 × ${half} = ${2 * half} cm</span>, puis <span class="math-inline">${A}${C} = ${2 * half} + ${bc} = <strong>${ac} cm</strong></span>.`
+              answer: String(half),
+              displayAnswer: `${half} cm`,
+              hint: `Étape 1 : calcule d'abord AB = AC − BC. Étape 2 : utilise le fait que ${I} est le milieu de [${A}${B}].`,
+              explanation: `1) <span class="math-inline">${A}${B} = ${ac} − ${bc} = ${2 * half} cm</span>.<br>2) Comme ${I} est le milieu de [${A}${B}], <span class="math-inline">${A}${I} = ${2 * half} ÷ 2 = <strong>${half} cm</strong></span>.`,
+              diagnose(raw) {
+                if (Number(raw) === 2 * half) {
+                  return `${2 * half} cm est la longueur de tout le segment <strong>[${A}${B}]</strong> ! On te demande <strong>${A}${I}</strong>, qui en est la moitié.`;
+                }
+                return null;
+              }
             };
           }
         },
 
-        mediatrice() {
+        // 5. Médiatrice d'un segment : double codage, équidistance et réciproque
+        mediatriceDefinitionPropriete() {
           const [A, I, B] = GeoLabels.triplet();
           const M = GeoLabels.otherPoint([A, I, B]);
           const lineN = GeoLabels.line();
@@ -3531,25 +3824,25 @@
               ]
             });
             return {
-              id: `I2_MED_DEF_${A}${B}`,
+              id: `I2_N2_MED_DEF_${A}${B}`,
               skillId: 'I2_MEDIATRICE',
               skillLabel: 'Définition de la médiatrice d’un segment',
-              prompt: `Observe les codages de la figure. Quelle affirmation est <strong>exacte</strong> ?`,
+              prompt: `Observe les deux codages sur la figure. Quelle affirmation est <strong>exacte</strong> ?`,
               svgHtml: fig,
               inputType: 'choice',
               choices: MathFmt.shuffle([
                 `La droite ${lineN} est la médiatrice du segment [${A}${B}]`,
                 `La droite ${lineN} est parallèle au segment [${A}${B}]`,
                 `Le segment [${A}${B}] est la médiatrice de ${lineN}`,
-                `On ne peut rien affirmer sans connaître la longueur ${A}${B}`
+                `La droite ${lineN} est seulement perpendiculaire à [${A}${B}] sans passer par son milieu`
               ]),
               answer: `La droite ${lineN} est la médiatrice du segment [${A}${B}]`,
               displayAnswer: `La droite ${lineN} est la médiatrice du segment [${A}${B}]`,
-              hint: 'Perpendiculaire au segment + passe par son milieu = médiatrice.',
-              explanation: `La droite ${lineN} coupe perpendiculairement [${A}${B}] en son milieu ${I} : c’est la <strong>médiatrice de [${A}${B}]</strong>.`
+              hint: 'La médiatrice d’un segment est la droite perpendiculaire à ce segment en son milieu.',
+              explanation: `La droite ${lineN} est perpendiculaire à [${A}${B}] (petit carré) et passe par son milieu ${I} (codage /) : c’est donc <strong>la médiatrice du segment [${A}${B}]</strong>.`
             };
           } else if (mode === 1) {
-            const dist = MathFmt.randInt(4, 13);
+            const dist = MathFmt.randInt(4, 14);
             const fig = SVGTools.geometryFigure({
               width: 460, height: 230,
               segments: [
@@ -3567,57 +3860,120 @@
               ]
             });
             return {
-              id: `I2_MED_EQU_${A}${B}_${dist}`,
+              id: `I2_N2_MED_EQU_${A}${B}_${dist}`,
               skillId: 'I2_MEDIATRICE',
-              skillLabel: 'Propriété caractéristique de la médiatrice (équidistance)',
+              skillLabel: 'Propriété d’équidistance de la médiatrice',
               prompt: `La droite ${lineN} est la médiatrice de [${A}${B}] et <span class="math-inline">${M} ∈ ${lineN}</span>. Sachant que <span class="math-inline">${M}${A} = ${dist} cm</span>, quelle est la distance <span class="math-inline">${M}${B}</span> (en cm) ?`,
               svgHtml: fig,
               inputType: 'number',
               unitSuffix: 'cm',
               answer: String(dist),
               displayAnswer: `${dist} cm`,
-              hint: 'Tout point de la médiatrice d’un segment est équidistant de ses extrémités.',
-              explanation: `Comme ${M} appartient à la médiatrice de [${A}${B}], <span class="math-inline">${M}${B} = ${M}${A} = <strong>${dist} cm</strong></span>.`
+              hint: 'Tout point de la médiatrice d’un segment est à égale distance (équidistant) de ses extrémités.',
+              explanation: `Comme ${M} appartient à la médiatrice de [${A}${B}], ${M} est équidistant de ${A} et ${B} : <span class="math-inline">${M}${B} = ${M}${A} = <strong>${dist} cm</strong></span>.`
             };
           } else {
-            const d = MathFmt.randInt(5, 14);
+            const d = MathFmt.randInt(5, 15);
+            const trapChoice = `Le point ${M} est forcément le milieu du segment [${A}${B}]`;
+            const rightChoice = `Le point ${M} appartient à la médiatrice du segment [${A}${B}]`;
             return {
-              id: `I2_MED_REC_${A}${B}_${d}`,
+              id: `I2_N2_MED_REC_${A}${B}_${d}`,
               skillId: 'I2_MEDIATRICE',
-              skillLabel: 'Reconnaître un point de la médiatrice par équidistance',
-              prompt: `On sait que <span class="math-inline">${M}${A} = ${d} cm</span> et <span class="math-inline">${M}${B} = ${d} cm</span>. Que peut-on en déduire pour le point ${M} ?`,
+              skillLabel: 'Propriété caractéristique (réciproque) de la médiatrice',
+              prompt: `On sait que <span class="math-inline">${M}${A} = ${d} cm</span> et <span class="math-inline">${M}${B} = ${d} cm</span>. Que peut-on en déduire avec certitude pour le point ${M} ?`,
               inputType: 'choice',
               choices: MathFmt.shuffle([
-                `Le point ${M} appartient à la médiatrice du segment [${A}${B}]`,
-                `Le point ${M} est forcément le milieu du segment [${A}${B}]`,
+                rightChoice,
+                trapChoice,
                 `Les points ${A}, ${M} et ${B} sont forcément alignés`,
                 `La droite (${A}${B}) est la médiatrice de [${M}${A}]`
               ]),
-              answer: `Le point ${M} appartient à la médiatrice du segment [${A}${B}]`,
-              displayAnswer: `Le point ${M} appartient à la médiatrice du segment [${A}${B}]`,
-              hint: 'Tout point équidistant des deux extrémités d’un segment appartient à sa médiatrice.',
-              explanation: `<span class="math-inline">${M}${A} = ${M}${B} = ${d} cm</span>, donc ${M} appartient à la <strong>médiatrice du segment [${A}${B}]</strong>.`
+              answer: rightChoice,
+              displayAnswer: rightChoice,
+              hint: 'Si un point est équidistant des extrémités d’un segment, il peut être n’importe où sur la médiatrice (pas uniquement au milieu !).',
+              explanation: `Puisque <span class="math-inline">${M}${A} = ${M}${B} = ${d} cm</span>, le point ${M} est équidistant de ${A} et ${B} : il appartient donc à <strong>la médiatrice du segment [${A}${B}]</strong>.`,
+              diagnose(raw) {
+                const chosen = raw || (App._selectedChoice !== null && this.choices ? String(this.choices[App._selectedChoice]) : '');
+                if (chosen === trapChoice) {
+                  return `Attention ! Pour être le <em>milieu</em> de [${A}${B}], il faudrait en plus que ${M} soit aligné avec ${A} et ${B}. N’importe quel point de la médiatrice (en haut ou en bas) vérifie ${M}${A} = ${M}${B} !`;
+                }
+                return null;
+              }
             };
           }
+        },
+
+        // 6. Propriété des deux perpendiculaires à une même droite
+        doublePerpendicularite() {
+          const [d1, d2, h] = MathFmt.pick([['(d₁)', '(d₂)', '(h)'], ['(m)', '(n)', '(p)'], ['(r)', '(s)', '(Δ)']]);
+          const fig = SVGTools.geometryFigure({
+            width: 460, height: 220,
+            lines: [
+              { x1: 60, y1: 65,  x2: 400, y2: 92,  label: d1, labelPos: { x: 382, y: 76 } },
+              { x1: 50, y1: 165, x2: 390, y2: 192, label: d2, labelPos: { x: 372, y: 176 } },
+              { x1: 185, y1: 20, x2: 155, y2: 210, label: h,  labelPos: { x: 172, y: 28 }, color: '#0369A1' }
+            ],
+            rightAngles: [
+              { vx: 177.2, vy: 74.2, ax: 240, ay: 79.2, bx: 168, by: 135 },
+              { vx: 162.5, vy: 173.9, ax: 230, ay: 179.2, bx: 155, by: 210 }
+            ]
+          });
+          return {
+            id: `I2_N2_DBLP_${d1}_${d2}`,
+            skillId: 'I2_POSITIONS_DROITES',
+            skillLabel: 'Propriété : deux droites perpendiculaires à une même droite sont parallèles',
+            prompt: `Observe les codages : on a <span class="math-inline">${d1} ⊥ ${h}</span> et <span class="math-inline">${d2} ⊥ ${h}</span>. Quelle conclusion peut-on en tirer pour <strong>${d1}</strong> et <strong>${d2}</strong> ?`,
+            svgHtml: fig,
+            inputType: 'choice',
+            choices: MathFmt.shuffle([
+              `${d1} // ${d2} (elles sont parallèles)`,
+              `${d1} ⊥ ${d2} (elles sont perpendiculaires)`,
+              `${d1} et ${d2} se coupent sur ${h}`,
+              `On ne peut rien conclure`
+            ]),
+            answer: `${d1} // ${d2} (elles sont parallèles)`,
+            displayAnswer: `${d1} // ${d2}`,
+            hint: 'Propriété du cours : si deux droites sont perpendiculaires à une même troisième droite, alors elles sont...',
+            explanation: `Deux droites perpendiculaires à une même troisième droite ${h} sont <strong>parallèles</strong> entre elles : <strong>${d1} // ${d2}</strong>.`
+          };
         }
       },
 
+      // Étape 1 : 6 questions d'automatismes directs (minuteur souple 8 min)
       generateStage1() {
         const g = this.generators;
-        return [g.notationsBase, g.appartenanceSubtilites, g.positionsDroites, g.mediatrice, g.preAlgebreSegments];
+        return [
+          g.notationsTraduction.bind(g),
+          g.codagesDirects.bind(g),
+          g.appartenanceDirecte.bind(g),
+          g.milieuCalculDirect.bind(g)
+        ];
       },
 
+      // Étape 2 : 8 questions sur les subtilités, codages trompeurs, pré-algèbre et médiatrice
       generateStage2() {
         const g = this.generators;
-        return [g.notationsBase, g.appartenanceSubtilites, g.positionsDroites, g.preAlgebreSegments, g.mediatrice];
+        return [
+          g.subtiliteDemiDroite.bind(g),
+          g.subtiliteDroiteIllimitee.bind(g),
+          g.oeilContreCodage.bind(g),
+          g.preAlgebreSegments.bind(g),
+          g.mediatriceDefinitionPropriete.bind(g),
+          g.doublePerpendicularite.bind(g)
+        ];
       },
 
       generateSpiralPool(count) {
         const g = this.generators;
-        const fns = [g.notationsBase, g.appartenanceSubtilites, g.positionsDroites, g.preAlgebreSegments, g.mediatrice];
+        const fns = [
+          g.notationsTraduction, g.codagesDirects, g.subtiliteDemiDroite,
+          g.subtiliteDroiteIllimitee, g.preAlgebreSegments,
+          g.mediatriceDefinitionPropriete, g.doublePerpendicularite
+        ];
         return App.collectUnique(() => MathFmt.pick(fns).call(g), count);
       },
 
+      // Étape 4 : Le Voyage — La Carte au Trésor du Phare d'Euclide (5 paliers paramétrés)
       generateStage4() {
         const halfDist = MathFmt.pick([3.4, 4.2, 4.8, 5.6, 6.4]);
         const halfStr = MathFmt.formatDec(halfDist);
@@ -3659,8 +4015,8 @@
             choices: ['∈', '∉'],
             answer: '∉',
             displayAnswer: '∉',
-            hint: 'La demi-droite [AB) part de A vers B.',
-            explanation: 'R est situé avant l’origine A, donc <strong>R ∉ [AB)</strong>.'
+            hint: 'La demi-droite [AB) a pour origine A et part vers B (vers l’est).',
+            explanation: 'R est situé avant l’origine A, donc <strong>R ∉ [AB)</strong> (en revanche R ∈ (AB)).'
           },
           {
             id: 'I2_VOY_2_' + halfStr,
@@ -3693,7 +4049,7 @@
             answer: 'La médiatrice du segment [AB]',
             displayAnswer: 'La médiatrice du segment [AB]',
             hint: 'Droite perpendiculaire à un segment en son milieu.',
-            explanation: 'La droite (m) est la <strong>médiatrice du segment [AB]</strong>.'
+            explanation: 'La droite (m) est <strong>la médiatrice du segment [AB]</strong>.'
           },
           {
             id: 'I2_VOY_4_' + tStr,
@@ -3714,7 +4070,7 @@
             skillId: 'I2_POSITIONS_DROITES',
             skillLabel: 'Palier 5/5 — Route de sortie parallèle',
             storyContext: '⛵ <strong>La Carte au Trésor du Phare d’Euclide (Palier 5/5) :</strong> Le capitaine trace une route (s) passant par T et perpendiculaire à (m).',
-            prompt: 'Sachant que <span class="math-inline">(c) ⊥ (m)</span> et <span class="math-inline">(s) ⊥ (m)</span>, quelle est la position de <strong>(s)</strong> par rapport à <strong>(c)</strong> ?',
+            prompt: 'Sachant que <span class="math-inline">(c) ⊥ (m)</span> et que <span class="math-inline">(s) ⊥ (m)</span>, quelle est la position de <strong>(s)</strong> par rapport à <strong>(c)</strong> ?',
             svgHtml: voyageMapSvg,
             inputType: 'choice',
             choices: MathFmt.shuffle([
@@ -3729,104 +4085,169 @@
             explanation: 'Elles sont parallèles entre elles : <strong>(s) // (c)</strong>.'
           }
         ];
+      },
+
+      // ======================================================================
+      // ÉTAPE 5 (BONUS FACULTATIF) — L'ÉNIGME DU PIRATE (Style Professeur Layton)
+      // ======================================================================
+      generateStage5() {
+        const [A, I, B, C] = GeoLabels.quad();
+        const M = GeoLabels.otherPoint([A, I, B, C]);
+        const d1 = MathFmt.randInt(4, 9);   // AI = d1 -> AB = 2*d1
+        const d2 = MathFmt.randInt(3, 8);   // BC = d2 (avec C ∈ [AB) et C ∉ [AB]) -> AC = 2*d1 + d2
+        const d3 = MathFmt.randInt(10, 18); // MA = d3 (M sur médiatrice de [AB]) -> MB = d3
+        const ab = 2 * d1;
+        const ac = ab + d2;
+        const totalAns = ac + d3;
+
+        return {
+          id: `I2_PIRATE_${A}${B}_${d1}_${d2}_${d3}`,
+          skillId: 'I2_MEDIATRICE',
+          skillLabel: 'Énigme du Pirate — Déduction géométrique sur ardoise',
+          storyContext: `🏴‍☠️ <strong>Le Relèvement des Quatre Balises (Énigme du Pirate) :</strong> Trace une droite horizontale sur ton <strong>ardoise</strong> et place les points au fur et à mesure de ta lecture pour déchiffrer la distance secrète.`,
+          prompt: `Lis attentivement les 3 relevés du vieux cartographe pour calculer la somme des distances <span class="math-inline">${A}${C} + ${M}${B}</span> (en km) :<br>
+            <strong>1.</strong> Sur un chenal rectiligne, les balises <strong>${A}</strong>, <strong>${I}</strong> et <strong>${B}</strong> sont alignées dans cet ordre. Le point <strong>${I}</strong> est le <strong>milieu</strong> du segment <span class="math-inline">[${A}${B}]</span> et <span class="math-inline">${A}${I} = ${d1} km</span>.<br>
+            <strong>2.</strong> Un phare <strong>${C}</strong> est aligné avec ${A} et ${B} tel que <span class="math-inline">${C} ∈ [${A}${B})</span> et <span class="math-inline">${C} ∉ [${A}${B}]</span>, à une distance <span class="math-inline">${B}${C} = ${d2} km</span>.<br>
+            <strong>3.</strong> Une bouée <strong>${M}</strong> est située sur la <strong>médiatrice</strong> du segment <span class="math-inline">[${A}${B}]</span>, à une distance <span class="math-inline">${M}${A} = ${d3} km</span> de la balise ${A}.<br>
+            <strong>Question :</strong> Combien vaut <span class="math-inline">${A}${C} + ${M}${B}</span> (en km) ?`,
+          inputType: 'number',
+          unitSuffix: 'km',
+          answer: String(totalAns),
+          displayAnswer: `${totalAns} km`,
+          hint: `1) ${I} est le milieu de [${A}${B}], donc ${A}${B} = 2 × ${d1} = ${ab} km. 2) Comme ${C} ∈ [${A}${B}) et ${C} ∉ [${A}${B}], le point ${C} est placé après ${B} (et non avant ${A}).`,
+          progressiveHints: [
+            `Sur ton ardoise, place ${A}, puis ${I} à ${d1} km, puis ${B} à ${d1} km (donc <strong>${A}${B} = ${ab} km</strong>). Comme ${C} ∈ [${A}${B}) et ${C} ∉ [${A}${B}], ${C} se trouve au-delà de ${B} : calcule <span class="math-inline">${A}${C} = ${A}${B} + ${B}${C}</span>.`,
+            `Tu as trouvé <span class="math-inline">${A}${C} = ${ab} + ${d2} = <strong>${ac} km</strong></span>. Pour <span class="math-inline">${M}${B}</span>, utilise la propriété de la médiatrice : tout point de la médiatrice de [${A}${B}] est équidistant de ${A} et ${B} !`
+          ],
+          explanation: `• <strong>Étape 1 :</strong> ${I} est le milieu de [${A}${B}], donc <span class="math-inline">${A}${B} = 2 × ${d1} = <strong>${ab} km</strong></span>.<br>
+            • <strong>Étape 2 :</strong> Comme <span class="math-inline">${C} ∈ [${A}${B})</span> (demi-droite d’origine ${A} passant par ${B}) et <span class="math-inline">${C} ∉ [${A}${B}]</span>, le point ${C} est situé après ${B} : <span class="math-inline">${A}${C} = ${ab} + ${d2} = <strong>${ac} km</strong></span>.<br>
+            • <strong>Étape 3 :</strong> ${M} appartient à la médiatrice de [${A}${B}], donc ${M} est équidistant de ${A} et ${B} : <span class="math-inline">${M}${B} = ${M}${A} = <strong>${d3} km</strong></span>.<br>
+            • <strong>Conclusion :</strong> <span class="math-inline">${A}${C} + ${M}${B} = ${ac} + ${d3} = <strong>${totalAns} km</strong></span> !`
+        };
       }
     };
-
-    /**
+     /**
      * ========================================================================
-     * ÎLE 3 (100 % PROCÉDURALE) — OPÉRATIONS (+, −, ×) ET ORDRES DE GRANDEUR
+     * ÎLE 3 — OPÉRATIONS : ADDITION, SOUSTRACTION, MULTIPLICATION (ENRICHIE)
+     * Références cours : 25Operations.pdf, 25Calcul_Mental.pdf, Éval Ch. 3
      * ========================================================================
      */
     window.ISLANDS_DATA[3] = {
       voyageTitle: "L'Expédition de Ravitaillement et le Coffre aux Épices",
+      pirateTitle: "La Caisse d'Épices du Capitaine Morgan : déchiffre les 4 indices sur ton ardoise pour calculer le montant exact.",
 
       generators: {
-        vocabulaireOperations() {
-          const mode = MathFmt.randInt(0, 2);
+        // ====================================================================
+        // NIVEAU ÉTAPE 1 — AUTOMATISMES DIRECTS (Minuteur souple 8 min)
+        // ====================================================================
+
+        // 1. Vocabulaire opératoire direct (termes, facteurs, somme, différence, produit)
+        vocabulaireDirect() {
+          const mode = MathFmt.randInt(0, 3);
+          const a = MathFmt.formatDec(MathFmt.randInt(14, 65) + MathFmt.randInt(1, 9) / 10);
+          const b = MathFmt.formatDec(MathFmt.randInt(11, 48) + MathFmt.randInt(1, 9) / 10);
+
           if (mode === 0) {
-            const a = MathFmt.formatDec(MathFmt.randInt(120, 480) / 10);
-            const b = MathFmt.formatDec(MathFmt.randInt(150, 520) / 10);
-            const isProd = MathFmt.randInt(0, 1) === 0;
-            const sym = isProd ? '×' : '+';
-            const res = isProd
-              ? MathFmt.formatDec(+(parseFloat(a.replace(',', '.')) * parseFloat(b.replace(',', '.'))).toFixed(2))
-              : MathFmt.formatDec(+(parseFloat(a.replace(',', '.')) + parseFloat(b.replace(',', '.'))).toFixed(1));
-            const ans = isProd ? 'Les facteurs' : 'Les termes';
+            const sum = MathFmt.formatDec(+(parseFloat(a.replace(',', '.')) + parseFloat(b.replace(',', '.'))).toFixed(1));
             return {
-              id: `I3_VOC_DEF_${a}_${b}_${isProd}`,
+              id: `I3_N1_VOC_TERMES_${a}_${b}`,
               skillId: 'I3_VOCABULAIRE_OP',
-              skillLabel: 'Vocabulaire opératoire (termes, facteurs, somme, produit)',
-              prompt: `Dans l’égalité <span class="math-inline">${a} ${sym} ${b} = ${res}</span>, comment appelle-t-on les nombres <strong>${a}</strong> et <strong>${b}</strong> ?`,
+              skillLabel: 'Vocabulaire : termes et somme',
+              prompt: `Dans l’égalité <span class="math-inline">${a} + ${b} = ${sum}</span>, comment appelle-t-on les nombres <strong>${a}</strong> et <strong>${b}</strong> ?`,
               inputType: 'choice',
-              choices: MathFmt.shuffle(['Les termes', 'Les facteurs', 'La somme', 'Le produit']),
-              answer: ans,
-              displayAnswer: ans,
-              hint: '+ et − → termes ; × → facteurs.',
-              explanation: `Dans une ${isProd ? 'multiplication' : 'addition'}, les nombres utilisés s’appellent <strong>${ans.toLowerCase()}</strong>.`
+              choices: MathFmt.shuffle(['Les termes', 'Les facteurs', 'La somme', 'Les produits']),
+              answer: 'Les termes',
+              displayAnswer: 'Les termes',
+              hint: 'Dans une addition ou une soustraction, les nombres que l’on combine s’appellent les termes.',
+              explanation: `Dans une addition, <strong>${a}</strong> et <strong>${b}</strong> sont <strong>les termes</strong>, et ${sum} est la somme.`
             };
           } else if (mode === 1) {
-            const total = MathFmt.randInt(40, 90);
-            const x = MathFmt.randInt(11, 24) + 0.4;
-            const y = MathFmt.randInt(5, 14) + 0.6;
-            const sum = +(x + y).toFixed(1);
-            const ans = +(total - sum).toFixed(1);
+            const p1 = MathFmt.randInt(12, 35);
+            const p2 = MathFmt.randInt(4, 9);
             return {
-              id: `I3_VOC_DIFF_${total}_${sum}`,
+              id: `I3_N1_VOC_FACT_${p1}_${p2}`,
               skillId: 'I3_VOCABULAIRE_OP',
-              skillLabel: 'Traduire et calculer une expression numérique',
-              prompt: `Calcule : <em>« la différence entre ${total} et la somme de ${MathFmt.formatDec(x)} et de ${MathFmt.formatDec(y)} »</em>.`,
+              skillLabel: 'Vocabulaire : facteurs et produit',
+              prompt: `Dans l’égalité <span class="math-inline">${p1} × ${p2} = ${p1 * p2}</span>, comment appelle-t-on le résultat <strong>${p1 * p2}</strong> ?`,
+              inputType: 'choice',
+              choices: MathFmt.shuffle(['Le produit', 'La somme', 'La différence', 'Le facteur']),
+              answer: 'Le produit',
+              displayAnswer: 'Le produit',
+              hint: 'Le résultat d’une multiplication porte un nom précis.',
+              explanation: `Le résultat d’une multiplication s’appelle <strong>le produit</strong> (et ${p1} et ${p2} sont les facteurs).`
+            };
+          } else if (mode === 2) {
+            const x = MathFmt.randInt(15, 45);
+            const y = MathFmt.randInt(6, 14);
+            return {
+              id: `I3_N1_VOC_DIFF_${x}_${y}`,
+              skillId: 'I3_VOCABULAIRE_OP',
+              skillLabel: 'Calculer une différence',
+              prompt: `Calcule <strong>la différence</strong> entre <span class="math-inline">${x}</span> et <span class="math-inline">${y}</span> :`,
               inputType: 'number',
-              answer: MathFmt.formatDec(ans),
-              displayAnswer: MathFmt.formatDec(ans),
-              hint: `Traduis par : ${total} − (${MathFmt.formatDec(x)} + ${MathFmt.formatDec(y)}).`,
-              explanation: `<span class="math-inline">${total} − (${MathFmt.formatDec(x)} + ${MathFmt.formatDec(y)}) = ${total} − ${MathFmt.formatDec(sum)} = <strong>${MathFmt.formatDec(ans)}</strong></span>.`
+              answer: String(x - y),
+              displayAnswer: String(x - y),
+              hint: 'La différence est le résultat d’une soustraction.',
+              explanation: `<span class="math-inline">${x} − ${y} = <strong>${x - y}</strong></span>.`
             };
           } else {
-            const k = MathFmt.randInt(4, 9);
-            const a = MathFmt.randInt(14, 28);
-            const b = MathFmt.randInt(5, 12) + 0.5;
-            const diff = +(a - b).toFixed(1);
-            const ans = +(k * diff).toFixed(1);
+            const x = MathFmt.randInt(6, 12);
+            const y = MathFmt.randInt(4, 9);
             return {
-              id: `I3_VOC_PROD_${k}_${a}_${b}`,
+              id: `I3_N1_VOC_PROD_${x}_${y}`,
               skillId: 'I3_VOCABULAIRE_OP',
-              skillLabel: 'Traduire et calculer une expression numérique',
-              prompt: `Calcule : <em>« le produit de ${k} par la différence entre ${a} et ${MathFmt.formatDec(b)} »</em>.`,
+              skillLabel: 'Calculer un produit',
+              prompt: `Calcule <strong>le produit</strong> de <span class="math-inline">${x}</span> par <span class="math-inline">${y}</span> :`,
               inputType: 'number',
-              answer: MathFmt.formatDec(ans),
-              displayAnswer: MathFmt.formatDec(ans),
-              hint: `Traduis par : ${k} × (${a} − ${MathFmt.formatDec(b)}).`,
-              explanation: `<span class="math-inline">${k} × (${a} − ${MathFmt.formatDec(b)}) = ${k} × ${MathFmt.formatDec(diff)} = <strong>${MathFmt.formatDec(ans)}</strong></span>.`
+              answer: String(x * y),
+              displayAnswer: String(x * y),
+              hint: 'Le produit est le résultat d’une multiplication.',
+              explanation: `<span class="math-inline">${x} × ${y} = <strong>${x * y}</strong></span>.`
             };
           }
         },
 
-        automatismesPuissancesDix() {
-          const base = MathFmt.randInt(14, 895) / 10;
+        // 2. Automatismes : × 10, 100, 1000 et × 0,1, 0,01, 0,001
+        autoPuissancesDixDirect() {
+          const base = MathFmt.randInt(12, 785) / 10;
           const baseStr = MathFmt.formatDec(base);
-          const factors = [
-            { f: '10', mul: 10, dir: '1 rang vers la droite' },
-            { f: '100', mul: 100, dir: '2 rangs vers la droite' },
-            { f: '0,1', mul: 0.1, dir: '1 rang vers la gauche (÷ 10)' },
-            { f: '0,01', mul: 0.01, dir: '2 rangs vers la gauche (÷ 100)' },
-            { f: '0,001', mul: 0.001, dir: '3 rangs vers la gauche (÷ 1 000)' }
+          const ops = [
+            { f: '10', mul: 10, desc: '1 rang vers la gauche dans le tableau (virgule décalée d’1 rang à droite)' },
+            { f: '100', mul: 100, desc: '2 rangs vers la gauche dans le tableau (virgule décalée de 2 rangs à droite)' },
+            { f: '0,1', mul: 0.1, desc: '1 rang vers la droite dans le tableau (revient à diviser par 10)' },
+            { f: '0,01', mul: 0.01, desc: '2 rangs vers la droite dans le tableau (revient à diviser par 100)' }
           ];
-          const chosen = MathFmt.pick(factors);
-          const ansStr = MathFmt.formatDec(+(base * chosen.mul).toFixed(5));
+          const op = MathFmt.pick(ops);
+          const ansVal = +(base * op.mul).toFixed(4);
+          const ansStr = MathFmt.formatDec(ansVal);
+
           return {
-            id: `I3_AUTO_${baseStr}_${chosen.f}`,
+            id: `I3_N1_AUTO_${baseStr}_${op.f}`,
             skillId: 'I3_AUTO_DIX',
-            skillLabel: 'Multiplier par 10, 100, 1 000 et par 0,1, 0,01, 0,001',
-            prompt: `Calcule mentalement : <span class="math-inline">${baseStr} × ${chosen.f} = ?</span>`,
+            skillLabel: 'Multiplier par 10, 100 ou par 0,1, 0,01',
+            prompt: `Calcule mentalement : <span class="math-inline">${baseStr} × ${op.f} = ?</span>`,
             inputType: 'number',
             answer: ansStr,
             displayAnswer: ansStr,
-            hint: `Décale la virgule de ${chosen.dir}.`,
-            explanation: `On décale la virgule de ${chosen.dir} : <strong>${ansStr}</strong>.`
+            hint: op.mul < 1
+              ? `Multiplier par ${op.f} donne un nombre plus petit (revient à diviser par ${Math.round(1 / op.mul)}).`
+              : `Multiplier par ${op.f} donne un nombre plus grand.`,
+            explanation: `On décale de ${op.desc} : <span class="math-inline">${baseStr} × ${op.f} = <strong>${ansStr}</strong></span>.`,
+            diagnose(raw) {
+              const uNum = parseFloat(MathFmt.normalize(raw).replace(',', '.'));
+              const wrongDir = +(base / op.mul).toFixed(4);
+              if (!isNaN(uNum) && Math.abs(uNum - wrongDir) < 0.0001) {
+                return op.mul < 1
+                  ? `Tu as décalé dans le mauvais sens ! Multiplier par <strong>${op.f}</strong> rend le nombre <strong>plus petit</strong> (c’est équivalent à ÷ ${Math.round(1 / op.mul)}).`
+                  : `Tu as décalé dans le mauvais sens ! Multiplier par <strong>${op.f}</strong> rend le nombre <strong>plus grand</strong>.`;
+              }
+              return null;
+            }
           };
         },
 
-        regroupementAstucieux() {
+        // 3. Regroupements astucieux (commutativité et associativité)
+        regroupementDirect() {
           if (MathFmt.randInt(0, 1) === 0) {
             const pair = MathFmt.pick([
               { a: 2.5, b: 4, prod: 10 },
@@ -3834,14 +4255,14 @@
               { a: 12.5, b: 8, prod: 100 },
               { a: 25, b: 4, prod: 100 }
             ]);
-            const mid = MathFmt.randInt(14, 96) / 10;
+            const mid = MathFmt.randInt(13, 89) / 10;
             const midStr = MathFmt.formatDec(mid);
             const ansStr = MathFmt.formatDec(+(pair.prod * mid).toFixed(2));
             return {
-              id: `I3_AST_MUL_${pair.a}_${midStr}`,
+              id: `I3_N1_AST_M_${pair.a}_${midStr}`,
               skillId: 'I3_REGROUPEMENT',
               skillLabel: 'Regrouper astucieusement les facteurs',
-              prompt: `Calcule astucieusement :<br><span class="math-inline">${MathFmt.formatDec(pair.a)} × ${midStr} × ${pair.b} = ?</span>`,
+              prompt: `Calcule astucieusement en regroupant les facteurs compatibles :<br><span class="math-inline">${MathFmt.formatDec(pair.a)} × ${midStr} × ${pair.b} = ?</span>`,
               inputType: 'number',
               answer: ansStr,
               displayAnswer: ansStr,
@@ -3849,141 +4270,86 @@
               explanation: `<span class="math-inline">(${MathFmt.formatDec(pair.a)} × ${pair.b}) × ${midStr} = ${pair.prod} × ${midStr} = <strong>${ansStr}</strong></span>.`
             };
           } else {
-            const a1 = MathFmt.randInt(21, 78);
+            const a1 = MathFmt.randInt(22, 76);
             const a2 = 100 - a1;
             const dec = MathFmt.randInt(2, 8);
-            const b1 = MathFmt.randInt(3, 14) + dec / 10;
+            const b1 = MathFmt.randInt(4, 15) + dec / 10;
             const b2 = +(20 - b1).toFixed(1);
             return {
-              id: `I3_AST_ADD_${a1}_${b1}`,
+              id: `I3_N1_AST_A_${a1}_${b1}`,
               skillId: 'I3_REGROUPEMENT',
               skillLabel: 'Regrouper astucieusement les termes',
-              prompt: `Calcule astucieusement :<br><span class="math-inline">${a1} + ${MathFmt.formatDec(b1)} + ${a2} + ${MathFmt.formatDec(b2)} = ?</span>`,
+              prompt: `Calcule astucieusement en regroupant les termes compatibles :<br><span class="math-inline">${a1} + ${MathFmt.formatDec(b1)} + ${a2} + ${MathFmt.formatDec(b2)} = ?</span>`,
               inputType: 'number',
               answer: '120',
               displayAnswer: '120',
-              hint: `Regroupe ${a1} + ${a2} = 100 et ${MathFmt.formatDec(b1)} + ${MathFmt.formatDec(b2)} = 20.`,
+              hint: `Additionne d'abord ${a1} + ${a2}, puis ${MathFmt.formatDec(b1)} + ${MathFmt.formatDec(b2)}.`,
               explanation: `<span class="math-inline">(${a1} + ${a2}) + (${MathFmt.formatDec(b1)} + ${MathFmt.formatDec(b2)}) = 100 + 20 = <strong>120</strong></span>.`
             };
           }
         },
 
-        prioritesCalcul() {
-          const mode = MathFmt.randInt(0, 2);
-          if (mode === 0) {
-            const a = MathFmt.randInt(25, 65);
-            const b = MathFmt.randInt(8, 20);
-            const c = MathFmt.randInt(3, 14);
+        // 4. Priorités élémentaires (Règle 1 gauche->droite & multiplication prioritaire)
+        prioritesSimples() {
+          if (MathFmt.randInt(0, 1) === 0) {
+            const a = MathFmt.randInt(28, 64);
+            const b = MathFmt.randInt(9, 19);
+            const c = MathFmt.randInt(4, 12);
             const ans = a - b + c;
             return {
-              id: `I3_PRI_R1_${a}_${b}_${c}`,
+              id: `I3_N1_PRI_R1_${a}_${b}_${c}`,
               skillId: 'I3_PRIORITES',
               skillLabel: 'Règle 1 : Calculs de gauche à droite',
-              prompt: `Effectue en respectant l’ordre de priorité :<br><span class="math-inline">M = ${a} − ${b} + ${c} = ?</span>`,
+              prompt: `Effectue en respectant la priorité de calcul :<br><span class="math-inline">M = ${a} − ${b} + ${c} = ?</span>`,
               inputType: 'number',
               answer: String(ans),
               displayAnswer: String(ans),
-              hint: 'Sans parenthèses avec uniquement + et −, on calcule de la gauche vers la droite.',
-              explanation: `<span class="math-inline">M = <u>${a} − ${b}</u> + ${c} = ${a - b} + ${c} = <strong>${ans}</strong></span>.`
+              hint: 'Sans parenthèses avec uniquement des additions et des soustractions, on calcule de la gauche vers la droite.',
+              explanation: `<strong>Règle 1 :</strong> On commence par l’opération la plus à gauche :<br><span class="math-inline">M = <u>${a} − ${b}</u> + ${c} = ${a - b} + ${c} = <strong>${ans}</strong></span>.`,
+              diagnose(raw) {
+                if (Number(raw) === a - (b + c)) {
+                  return `Attention ! Tu as calculé <span class="math-inline">${b} + ${c}</span> en premier comme s’il y avait des parenthèses. Sans parenthèses, on calcule <strong>de gauche à droite</strong> : <span class="math-inline">${a} − ${b}</span> d’abord !`;
+                }
+                return null;
+              }
             };
-          } else if (mode === 1) {
-            const a = MathFmt.randInt(4, 19);
+          } else {
+            const a = MathFmt.randInt(4, 18);
             const b = MathFmt.randInt(3, 8);
             const c = MathFmt.randInt(4, 9);
             const ans = a + b * c;
             return {
-              id: `I3_PRI_MUL_${a}_${b}_${c}`,
+              id: `I3_N1_PRI_MUL_${a}_${b}_${c}`,
               skillId: 'I3_PRIORITES',
-              skillLabel: 'Priorité de la multiplication',
-              prompt: `Calcule :<br><span class="math-inline">A = ${a} + ${b} × ${c} = ?</span>`,
+              skillLabel: 'Priorité de la multiplication sur l’addition',
+              prompt: `Calcule en respectant les priorités opératoires :<br><span class="math-inline">A = ${a} + ${b} × ${c} = ?</span>`,
               inputType: 'number',
               answer: String(ans),
               displayAnswer: String(ans),
               hint: 'La multiplication est prioritaire sur l’addition.',
-              explanation: `<span class="math-inline">A = ${a} + <u>${b} × ${c}</u> = ${a} + ${b * c} = <strong>${ans}</strong></span>.`
-            };
-          } else {
-            const outer = MathFmt.randInt(45, 85);
-            const mid = MathFmt.randInt(22, 38);
-            const in1 = MathFmt.randInt(4, 11);
-            const in2 = MathFmt.randInt(3, 9);
-            const ans = outer - (mid - (in1 + in2));
-            return {
-              id: `I3_PRI_NEST_${outer}_${mid}_${in1}_${in2}`,
-              skillId: 'I3_PRIORITES',
-              skillLabel: 'Parenthèses emboîtées (Règle 3)',
-              prompt: `Calcule étape par étape (parenthèses les plus intérieures d’abord) :<br><span class="math-inline">I = ${outer} − (${mid} − (${in1} + ${in2})) = ?</span>`,
-              inputType: 'number',
-              answer: String(ans),
-              displayAnswer: String(ans),
-              hint: `Commence par (${in1} + ${in2}) = ${in1 + in2}.`,
-              explanation: `<span class="math-inline">I = ${outer} − (${mid} − ${in1 + in2}) = ${outer} − ${mid - (in1 + in2)} = <strong>${ans}</strong></span>.`
+              explanation: `On effectue la multiplication avant l’addition :<br><span class="math-inline">A = ${a} + <u>${b} × ${c}</u> = ${a} + ${b * c} = <strong>${ans}</strong></span>.`,
+              diagnose(raw) {
+                if (Number(raw) === (a + b) * c) {
+                  return `Tu as commencé par l’addition <span class="math-inline">${a} + ${b}</span> ! En l’absence de parenthèses, <strong>la multiplication est toujours prioritaire</strong> sur l’addition.`;
+                }
+                return null;
+              }
             };
           }
         },
 
-        algorithmesDecimaux() {
-          const mode = MathFmt.randInt(0, 2);
-          if (mode === 0) {
-            const x = MathFmt.randInt(12, 48);
-            const y = MathFmt.randInt(13, 39);
-            const prodInt = x * y;
-            const decAns = MathFmt.formatDec(prodInt / 1000);
-            return {
-              id: `I3_ALG_MUL_${x}_${y}`,
-              skillId: 'I3_ALGORITHMES_DEC',
-              skillLabel: 'Position de la virgule dans un produit décimal',
-              prompt: `On sait que <span class="math-inline">${x} × ${y} = ${MathFmt.formatInt(prodInt)}</span>.<br>Déduis-en : <span class="math-inline">${MathFmt.formatDec(x / 10)} × ${MathFmt.formatDec(y / 100)} = ?</span>`,
-              inputType: 'number',
-              answer: decAns,
-              displayAnswer: decAns,
-              hint: 'Additionne le nombre de chiffres après la virgule des deux facteurs (1 + 2 = 3).',
-              explanation: `Il y a <span class="math-inline">1 + 2 = 3</span> chiffres après la virgule au total : <strong>${decAns}</strong>.`
-            };
-          } else if (mode === 1) {
-            const a = MathFmt.randInt(54, 98) + MathFmt.randInt(1, 5) / 10;
-            const b = MathFmt.randInt(12, 42) + MathFmt.randInt(6, 9) / 10 + MathFmt.randInt(2, 8) / 100;
-            const ans = +(a - b).toFixed(2);
-            return {
-              id: `I3_ALG_SUB_${a}_${b}`,
-              skillId: 'I3_ALGORITHMES_DEC',
-              skillLabel: 'Soustraction de nombres décimaux (zéro utile)',
-              prompt: `Calcule la différence (pense au zéro utile au rang des centièmes) :<br><span class="math-inline">${MathFmt.formatDec(a)} − ${MathFmt.formatDec(b)} = ?</span>`,
-              inputType: 'number',
-              answer: MathFmt.formatDec(ans),
-              displayAnswer: MathFmt.formatDec(ans),
-              hint: `Aligne les virgules en écrivant ${MathFmt.formatDec(a, 2)} − ${MathFmt.formatDec(b, 2)}.`,
-              explanation: `<span class="math-inline">${MathFmt.formatDec(a, 2)} − ${MathFmt.formatDec(b, 2)} = <strong>${MathFmt.formatDec(ans)}</strong></span>.`
-            };
-          } else {
-            const a = MathFmt.randInt(115, 345) + MathFmt.randInt(4, 9) / 10;
-            const b = MathFmt.randInt(24, 88) + MathFmt.randInt(5, 9) / 10 + MathFmt.randInt(1, 9) / 100;
-            const ans = +(a + b).toFixed(2);
-            return {
-              id: `I3_ALG_ADD_${a}_${b}`,
-              skillId: 'I3_ALGORITHMES_DEC',
-              skillLabel: 'Addition de nombres décimaux',
-              prompt: `Calcule la somme :<br><span class="math-inline">${MathFmt.formatDec(a)} + ${MathFmt.formatDec(b)} = ?</span>`,
-              inputType: 'number',
-              answer: MathFmt.formatDec(ans),
-              displayAnswer: MathFmt.formatDec(ans),
-              hint: 'Aligne bien les chiffres de même rang et la virgule.',
-              explanation: `<span class="math-inline">${MathFmt.formatDec(a, 2)} + ${MathFmt.formatDec(b, 2)} = <strong>${MathFmt.formatDec(ans)}</strong></span>.`
-            };
-          }
-        },
-
-        ordreDeGrandeur() {
+        // 5. Ordre de grandeur direct
+        ordreGrandeurDirect() {
           const diz = MathFmt.pick([20, 30, 40, 50, 60]);
           const unit = MathFmt.pick([4, 5, 6, 7, 8]);
           const f1 = MathFmt.formatDec(+(diz - MathFmt.randInt(1, 3) * 0.1).toFixed(1));
           const f2 = MathFmt.formatDec(+(unit + MathFmt.randInt(1, 4) * 0.01).toFixed(2));
           const odg = diz * unit;
           return {
-            id: `I3_ODG_${f1}_${f2}`,
+            id: `I3_N1_ODG_${f1}_${f2}`,
             skillId: 'I3_ORDRE_GRANDEUR',
-            skillLabel: 'Contrôler un résultat par ordre de grandeur',
-            prompt: `Donne un <strong>ordre de grandeur</strong> du produit :<br><span class="math-inline">${f1} × ${f2}</span>`,
+            skillLabel: 'Estimer un ordre de grandeur',
+            prompt: `Donne un <strong>ordre de grandeur</strong> cohérent du produit :<br><span class="math-inline">${f1} × ${f2}</span>`,
             inputType: 'choice',
             choices: MathFmt.shuffle([
               MathFmt.formatInt(odg),
@@ -3996,25 +4362,253 @@
             hint: `Remplace ${f1} par ${diz} et ${f2} par ${unit}.`,
             explanation: `<span class="math-inline">${f1} ≈ ${diz}</span> et <span class="math-inline">${f2} ≈ ${unit}</span> → <span class="math-inline">${diz} × ${unit} = <strong>${MathFmt.formatInt(odg)}</strong></span>.`
           };
+        },
+
+        // ====================================================================
+        // NIVEAU ÉTAPE 2 — APPROFONDISSEMENT & ALGORITHMES (Chronomètre)
+        // ====================================================================
+
+        // 1. Traduction d'une phrase complexe en expression numérique avec parenthèses
+        traductionExpression() {
+          if (MathFmt.randInt(0, 1) === 0) {
+            const total = MathFmt.randInt(45, 95);
+            const x = MathFmt.randInt(12, 24) + 0.4;
+            const y = MathFmt.randInt(6, 15) + 0.6;
+            const sum = +(x + y).toFixed(1);
+            const ans = +(total - sum).toFixed(1);
+            const xStr = MathFmt.formatDec(x), yStr = MathFmt.formatDec(y);
+            return {
+              id: `I3_N2_TRAD_DIFF_${total}_${sum}`,
+              skillId: 'I3_VOCABULAIRE_OP',
+              skillLabel: 'Traduire une phrase complexe avec parenthèses',
+              prompt: `Écris l’expression sur ton ardoise puis calcule :<br><em>« La différence entre <strong>${total}</strong> et la somme de <strong>${xStr}</strong> et de <strong>${yStr}</strong> »</em>.`,
+              inputType: 'number',
+              answer: MathFmt.formatDec(ans),
+              displayAnswer: MathFmt.formatDec(ans),
+              hint: `N’oublie pas les parenthèses autour de la somme : ${total} − (${xStr} + ${yStr}).`,
+              explanation: `Expression : <span class="math-inline">${total} − (${xStr} + ${yStr}) = ${total} − ${MathFmt.formatDec(sum)} = <strong>${MathFmt.formatDec(ans)}</strong></span>.`,
+              diagnose(raw) {
+                const uNum = parseFloat(MathFmt.normalize(raw).replace(',', '.'));
+                const noParen = +(total - x + y).toFixed(1);
+                if (!isNaN(uNum) && Math.abs(uNum - noParen) < 0.01) {
+                  return `Tu as oublié les parenthèses en calculant <span class="math-inline">${total} − ${xStr} + ${yStr}</span> ! On soustrait <strong>toute la somme</strong> <span class="math-inline">(${xStr} + ${yStr})</span>.`;
+                }
+                return null;
+              }
+            };
+          } else {
+            const k = MathFmt.randInt(4, 9);
+            const a = MathFmt.randInt(15, 29);
+            const b = MathFmt.randInt(5, 11) + 0.5;
+            const diff = +(a - b).toFixed(1);
+            const ans = +(k * diff).toFixed(1);
+            const bStr = MathFmt.formatDec(b);
+            return {
+              id: `I3_N2_TRAD_PROD_${k}_${a}_${b}`,
+              skillId: 'I3_VOCABULAIRE_OP',
+              skillLabel: 'Traduire le produit par une différence',
+              prompt: `Calcule :<br><em>« Le produit de <strong>${k}</strong> par la différence entre <strong>${a}</strong> et <strong>${bStr}</strong> »</em>.`,
+              inputType: 'number',
+              answer: MathFmt.formatDec(ans),
+              displayAnswer: MathFmt.formatDec(ans),
+              hint: `Traduis par : ${k} × (${a} − ${bStr}).`,
+              explanation: `<span class="math-inline">${k} × (${a} − ${bStr}) = ${k} × ${MathFmt.formatDec(diff)} = <strong>${MathFmt.formatDec(ans)}</strong></span>.`,
+              diagnose(raw) {
+                const uNum = parseFloat(MathFmt.normalize(raw).replace(',', '.'));
+                const noParen = +(k * a - b).toFixed(1);
+                if (!isNaN(uNum) && Math.abs(uNum - noParen) < 0.01) {
+                  return `Tu as calculé <span class="math-inline">${k} × ${a} − ${bStr}</span> sans parenthèses ! Il faut multiplier ${k} par le résultat de la différence <span class="math-inline">(${a} − ${bStr})</span>.`;
+                }
+                return null;
+              }
+            };
+          }
+        },
+
+        // 2. Parenthèses emboîtées (Règle 3 du cours)
+        parenthesesEmboitees() {
+          if (MathFmt.randInt(0, 1) === 0) {
+            const outer = MathFmt.randInt(55, 95);
+            const mid = MathFmt.randInt(24, 42);
+            const in1 = MathFmt.randInt(5, 12);
+            const in2 = MathFmt.randInt(3, 9);
+            const ans = outer - (mid - (in1 + in2));
+            return {
+              id: `I3_N2_NEST1_${outer}_${mid}_${in1}_${in2}`,
+              skillId: 'I3_PRIORITES',
+              skillLabel: 'Calculer avec des parenthèses emboîtées (Règle 3)',
+              prompt: `Calcule sur ton ardoise étape par étape :<br><span class="math-inline">I = ${outer} − (${mid} − (${in1} + ${in2})) = ?</span>`,
+              inputType: 'number',
+              answer: String(ans),
+              displayAnswer: String(ans),
+              hint: `Commence toujours par les parenthèses les plus intérieures : (${in1} + ${in2}).`,
+              explanation: `<strong>Règle 3 :</strong><br><span class="math-inline">I = ${outer} − (${mid} − <u>(${in1} + ${in2})</u>)</span><br><span class="math-inline">I = ${outer} − <u>(${mid} − ${in1 + in2})</u></span><br><span class="math-inline">I = ${outer} − ${mid - (in1 + in2)} = <strong>${ans}</strong></span>.`
+            };
+          } else {
+            const d1 = MathFmt.randInt(2, 6) + 0.5;
+            const d2 = MathFmt.randInt(2, 5) + 0.5;
+            const sumLeft = d1 + d2; // entier
+            const top = MathFmt.randInt(16, 26);
+            const sub1 = MathFmt.randInt(3, 7) + 0.2;
+            const sub2 = MathFmt.randInt(2, 5) + 0.8;
+            const sumInner = +(sub1 + sub2).toFixed(1); // entier
+            const ans = sumLeft * (top - sumInner);
+            return {
+              id: `I3_N2_NEST2_${sumLeft}_${top}_${sumInner}`,
+              skillId: 'I3_PRIORITES',
+              skillLabel: 'Priorités multiples et parenthèses emboîtées',
+              prompt: `Calcule en soulignant l’opération prioritaire à chaque ligne :<br><span class="math-inline">B = (${MathFmt.formatDec(d1)} + ${MathFmt.formatDec(d2)}) × (${top} − (${MathFmt.formatDec(sub1)} + ${MathFmt.formatDec(sub2)})) = ?</span>`,
+              inputType: 'number',
+              answer: String(ans),
+              displayAnswer: String(ans),
+              hint: `Calcule d’abord (${MathFmt.formatDec(d1)} + ${MathFmt.formatDec(d2)}) et la parenthèse intérieure (${MathFmt.formatDec(sub1)} + ${MathFmt.formatDec(sub2)}).`,
+              explanation: `<span class="math-inline">B = ${sumLeft} × (${top} − ${sumInner}) = ${sumLeft} × ${top - sumInner} = <strong>${ans}</strong></span>.`
+            };
+          }
+        },
+
+        // 3. Algorithmes décimaux : soustraction avec zéro utile & virgule dans le produit
+        algorithmesDecimauxPoses() {
+          const mode = MathFmt.randInt(0, 2);
+          if (mode === 0) {
+            // Soustraction décimale nécessitant un zéro utile au premier terme (ex: 83,4 - 27,68)
+            const intA = MathFmt.randInt(58, 95);
+            const dA = MathFmt.randInt(1, 4);
+            const intB = MathFmt.randInt(18, 45);
+            const dB1 = MathFmt.randInt(6, 9);
+            const dB2 = MathFmt.randInt(2, 8);
+            const a = +(intA + dA / 10).toFixed(1);
+            const b = +(intB + dB1 / 10 + dB2 / 100).toFixed(2);
+            const ans = +(a - b).toFixed(2);
+            const aStr = MathFmt.formatDec(a), bStr = MathFmt.formatDec(b), ansStr = MathFmt.formatDec(ans);
+            return {
+              id: `I3_N2_SUB_${aStr}_${bStr}`,
+              skillId: 'I3_ALGORITHMES_DEC',
+              skillLabel: 'Poser une soustraction décimale (zéro utile obligatoire)',
+              prompt: `Pose sur ton ardoise et calcule (pense au zéro utile au rang des centièmes) :<br><span class="math-inline">${aStr} − ${bStr} = ?</span>`,
+              inputType: 'number',
+              answer: ansStr,
+              displayAnswer: ansStr,
+              hint: `Écris ${aStr}0 − ${bStr} en alignant les virgules avant de soustraire.`,
+              explanation: `On aligne les virgules avec le zéro utile :<br><span class="math-inline">${aStr}0 − ${bStr} = <strong>${ansStr}</strong></span>.`,
+              diagnose(raw) {
+                const uNum = parseFloat(MathFmt.normalize(raw).replace(',', '.'));
+                const noZeroTrap = +((intA - intB) + (dB1 * 10 + dB2 - dA) / 100).toFixed(2);
+                if (!isNaN(uNum) && Math.abs(uNum - noZeroTrap) < 0.01) {
+                  return `Attention ! Tu as soustrait à l’envers dans la partie décimale faute d’avoir écrit le zéro utile : écris bien <span class="math-inline">${aStr}<strong>0</strong> − ${bStr}</span> et pose les retenues !`;
+                }
+                return null;
+              }
+            };
+          } else if (mode === 1) {
+            // Placement de la virgule dans un produit décimal
+            const x = MathFmt.randInt(14, 58);
+            const y = MathFmt.randInt(13, 47);
+            if (x % 10 === 0 || y % 10 === 0) return this.algorithmesDecimauxPoses();
+            const prodInt = x * y;
+            const ansVal = +(prodInt / 1000).toFixed(3);
+            const ansStr = MathFmt.formatDec(ansVal);
+            return {
+              id: `I3_N2_MUL_${x}_${y}`,
+              skillId: 'I3_ALGORITHMES_DEC',
+              skillLabel: 'Placer la virgule dans un produit de deux décimaux',
+              prompt: `On sait que <span class="math-inline">${x} × ${y} = ${MathFmt.formatInt(prodInt)}</span>.<br>Sans poser l’opération, déduis-en la valeur exacte de :<br><span class="math-inline">${MathFmt.formatDec(x / 10)} × ${MathFmt.formatDec(y / 100)} = ?</span>`,
+              inputType: 'number',
+              answer: ansStr,
+              displayAnswer: ansStr,
+              hint: 'Additionne le nombre de chiffres après la virgule dans les deux facteurs (1 + 2 = 3).',
+              explanation: `Le 1er facteur a <strong>1</strong> décimale et le 2e en a <strong>2</strong> : le produit possède donc <span class="math-inline">1 + 2 = <strong>3</strong></span> chiffres après la virgule → <strong>${ansStr}</strong>.`,
+              diagnose(raw) {
+                const uNum = parseFloat(MathFmt.normalize(raw).replace(',', '.'));
+                if (!isNaN(uNum) && (Math.abs(uNum - prodInt / 100) < 0.001 || Math.abs(uNum - prodInt / 10) < 0.001)) {
+                  return `La virgule est mal placée ! Il faut additionner les chiffres après la virgule des <strong>deux</strong> facteurs : <span class="math-inline">1 + 2 = 3</span> chiffres après la virgule.`;
+                }
+                return null;
+              }
+            };
+          } else {
+            // Addition décimale avec rangs décalés
+            const a = +(MathFmt.randInt(125, 385) + MathFmt.randInt(4, 9) / 10).toFixed(1);
+            const b = +(MathFmt.randInt(28, 89) + MathFmt.randInt(5, 9) / 10 + MathFmt.randInt(2, 9) / 100).toFixed(2);
+            const ans = +(a + b).toFixed(2);
+            return {
+              id: `I3_N2_ADD_${a}_${b}`,
+              skillId: 'I3_ALGORITHMES_DEC',
+              skillLabel: 'Poser une addition de nombres décimaux',
+              prompt: `Calcule la somme en alignant les virgules :<br><span class="math-inline">${MathFmt.formatDec(a)} + ${MathFmt.formatDec(b)} = ?</span>`,
+              inputType: 'number',
+              answer: MathFmt.formatDec(ans),
+              displayAnswer: MathFmt.formatDec(ans),
+              hint: `Alignement : ${MathFmt.formatDec(a, 2)} + ${MathFmt.formatDec(b, 2)}.`,
+              explanation: `<span class="math-inline">${MathFmt.formatDec(a, 2)} + ${MathFmt.formatDec(b, 2)} = <strong>${MathFmt.formatDec(ans)}</strong></span>.`
+            };
+          }
+        },
+
+        // 4. Diagnostic d'erreur par ordre de grandeur (compétence BO)
+        diagOrdreGrandeur() {
+          const d = MathFmt.pick([20, 30, 40]);
+          const u = MathFmt.pick([5, 6, 7]);
+          const f1 = MathFmt.formatDec(+(d - 0.2).toFixed(1));
+          const f2 = MathFmt.formatDec(+(u - 0.1).toFixed(1));
+          const realProd = +((d - 0.2) * (u - 0.1)).toFixed(2);
+          const wrongProd = MathFmt.formatDec(+(realProd * 10).toFixed(1));
+          const odg = d * u;
+
+          return {
+            id: `I3_N2_DIAG_ODG_${f1}_${f2}`,
+            skillId: 'I3_ORDRE_GRANDEUR',
+            skillLabel: 'Contrôler un résultat grâce à un ordre de grandeur',
+            prompt: `Un élève écrit sur sa copie : <span class="math-inline">${f1} × ${f2} = ${wrongProd}</span>.<br>Utilise un <strong>ordre de grandeur</strong> pour expliquer son erreur :`,
+            inputType: 'choice',
+            choices: MathFmt.shuffle([
+              `Faux : l’ordre de grandeur est ${d} × ${u} = ${odg}, la virgule est décalée d’un rang`,
+              `Vrai : ${d} × ${u * 10} vaut environ ${odg * 10}`,
+              `Faux : l’ordre de grandeur est ${d} + ${u} = ${d + u}`,
+              `Vrai : le produit de deux décimaux est toujours plus grand que ${odg * 5}`
+            ]),
+            answer: `Faux : l’ordre de grandeur est ${d} × ${u} = ${odg}, la virgule est décalée d’un rang`,
+            displayAnswer: `Ordre de grandeur : ${d} × ${u} = ${odg}`,
+            hint: `Remplace ${f1} par ${d} et ${f2} par ${u}, puis compare ${d} × ${u} à ${wrongProd}.`,
+            explanation: `<span class="math-inline">${f1} ≈ ${d}</span> et <span class="math-inline">${f2} ≈ ${u}</span>, donc le résultat doit être proche de <span class="math-inline">${d} × ${u} = <strong>${odg}</strong></span> (la vraie valeur est ${MathFmt.formatDec(realProd)}).`
+          };
         }
       },
 
+      // Étape 1 : 6 questions d'automatismes (minuteur souple 8 min)
       generateStage1() {
         const g = this.generators;
-        return [g.vocabulaireOperations, g.automatismesPuissancesDix, g.regroupementAstucieux, g.prioritesCalcul, g.ordreDeGrandeur];
+        return [
+          g.vocabulaireDirect.bind(g),
+          g.autoPuissancesDixDirect.bind(g),
+          g.regroupementDirect.bind(g),
+          g.prioritesSimples.bind(g),
+          g.ordreGrandeurDirect.bind(g)
+        ];
       },
 
+      // Étape 2 : 8 questions d'approfondissement (traduction, parenthèses emboîtées, algorithmes décimaux, diagnostic ODG)
       generateStage2() {
         const g = this.generators;
-        return [g.vocabulaireOperations, g.automatismesPuissancesDix, g.regroupementAstucieux, g.prioritesCalcul, g.algorithmesDecimaux, g.ordreDeGrandeur];
+        return [
+          g.traductionExpression.bind(g),
+          g.parenthesesEmboitees.bind(g),
+          g.algorithmesDecimauxPoses.bind(g),
+          g.diagOrdreGrandeur.bind(g)
+        ];
       },
 
       generateSpiralPool(count) {
         const g = this.generators;
-        const fns = [g.vocabulaireOperations, g.automatismesPuissancesDix, g.regroupementAstucieux, g.prioritesCalcul, g.algorithmesDecimaux, g.ordreDeGrandeur];
+        const fns = [
+          g.vocabulaireDirect, g.autoPuissancesDixDirect, g.regroupementDirect,
+          g.prioritesSimples, g.traductionExpression, g.parenthesesEmboitees,
+          g.algorithmesDecimauxPoses, g.ordreGrandeurDirect
+        ];
         return App.collectUnique(() => MathFmt.pick(fns).call(g), count);
       },
 
+      // Étape 4 : Le Voyage — 5 paliers enchaînés (dont le coffre aux épices ficelé en 3D)
       generateStage4() {
         const nbCaisses = MathFmt.pick([19, 21, 29, 31]);
         const dizCaisses = Math.round(nbCaisses / 10) * 10;
@@ -4043,7 +4637,8 @@
 
         const bourse = 250;
         const taxe = MathFmt.pick([24.75, 34.85, 42.65]);
-        const resteStr = MathFmt.formatDec(+(bourse - facture - taxe).toFixed(2), 2);
+        const resteVal = +(bourse - facture - taxe).toFixed(2);
+        const resteStr = MathFmt.formatDec(resteVal, 2);
 
         const chestSvg = `
           <svg viewBox="0 0 420 210" width="100%" style="max-width:420px;" xmlns="http://www.w3.org/2000/svg">
@@ -4065,7 +4660,7 @@
             skillId: 'I3_ORDRE_GRANDEUR',
             skillLabel: 'Palier 1/5 — Estimation rapide avant d’appareiller',
             storyContext: `⛵ <strong>Le Voyage — L’Expédition de Ravitaillement (Palier 1/5) :</strong> L’intendant vérifie le coût de <strong>${nbCaisses} caisses</strong> vendues <strong>${MathFmt.formatDec(prixCaisse, 2)} €</strong> pièce.`,
-            prompt: `Donne un <strong>ordre de grandeur</strong> rapide de ce montant (en €) :`,
+            prompt: 'Donne un <strong>ordre de grandeur</strong> rapide de ce montant (en €) :',
             inputType: 'number',
             unitSuffix: '€',
             answer: [String(odgVal), MathFmt.formatInt(odgVal)],
@@ -4102,16 +4697,28 @@
           {
             id: `I3_VOY_4_${cordeStr}`,
             skillId: 'I3_ALGORITHMES_DEC',
-            skillLabel: 'Palier 4/5 — Arrimage du coffre aux épices',
-            storyContext: `📦 <strong>L’Expédition de Ravitaillement (Palier 4/5) :</strong> Le cordage fait le tour complet du coffre dans les deux sens, plus <strong>${noeudCm} cm</strong> pour le nœud.`,
-            prompt: `Quelle longueur totale de cordage (en <strong>mètres</strong>) faut-il prévoir ?`,
+            skillLabel: 'Palier 4/5 — Arrimage du coffre aux épices (Défi 3D)',
+            storyContext: `📦 <strong>L’Expédition de Ravitaillement (Palier 4/5) :</strong> Le cordage rouge fait le tour complet du coffre dans les deux sens, plus <strong>${noeudCm} cm</strong> pour le nœud.`,
+            prompt: 'Quelle longueur totale de cordage (en <strong>mètres</strong>) faut-il prévoir ?',
             svgHtml: chestSvg,
             inputType: 'number',
             unitSuffix: 'm',
             answer: cordeStr,
             displayAnswer: `${cordeStr} m`,
-            hint: `Calcule 2L + 2l + 4h et convertis ${noeudCm} cm = ${MathFmt.formatDec(noeudCm / 100)} m.`,
-            explanation: `<span class="math-inline">2×${MathFmt.formatDec(L)} + 2×${MathFmt.formatDec(l)} + 4×${MathFmt.formatDec(h)} + ${MathFmt.formatDec(noeudCm / 100)} = <strong>${cordeStr} m</strong></span>.`
+            hint: `Le cordage passe 2 fois sur L, 2 fois sur l, et 4 fois sur h (2L + 2l + 4h), sans oublier de convertir ${noeudCm} cm = ${MathFmt.formatDec(noeudCm / 100)} m !`,
+            explanation: `• Tour complet : <span class="math-inline">2×${MathFmt.formatDec(L)} + 2×${MathFmt.formatDec(l)} + 4×${MathFmt.formatDec(h)} = ${MathFmt.formatDec(+(2 * L + 2 * l + 4 * h).toFixed(2))} m</span>.<br>• Nœud : <span class="math-inline">${noeudCm} cm = ${MathFmt.formatDec(noeudCm / 100)} m</span>.<br>• Total : <strong>${cordeStr} m</strong>.`,
+            diagnose(raw) {
+              const uNum = parseFloat(MathFmt.normalize(raw).replace(',', '.'));
+              const trap2h = +(2 * L + 2 * l + 2 * h + noeudCm / 100).toFixed(2);
+              const trapNoConv = +(2 * L + 2 * l + 4 * h + noeudCm).toFixed(2);
+              if (!isNaN(uNum) && Math.abs(uNum - trap2h) < 0.01) {
+                return `Observe bien les 4 faces verticales du coffre : le cordage croisé descend <strong>4 fois</strong> le long de la hauteur <em>h</em> (et non 2 fois) !`;
+              }
+              if (!isNaN(uNum) && Math.abs(uNum - trapNoConv) < 0.1) {
+                return `Attention aux unités ! Tu as additionné des mètres et des centimètres sans convertir <span class="math-inline">${noeudCm} cm = ${MathFmt.formatDec(noeudCm / 100)} m</span>.`;
+              }
+              return null;
+            }
           },
           {
             id: `I3_VOY_5_${resteStr}`,
@@ -4121,15 +4728,74 @@
             prompt: 'Combien reste-t-il dans la bourse du capitaine (en €) ?',
             inputType: 'number',
             unitSuffix: '€',
-            answer: [resteStr, MathFmt.formatDec(+(bourse - facture - taxe).toFixed(2))],
+            answer: [resteStr, MathFmt.formatDec(resteVal)],
             displayAnswer: `${resteStr} €`,
             hint: `Soustrais (${factureStr} + ${MathFmt.formatDec(taxe, 2)}) de 250,00.`,
             explanation: `<span class="math-inline">250,00 − (${factureStr} + ${MathFmt.formatDec(taxe, 2)}) = <strong>${resteStr} €</strong></span>.`
           }
         ];
+      },
+
+      // ======================================================================
+      // ÉTAPE 5 (BONUS FACULTATIF) — L'ÉNIGME DU PIRATE (Style Professeur Layton)
+      // ======================================================================
+      generateStage5() {
+        // 1. Nombre de caisses N via regroupement astucieux : 2,5 * N * 4 = 10 * N
+        const N = MathFmt.randInt(11, 18);
+        const regroupTotal = N * 10;
+
+        // 2. Prix unitaire P via parenthèses emboîtées : A - (B - (C + D))
+        const C = MathFmt.randInt(4, 9);
+        const D = MathFmt.randInt(3, 8);
+        const inSum = C + D;
+        const B = inSum + MathFmt.randInt(6, 13);
+        const P = MathFmt.randInt(14, 24);
+        const A = P + (B - inSum);
+
+        // 3. Remise R via traduction de phrase : U - (k * v)
+        const k = MathFmt.randInt(3, 6);
+        const v = MathFmt.pick([2.5, 3.5, 4.5]);
+        const prodKV = +(k * v).toFixed(1);
+        const R = +(MathFmt.randInt(9, 19) + 0.5).toFixed(1);
+        const U = +(R + prodKV).toFixed(1);
+
+        // 4. Taxe portuaire F via multiplication par 100 : 100 * t
+        const t = MathFmt.pick([0.145, 0.165, 0.185, 0.225, 0.245]);
+        const F = +(100 * t).toFixed(2);
+
+        // Montant total : N * P - R + F
+        const totalExact = +(N * P - R + F).toFixed(2);
+        const totalStr = MathFmt.formatDec(totalExact, 2);
+
+        return {
+          id: `I3_PIRATE_${N}_${P}_${totalStr}`,
+          skillId: 'I3_PRIORITES',
+          skillLabel: 'Énigme du Pirate — Chaîne de calcul et priorités sur ardoise',
+          storyContext: `🏴‍☠️ <strong>La Caisse d’Épices du Capitaine Morgan (Énigme du Pirate) :</strong> Utilise ton <strong>ardoise</strong> pour résoudre chaque indice étape par étape avant de calculer la facture finale.`,
+          prompt: `Déchiffre les 4 indices pour calculer le <strong>montant total exact</strong> (en €) à payer :<br>
+            <strong>1.</strong> Le capitaine achète <strong>N</strong> caisses d’épices, où <strong>N</strong> vérifie : <span class="math-inline">2,5 × N × 4 = ${regroupTotal}</span>.<br>
+            <strong>2.</strong> Le prix d’une caisse <strong>P</strong> (en €) vaut : <span class="math-inline">P = ${A} − (${B} − (${C} + ${D}))</span>.<br>
+            <strong>3.</strong> Le marchand accorde une remise totale <strong>R</strong> (en €) égale à : <em>« la différence entre ${MathFmt.formatDec(U)} et le produit de ${k} par ${MathFmt.formatDec(v)} »</em>.<br>
+            <strong>4.</strong> On ajoute enfin une taxe de port <strong>F</strong> (en €) égale à : <span class="math-inline">100 × ${MathFmt.formatDec(t)}</span>.<br>
+            <strong>Question :</strong> Calcule le montant final <span class="math-inline">N × P − R + F</span> (en €) :`,
+          inputType: 'number',
+          unitSuffix: '€',
+          answer: [totalStr, MathFmt.formatDec(totalExact)],
+          displayAnswer: `${totalStr} €`,
+          hint: `Commence par l'indice 1 en regroupant 2,5 × 4 = 10, donc 10 × N = ${regroupTotal}. Pour l'indice 2, commence par les parenthèses les plus intérieures (${C} + ${D}).`,
+          progressiveHints: [
+            `• Indice 1 : <span class="math-inline">2,5 × 4 = 10</span>, donc <span class="math-inline">10 × N = ${regroupTotal}</span> → <strong>N = ${N}</strong>.<br>• Indice 2 : <span class="math-inline">P = ${A} − (${B} − ${inSum}) = ${A} − ${B - inSum} = <strong>${P} €</strong></span>.`,
+            `• Indice 3 : <span class="math-inline">R = ${MathFmt.formatDec(U)} − (${k} × ${MathFmt.formatDec(v)}) = ${MathFmt.formatDec(U)} − ${MathFmt.formatDec(prodKV)} = <strong>${MathFmt.formatDec(R)} €</strong></span>.<br>• Indice 4 : <span class="math-inline">F = 100 × ${MathFmt.formatDec(t)} = <strong>${MathFmt.formatDec(F)} €</strong></span>.<br>Il ne reste plus qu’à calculer <span class="math-inline">${N} × ${P} − ${MathFmt.formatDec(R)} + ${MathFmt.formatDec(F)}</span> !`
+          ],
+          explanation: `• <strong>Indice 1 :</strong> <span class="math-inline">10 × N = ${regroupTotal}</span> → <strong>N = ${N} caisses</strong>.<br>
+            • <strong>Indice 2 :</strong> <span class="math-inline">P = ${A} − (${B} − ${inSum}) = ${A} − ${B - inSum} = <strong>${P} €</strong></span>.<br>
+            • <strong>Indice 3 :</strong> <span class="math-inline">R = ${MathFmt.formatDec(U)} − ${MathFmt.formatDec(prodKV)} = <strong>${MathFmt.formatDec(R)} €</strong></span>.<br>
+            • <strong>Indice 4 :</strong> <span class="math-inline">F = 100 × ${MathFmt.formatDec(t)} = <strong>${MathFmt.formatDec(F)} €</strong></span>.<br>
+            • <strong>Facture finale :</strong> <span class="math-inline">${N} × ${P} − ${MathFmt.formatDec(R)} + ${MathFmt.formatDec(F)} = ${N * P} − ${MathFmt.formatDec(R)} + ${MathFmt.formatDec(F)} = <strong>${totalStr} €</strong></span>.`
+        };
       }
     };
-
+    
     /**
      * ========================================================================
      * ÎLE 4 (100 % PROCÉDURALE) — DISTANCES, CERCLES ET DISQUES
