@@ -2797,329 +2797,446 @@
     };
     /**
      * ========================================================================
-     * ÎLE 1 (100 % PROCÉDURALE) — NOMBRES ENTIERS ET DÉCIMAUX (1/2)
+     * ÎLE 1 — NOMBRES ENTIERS ET DÉCIMAUX (1/2) — VERSION ENRICHIE + ÉNIGME PIRATE
      * ========================================================================
      */
     window.ISLANDS_DATA[1] = {
-      voyageTitle: "L'Expédition de l'Astrolabe et le Trésor des Trois Archipels",
+      voyageTitle: "L'Expédition des Abysses et le Trésor de Zanzibar",
+      pirateTitle: "Le Coffre de Barberousse : retrouve le code décimal à 5 chiffres grâce aux 4 indices chaînés.",
 
       generators: {
-        grandsNombres() {
-          const milliards = MathFmt.randInt(2, 89);
-          const millions = MathFmt.randInt(1, 950);
-          const mille = MathFmt.randInt(1, 950);
-          const unites = MathFmt.randInt(11, 989);
-          const val = milliards * 1e9 + millions * 1e6 + mille * 1e3 + unites;
+        // --- NIVEAU ÉTAPE 1 (Socle & automatismes directs, sans piège de zéro) ---
+        grandsNombresDirect() {
+          const mrd = MathFmt.randInt(2, 45);
+          const mln = MathFmt.randInt(112, 895);
+          const mil = MathFmt.randInt(115, 890);
+          const uni = MathFmt.randInt(121, 985);
+          const val = mrd * 1e9 + mln * 1e6 + mil * 1e3 + uni;
           const formatted = MathFmt.formatInt(val);
           return {
-            id: 'I1_GN_' + val,
+            id: 'I1_GN1_' + val,
             skillId: 'I1_GRANDS_NOMBRES',
-            skillLabel: 'Grands nombres entiers et classes',
-            prompt: `Écris en chiffres le grand nombre suivant en séparant les classes par un espace :<br><em>« ${milliards} milliards ${millions} million${millions > 1 ? 's' : ''} ${mille} mille ${unites} »</em>`,
+            skillLabel: 'Écrire un grand nombre entier en séparant les classes',
+            prompt: `Écris en chiffres ce grand nombre en séparant les classes par un espace :<br><em>« ${mrd} milliards ${mln} millions ${mil} mille ${uni} »</em>`,
             inputType: 'number',
             answer: [formatted, String(val)],
             displayAnswer: formatted,
-            hint: 'Chaque classe (milliards, millions, mille, unités) contient 3 chiffres. Complète avec des zéros à gauche dans chaque classe si nécessaire.',
-            explanation: `Classe des milliards : <strong>${milliards}</strong> | Millions : <strong>${String(millions).padStart(3, '0')}</strong> | Mille : <strong>${String(mille).padStart(3, '0')}</strong> | Unités : <strong>${String(unites).padStart(3, '0')}</strong> → <strong>${formatted}</strong>.`
+            hint: 'Sépare les classes de 3 chiffres par un espace (milliards | millions | mille | unités).',
+            explanation: `On écrit : <strong>${formatted}</strong>.`,
+            diagnose(raw) {
+              if (raw.replace(/\s+/g, '') === String(val) && !raw.includes(' ')) {
+                return 'Les chiffres sont bons, mais pense à séparer chaque classe de 3 chiffres par un espace pour faciliter la lecture.';
+              }
+              return null;
+            }
           };
         },
 
-        rangChiffre() {
-          const digits = MathFmt.shuffle(['1', '2', '3', '4', '5', '6', '7', '8', '9']).slice(0, 7);
-          const numStr = `${digits[0]}${digits[1]} ${digits[2]}${digits[3]}${digits[4]},${digits[5]}${digits[6]}`;
-          const ranks = [
-            { idx: 0, name: 'dizaines de mille' },
-            { idx: 1, name: 'unités de mille' },
-            { idx: 2, name: 'centaines' },
-            { idx: 3, name: 'dizaines' },
-            { idx: 4, name: 'unités' },
-            { idx: 5, name: 'dixièmes' },
-            { idx: 6, name: 'centièmes' }
+        tableauLectureDirect() {
+          const digits = MathFmt.shuffle(['2', '3', '4', '5', '6', '7', '8', '9']).slice(0, 6);
+          const labels = ['centaines', 'dizaines', 'unités', 'dixièmes', 'centièmes', 'millièmes'];
+          const idx = MathFmt.randInt(0, 5);
+          const displayVals = digits.slice();
+          displayVals[idx] = '?';
+          const numStr = `${digits[0]}${digits[1]}${digits[2]},${digits[3]}${digits[4]}${digits[5]}`;
+          return {
+            id: `I1_TAB1_${digits.join('')}_${idx}`,
+            skillId: 'I1_RANG_CHIFFRE',
+            skillLabel: 'Repérer le rang d’un chiffre dans le tableau de numération',
+            prompt: `On place le nombre <span class="math-inline">${numStr}</span> dans le tableau de numération ci-dessous. Quel chiffre se trouve dans la case <strong>?</strong> (rang des <strong>${labels[idx]}</strong>) ?`,
+            svgHtml: SVGTools.placeValueTable({ values: displayVals, highlightCol: idx }),
+            inputType: 'number',
+            answer: digits[idx],
+            displayAnswer: digits[idx],
+            hint: `Repère la virgule rouge : à gauche se trouvent les unités, dizaines, centaines ; à droite les dixièmes, centièmes, millièmes.`,
+            explanation: `Dans <span class="math-inline">${numStr}</span>, le chiffre des <strong>${labels[idx]}</strong> est <strong>${digits[idx]}</strong>.`
+          };
+        },
+
+        equivalencesDirect() {
+          const bank = [
+            { num: 1, den: 10, ans: '0,1', expl: 'Un dixième vaut 0,1.' },
+            { num: 1, den: 100, ans: '0,01', expl: 'Un centième vaut 0,01.' },
+            { num: 1, den: 1000, ans: '0,001', expl: 'Un millième vaut 0,001.' },
+            { num: 7, den: 10, ans: '0,7', expl: '7 dixièmes = 0,7.' },
+            { num: 9, den: 100, ans: '0,09', expl: '9 centièmes = 0,09.' }
           ];
-          const chosen = MathFmt.pick(ranks);
-          const digit = digits[chosen.idx];
-          const distractors = MathFmt.shuffle(ranks.filter(r => r.name !== chosen.name).map(r => r.name)).slice(0, 3);
+          const item = MathFmt.pick(bank);
+          return {
+            id: `I1_EQ1_${item.num}_${item.den}`,
+            skillId: 'I1_EQUIVALENCES_AUTO',
+            skillLabel: 'Automatismes sur les unités de numération',
+            prompt: `Donne l'écriture décimale (à virgule) de : ${MathFmt.fracHtml(item.num, item.den)}`,
+            inputType: 'number',
+            answer: item.ans,
+            displayAnswer: item.ans,
+            hint: '1/10 = 0,1 ; 1/100 = 0,01 ; 1/1000 = 0,001.',
+            explanation: `${MathFmt.fracHtml(item.num, item.den)} = <strong>${item.ans}</strong> (${item.expl})`
+          };
+        },
+
+        fracVersDecDirect() {
+          const den = MathFmt.pick([10, 100]);
+          const num = MathFmt.randInt(12, 98);
+          if (num % 10 === 0) return this.fracVersDecDirect();
+          const ans = MathFmt.formatDec(num / den);
+          return {
+            id: `I1_FD1_${num}_${den}`,
+            skillId: 'I1_FRAC_DECIMALE',
+            skillLabel: 'Passer d’une fraction décimale à l’écriture à virgule',
+            prompt: `Écris ${MathFmt.fracHtml(num, den)} sous forme décimale (à virgule) :`,
+            inputType: 'number',
+            answer: ans,
+            displayAnswer: ans,
+            hint: `Place le dernier chiffre de ${num} au rang des ${den === 10 ? 'dixièmes' : 'centièmes'}.`,
+            explanation: `${MathFmt.fracHtml(num, den)} = <strong>${ans}</strong>.`
+          };
+        },
+
+        nombreMixteDirect() {
+          const ent = MathFmt.randInt(3, 28);
+          const den = MathFmt.pick([10, 100]);
+          const num = den === 10 ? MathFmt.randInt(1, 9) : MathFmt.randInt(12, 89);
+          if (num % 10 === 0) return this.nombreMixteDirect();
+          const ans = MathFmt.formatDec(ent + num / den);
+          return {
+            id: `I1_MIX1_${ent}_${num}_${den}`,
+            skillId: 'I1_DECOMPOSITION',
+            skillLabel: 'Passer d’une écriture mixte (entier + fraction) à l’écriture à virgule',
+            prompt: `Écris sous forme d'un nombre décimal à virgule :<br><span class="math-inline">${ent} + ${MathFmt.fracHtml(num, den)} = ?</span>`,
+            inputType: 'number',
+            answer: ans,
+            displayAnswer: ans,
+            hint: `${ent} est la partie entière, et ${MathFmt.fracHtml(num, den)} donne la partie décimale.`,
+            explanation: `<span class="math-inline">${ent} + ${MathFmt.fracHtml(num, den)} = ${ent} + ${MathFmt.formatDec(num / den)} = <strong>${ans}</strong></span>.`
+          };
+        },
+
+        // --- NIVEAU ÉTAPE 2 (Approfondissement, zéros intercalés, justifications, glissement tableau) ---
+        grandsNombresZeros() {
+          const mrd = MathFmt.randInt(4, 62);
+          const mln = MathFmt.randInt(2, 9);
+          const mil = MathFmt.randInt(3, 9);
+          const uni = MathFmt.randInt(12, 95);
+          const val = mrd * 1e9 + mln * 1e6 + mil * 1e3 + uni;
+          const formatted = MathFmt.formatInt(val);
+          return {
+            id: 'I1_GN2_' + val,
+            skillId: 'I1_GRANDS_NOMBRES',
+            skillLabel: 'Grands nombres avec classes incomplètes (zéros intercalés)',
+            prompt: `Écris en chiffres en séparant les classes par un espace :<br><em>« ${mrd} milliards ${mln} millions ${mil} mille ${uni} »</em>`,
+            inputType: 'number',
+            answer: [formatted, String(val)],
+            displayAnswer: formatted,
+            hint: `Chaque classe doit contenir 3 chiffres : ${mln} millions s'écrit 00${mln}, ${mil} mille s'écrit 00${mil} !`,
+            explanation: `En complétant chaque tranche à 3 chiffres : <strong>${formatted}</strong>.`,
+            diagnose(raw) {
+              if (raw.replace(/\s+/g, '').length < String(val).length) {
+                return 'Il manque des zéros à l’intérieur des classes ! Chaque classe (millions, mille, unités) doit obligatoirement comporter 3 chiffres.';
+              }
+              return null;
+            }
+          };
+        },
+
+        glissementTableauInteractif() {
+          const d1 = MathFmt.randInt(2, 8);
+          const d2 = MathFmt.randInt(1, 9);
+          const d3 = MathFmt.randInt(1, 9);
+          const baseVal = +(d1 * 10 + d2 + d3 * 0.1).toFixed(1); // ex: 45,3
+          const baseStr = MathFmt.formatDec(baseVal);
+          const isMul10 = MathFmt.randInt(0, 1) === 0;
+          const opText = isMul10 ? '× 10' : '× 0,1 (ou ÷ 10)';
+          const ansStr = isMul10 ? String(d1 * 100 + d2 * 10 + d3) : `${d1},${d2}${d3}`;
 
           return {
-            id: 'I1_RC_' + digits.join('') + '_' + chosen.idx,
-            skillId: 'I1_RANG_CHIFFRE',
-            skillLabel: 'Rang des chiffres (partie entière et décimale)',
-            prompt: `Dans le nombre <span class="math-inline">${numStr}</span>, quel est le rang du chiffre <strong>${digit}</strong> ?`,
-            inputType: 'choice',
-            choices: MathFmt.shuffle([chosen.name, ...distractors]),
-            answer: chosen.name,
-            displayAnswer: chosen.name,
-            hint: 'La virgule sépare la partie entière (unités, dizaines, centaines...) de la partie décimale (dixièmes, centièmes, millièmes...).',
-            explanation: `Dans <strong>${numStr}</strong>, le chiffre <strong>${digit}</strong> occupe le rang des <strong>${chosen.name}</strong>.`
+            id: `I1_SLIDE_${baseStr}_${isMul10}`,
+            skillId: 'I1_EQUIVALENCES_AUTO',
+            skillLabel: 'Glissement des chiffres dans le tableau de numération',
+            prompt: `Le nombre <span class="math-inline">${baseStr}</span> est placé dans le tableau. Utilise les boutons <strong>◀</strong> ou <strong>▶</strong> pour faire glisser les chiffres afin de calculer <span class="math-inline">${baseStr} ${opText}</span> :`,
+            svgHtml: SVGTools.placeValueTable({
+              values: ['', String(d1), String(d2), String(d3), '', ''],
+              interactiveShift: true
+            }),
+            inputType: 'interactive',
+            answer: ansStr,
+            displayAnswer: ansStr,
+            hint: isMul10
+              ? 'Multiplier par 10 donne un nombre 10 fois plus grand : chaque chiffre prend une valeur 10 fois supérieure (glissement d’un rang vers la gauche ◀).'
+              : 'Multiplier par 0,1 (diviser par 10) donne un nombre 10 fois plus petit : chaque chiffre glisse d’un rang vers la droite ▶.',
+            explanation: `En décalant tous les chiffres d’une colonne vers ${isMul10 ? 'la gauche' : 'la droite'}, on obtient <strong>${ansStr}</strong>.`
           };
         },
 
-        nombreDe() {
+        nombreDeAvecRemplissage() {
           if (MathFmt.randInt(0, 1) === 0) {
-            const n = MathFmt.randInt(1420, 9875);
-            const askCentaines = MathFmt.randInt(0, 1) === 0;
-            const target = askCentaines ? 'centaines' : 'dizaines';
-            const div = askCentaines ? 100 : 10;
-            const ans = Math.floor(n / div);
-            const rem = n % div;
-            const formattedN = MathFmt.formatInt(n);
+            // Justification d'égalité à trous (ex. devoir Ch.1 : 74 618 = (? × 100) + 18)
+            const q = MathFmt.randInt(125, 895);
+            const r = MathFmt.randInt(12, 94);
+            const n = q * 100 + r;
+            const nFmt = MathFmt.formatInt(n);
             return {
-              id: 'I1_ND_INT_' + n + '_' + div,
+              id: `I1_ND2_EQ_${n}`,
               skillId: 'I1_NOMBRE_DE',
-              skillLabel: 'Différence entre chiffre des... et nombre de...',
-              prompt: `Dans le nombre entier <span class="math-inline">${formattedN}</span>, détermine le <strong>nombre de ${target}</strong> :`,
+              skillLabel: 'Justifier le nombre de centaines par une décomposition',
+              prompt: `Complète l'égalité qui permet de trouver le <strong>nombre de centaines</strong> de <span class="math-inline">${nFmt}</span> :<br><span class="math-inline">${nFmt} = (? × 100) + ${r}</span>`,
               inputType: 'number',
-              answer: String(ans),
-              displayAnswer: String(ans),
-              hint: `Cherche combien de paquets complets de ${div} sont contenus dans ${formattedN}.`,
-              explanation: `On décompose : <span class="math-inline">${formattedN} = (${ans} × ${div}) + ${rem}</span>.<br>Le <strong>nombre de ${target}</strong> est donc <strong>${ans}</strong>.`
+              answer: String(q),
+              displayAnswer: String(q),
+              hint: `Cherche combien il y a de paquets complets de 100 dans ${nFmt}.`,
+              explanation: `<span class="math-inline">${nFmt} = (<strong>${q}</strong> × 100) + ${r}</span> : il y a donc <strong>${q}</strong> centaines.`,
+              diagnose(raw) {
+                const digitCent = String(Math.floor((n % 1000) / 100));
+                if (raw.trim() === digitCent) {
+                  return `Attention : ${digitCent} est seulement le <em>chiffre</em> des centaines ! Les ${Math.floor(n / 1000)} milliers contiennent aussi ${Math.floor(n / 1000) * 10} centaines.`;
+                }
+                return null;
+              }
             };
           } else {
-            const intPart = MathFmt.randInt(12, 89);
-            const d1 = MathFmt.randInt(1, 9);
-            const d2 = MathFmt.randInt(1, 9);
-            const d3 = MathFmt.randInt(1, 9);
-            const decStr = `${intPart},${d1}${d2}${d3}`;
-            const askCentiemes = MathFmt.randInt(0, 1) === 0;
-            const target = askCentiemes ? 'centièmes' : 'dixièmes';
-            const ans = askCentiemes ? (intPart * 100 + d1 * 10 + d2) : (intPart * 10 + d1);
+            // Rembourrage par des zéros : combien de millièmes dans 3,4 ? -> 3 400
+            const u = MathFmt.randInt(2, 9);
+            const d = MathFmt.randInt(1, 9);
+            const numStr = `${u},${d}`;
+            const ans = (u * 1000 + d * 100);
             const ansFmt = MathFmt.formatInt(ans);
             return {
-              id: 'I1_ND_DEC_' + decStr + '_' + target,
+              id: `I1_ND2_PAD_${numStr}`,
               skillId: 'I1_NOMBRE_DE',
-              skillLabel: 'Nombre de dixièmes ou de centièmes dans un décimal',
-              prompt: `Dans le nombre décimal <span class="math-inline">${decStr}</span>, détermine le <strong>nombre de ${target}</strong> :`,
+              skillLabel: 'Convertir en dixièmes, centièmes ou millièmes (zéros utiles)',
+              prompt: `Combien y a-t-il de <strong>millièmes</strong> au total dans le nombre <span class="math-inline">${numStr}</span> ?`,
               inputType: 'number',
               answer: [String(ans), ansFmt],
               displayAnswer: ansFmt,
-              hint: `Lis tous les chiffres depuis la gauche jusqu'au rang des ${target}.`,
-              explanation: `En lisant jusqu'au rang des ${target}, <span class="math-inline">${decStr}</span> contient exactement <strong>${ansFmt} ${target}</strong>.`
+              hint: `Écris ${numStr} avec trois chiffres après la virgule (${numStr}00) pour lire jusqu'aux millièmes.`,
+              explanation: `<span class="math-inline">${numStr} = ${numStr}00 = ${MathFmt.fracHtml(ans, 1000)}</span> : il contient <strong>${ansFmt} millièmes</strong>.`,
+              diagnose(raw) {
+                if (raw.replace(/\s+/g, '') === `${u}${d}`) {
+                  return `${u}${d} est le nombre de <em>dixièmes</em> ! Pour obtenir le nombre de <em>millièmes</em>, il faut compléter jusqu'au 3e rang après la virgule (${numStr}00 → ${ansFmt}).`;
+                }
+                return null;
+              }
             };
           }
         },
 
-        equivalencesAuto() {
-          const type = MathFmt.randInt(0, 3);
-          const k = MathFmt.randInt(1, 9);
-          if (type === 0) {
-            return {
-              id: 'I1_EQ_10_' + k,
-              skillId: 'I1_EQUIVALENCES_AUTO',
-              skillLabel: 'Automatismes sur les unités de numération',
-              prompt: `Donne l'écriture décimale de la fraction : ${MathFmt.fracHtml(k, 10)}`,
-              inputType: 'number',
-              answer: `0,${k}`,
-              displayAnswer: `0,${k}`,
-              hint: 'Un dixième s’écrit 0,1.',
-              explanation: `${MathFmt.fracHtml(k, 10)} = ${k} × 0,1 = <strong>0,${k}</strong>.`
-            };
-          } else if (type === 1) {
-            return {
-              id: 'I1_EQ_100_' + k,
-              skillId: 'I1_EQUIVALENCES_AUTO',
-              skillLabel: 'Automatismes sur les unités de numération',
-              prompt: `Donne l'écriture décimale de la fraction : ${MathFmt.fracHtml(k, 100)}`,
-              inputType: 'number',
-              answer: `0,0${k}`,
-              displayAnswer: `0,0${k}`,
-              hint: 'Un centième s’écrit 0,01 (2 chiffres après la virgule).',
-              explanation: `${MathFmt.fracHtml(k, 100)} = ${k} × 0,01 = <strong>0,0${k}</strong>.`
-            };
-          } else if (type === 2) {
-            return {
-              id: 'I1_EQ_1000_' + k,
-              skillId: 'I1_EQUIVALENCES_AUTO',
-              skillLabel: 'Automatismes sur les unités de numération',
-              prompt: `Donne l'écriture décimale de la fraction : ${MathFmt.fracHtml(k, 1000)}`,
-              inputType: 'number',
-              answer: `0,00${k}`,
-              displayAnswer: `0,00${k}`,
-              hint: 'Un millième s’écrit 0,001 (3 chiffres après la virgule).',
-              explanation: `${MathFmt.fracHtml(k, 1000)} = ${k} × 0,001 = <strong>0,00${k}</strong>.`
-            };
-          } else {
-            return {
-              id: 'I1_EQ_CONV_' + k,
-              skillId: 'I1_EQUIVALENCES_AUTO',
-              skillLabel: 'Conversions entre dixièmes et centièmes',
-              prompt: `Complète l'égalité : ${MathFmt.fracHtml(k, 10)} = <span class="math-inline">? / 100</span>`,
-              inputType: 'number',
-              answer: String(k * 10),
-              displayAnswer: String(k * 10),
-              hint: '1 dixième = 10 centièmes.',
-              explanation: `${MathFmt.fracHtml(k, 10)} = ${MathFmt.fracHtml(k * 10, 100)} : il faut donc <strong>${k * 10}</strong> centièmes.`
-            };
-          }
-        },
-
-        fracDecimale() {
-          const den = MathFmt.pick([10, 100, 1000]);
-          let num = MathFmt.randInt(12, den === 10 ? 295 : 4950);
-          if (num % 10 === 0) num += MathFmt.randInt(1, 9);
-          const decStr = MathFmt.formatDec(num / den);
-
-          if (MathFmt.randInt(0, 1) === 0) {
-            return {
-              id: 'I1_FD_2DEC_' + num + '_' + den,
-              skillId: 'I1_FRAC_DECIMALE',
-              skillLabel: 'Passer d’une fraction décimale à l’écriture à virgule',
-              prompt: `Écris la fraction décimale ${MathFmt.fracHtml(num, den)} sous forme décimale (à virgule) :`,
-              inputType: 'number',
-              answer: decStr,
-              displayAnswer: decStr,
-              hint: `Place le dernier chiffre de ${MathFmt.formatInt(num)} au rang des ${den === 10 ? 'dixièmes' : den === 100 ? 'centièmes' : 'millièmes'}.`,
-              explanation: `${MathFmt.fracHtml(num, den)} = <strong>${decStr}</strong>.`
-            };
-          } else {
-            return {
-              id: 'I1_FD_2FRAC_' + num + '_' + den,
-              skillId: 'I1_FRAC_DECIMALE',
-              skillLabel: 'Passer de l’écriture à virgule à une fraction décimale',
-              prompt: `Écris le nombre décimal <span class="math-inline">${decStr}</span> sous la forme d'une unique fraction décimale (ex. <code>23/10</code>) :`,
-              inputType: 'fraction',
-              answer: `${num}/${den}`,
-              displayAnswer: `${num}/${den}`,
-              hint: 'Compte le nombre de chiffres après la virgule : 1 → /10 ; 2 → /100 ; 3 → /1000.',
-              explanation: `<span class="math-inline">${decStr}</span> = ${MathFmt.fracHtml(num, den)} (soit <strong>${num}/${den}</strong>).`
-            };
-          }
-        },
-
-        decompositionBO() {
-          const ent = MathFmt.randInt(2, 45);
-          const missingRank = MathFmt.randInt(1, 3); // 1=dixièmes manquant, 2=centièmes manquant, 3=millièmes manquant
-          const d1 = missingRank === 1 ? 0 : MathFmt.randInt(1, 9);
-          const d2 = missingRank === 2 ? 0 : MathFmt.randInt(1, 9);
-          const d3 = missingRank === 3 ? 0 : MathFmt.randInt(1, 9);
-
-          const terms = [String(ent)];
-          if (d1 > 0) terms.push(MathFmt.fracHtml(d1, 10));
-          if (d2 > 0) terms.push(MathFmt.fracHtml(d2, 100));
-          if (d3 > 0) terms.push(MathFmt.fracHtml(d3, 1000));
-
-          const shuffled = MathFmt.shuffle(terms);
-          const ansStr = d3 > 0 ? `${ent},${d1}${d2}${d3}` : `${ent},${d1}${d2}`;
-
+        decompositionPiegeZero() {
+          const ent = MathFmt.randInt(4, 48);
+          const d1 = MathFmt.randInt(1, 9);
+          const d3 = MathFmt.randInt(1, 9);
+          const terms = MathFmt.shuffle([
+            String(ent),
+            MathFmt.fracHtml(d1, 10),
+            MathFmt.fracHtml(d3, 1000)
+          ]);
+          const ansStr = `${ent},${d1}0${d3}`;
           return {
-            id: 'I1_DEC_' + ansStr,
+            id: `I1_DEC2_${ansStr}`,
             skillId: 'I1_DECOMPOSITION',
-            skillLabel: 'Recomposer un décimal à partir de fractions décimales',
-            prompt: `Écris sous forme d'un nombre décimal à virgule :<br><span class="math-inline">${shuffled.join(' + ')} = ?</span>`,
+            skillLabel: 'Recomposer un décimal avec rang manquant (zéro intercalé)',
+            prompt: `Écris sous forme d'un nombre décimal à virgule :<br><span class="math-inline">${terms.join(' + ')} = ?</span>`,
             inputType: 'number',
             answer: ansStr,
             displayAnswer: ansStr,
-            hint: 'Remets les rangs dans l’ordre (unités, dixièmes, centièmes, millièmes) et place un 0 s’il manque un rang !',
-            explanation: `• Partie entière : <strong>${ent}</strong><br>• Dixièmes : <strong>${d1}</strong> | Centièmes : <strong>${d2}</strong>${d3 > 0 ? ` | Millièmes : <strong>${d3}</strong>` : ''}<br>Résultat : <strong>${ansStr}</strong>.`
+            hint: 'Il n’y a aucune fraction sur 100 : quel chiffre dois-tu écrire au rang des centièmes ?',
+            explanation: `${ent} unités + ${d1} dixièmes + <strong>0 centième</strong> + ${d3} millièmes = <strong>${ansStr}</strong>.`,
+            diagnose(raw) {
+              if (raw.trim() === `${ent},${d1}${d3}`) {
+                return `Tu as collé le ${d1} et le ${d3} ! Comme ${d3} est sur 1 000 (millièmes), il faut intercaler un <strong>0</strong> au rang des centièmes : <strong>${ansStr}</strong>.`;
+              }
+              return null;
+            }
+          };
+        },
+
+        defiContrainteChiffres() {
+          // Inspiré de l'évaluation groupe avancé : former le plus grand entier impair avec 6 chiffres donnés
+          const pool = MathFmt.shuffle([0, 2, 3, 4, 6, 7, 8, 9]).slice(0, 6);
+          const odds = pool.filter(x => x % 2 === 1);
+          if (odds.length === 0) pool[0] = 3;
+          const minOdd = Math.min(...pool.filter(x => x % 2 === 1));
+          const rest = pool.filter(x => x !== minOdd).sort((a, b) => b - a);
+          const bestDigits = [...rest, minOdd];
+          const ansRaw = bestDigits.join('');
+          const ansFmt = MathFmt.formatInt(Number(ansRaw));
+          const listStr = pool.slice().sort((a, b) => a - b).join(' ; ');
+
+          return {
+            id: `I1_DEF_${ansRaw}`,
+            skillId: 'I1_GRANDS_NOMBRES',
+            skillLabel: 'Construire un grand nombre sous contrainte de parité',
+            prompt: `En utilisant <strong>une seule fois</strong> chacun des six chiffres suivants : <span class="math-inline">${listStr}</span><br>Quel est le <strong>plus grand nombre entier impair</strong> que l’on peut former ?`,
+            inputType: 'number',
+            answer: [ansFmt, ansRaw],
+            displayAnswer: ansFmt,
+            hint: `Pour que le nombre soit impair, son chiffre des unités doit être impair. Réserve le plus petit chiffre impair (${minOdd}) pour la fin, puis range les autres du plus grand au plus petit !`,
+            explanation: `On réserve le plus petit chiffre impair (<strong>${minOdd}</strong>) aux unités, puis on place les autres chiffres par ordre décroissant : <strong>${ansFmt}</strong>.`
           };
         }
       },
 
+      // Étape 1 : 6 questions progressives du socle (sans piège)
       generateStage1() {
         const g = this.generators;
-        return [g.grandsNombres, g.rangChiffre, g.equivalencesAuto, g.fracDecimale, g.decompositionBO];
+        return [
+          g.grandsNombresDirect.bind(g),
+          g.tableauLectureDirect.bind(g),
+          g.equivalencesDirect.bind(g),
+          g.fracVersDecDirect.bind(g),
+          g.nombreMixteDirect.bind(g)
+        ];
       },
 
+      // Étape 2 : 8 questions d'approfondissement (zéros intercalés, justifications, glissement tableau, défi)
       generateStage2() {
         const g = this.generators;
-        return [g.grandsNombres, g.rangChiffre, g.nombreDe, g.fracDecimale, g.decompositionBO, g.equivalencesAuto];
+        return [
+          g.grandsNombresZeros.bind(g),
+          g.glissementTableauInteractif.bind(g),
+          g.nombreDeAvecRemplissage.bind(g),
+          g.decompositionPiegeZero.bind(g),
+          g.defiContrainteChiffres.bind(g)
+        ];
       },
 
       generateSpiralPool(count) {
         const g = this.generators;
-        const fns = [g.grandsNombres, g.rangChiffre, g.nombreDe, g.equivalencesAuto, g.fracDecimale, g.decompositionBO];
+        const fns = [
+          g.grandsNombresDirect, g.tableauLectureDirect, g.equivalencesDirect,
+          g.nombreMixteDirect, g.nombreDeAvecRemplissage, g.decompositionPiegeZero
+        ];
         return App.collectUnique(() => MathFmt.pick(fns).call(g), count);
       },
 
+      // Étape 4 : Le Voyage — Enquête croisée en 5 paliers (inspirée de L'Expédition des Abysses)
       generateStage4() {
-        const mrd = MathFmt.randInt(2, 9);
-        const mln = MathFmt.randInt(12, 85);
-        const mil = MathFmt.randInt(3, 49);
-        const uni = MathFmt.randInt(115, 895);
-        const distVal = mrd * 1e9 + mln * 1e6 + mil * 1e3 + uni;
-        const distFmt = MathFmt.formatInt(distVal);
+        const cent = MathFmt.randInt(2, 4);
+        const diz = MathFmt.randInt(3, 8);
+        const nbDiz = 300 + cent * 10 + diz; // ex: 346
+        const uni = cent * 2; // double du chiffre des centaines -> ex: 8
+        const prof = nbDiz * 10 + uni; // ex: 3468
+        const profFmt = MathFmt.formatInt(prof);
 
-        const sexNum = MathFmt.randInt(1205, 4809);
-        const sexDec = MathFmt.formatDec(sexNum / 1000);
+        const latEnt = MathFmt.randInt(24, 58);
+        const latD = MathFmt.randInt(4, 9);
+        const latCM = MathFmt.randInt(15, 85);
+        const latAns = `${latEnt},${latD}${latCM}`;
 
-        const latEnt = MathFmt.randInt(14, 48);
-        const latC = MathFmt.randInt(2, 9);
-        const latM = MathFmt.randInt(1, 9);
-        const latAns = `${latEnt},0${latC}${latM}`;
+        const tonEnt = MathFmt.randInt(12, 35);
+        const tonC = MathFmt.randInt(2, 9);
+        const tonDec = `${tonEnt},0${tonC}`;
+        const quintaux = tonEnt * 100 + tonC;
+        const quintauxFmt = MathFmt.formatInt(quintaux);
 
-        const goldEnt = MathFmt.randInt(24, 78);
-        const goldD = MathFmt.randInt(1, 9);
-        const goldC = MathFmt.randInt(1, 9);
-        const goldM = MathFmt.randInt(1, 9);
-        const goldStr = `${goldEnt},${goldD}${goldC}${goldM}`;
-        const goldCent = goldEnt * 100 + goldD * 10 + goldC;
-        const goldCentFmt = MathFmt.formatInt(goldCent);
-
-        const cDigits = MathFmt.shuffle(['1', '2', '3', '4', '5', '6', '7', '8', '9']).slice(0, 5);
-        const codeNum = `${cDigits[0]}${cDigits[1]},${cDigits[2]}${cDigits[3]}${cDigits[4]}`;
-        const secretCode = `${cDigits[4]}${cDigits[0]}${cDigits[2]}${cDigits[3]}`;
+        const mrd = MathFmt.randInt(3, 8);
+        const mil = MathFmt.randInt(14, 75);
+        const cumulVal = mrd * 1e9 + mil * 1e3 + prof;
+        const cumulFmt = MathFmt.formatInt(cumulVal);
 
         return [
           {
-            id: 'I1_VOY_1_' + distVal,
-            skillId: 'I1_GRANDS_NOMBRES',
-            skillLabel: 'Palier 1/5 — Lecture du parchemin de bord',
-            storyContext: '📜 <strong>Le Voyage — L’Expédition de l’Astrolabe (Palier 1/5) :</strong> Tu découvres un portulan indiquant la distance parcourue par la flotte royale.',
-            prompt: `Le journal indique : <em>« ${mrd} milliards ${mln} millions ${mil} mille ${uni} brasses »</em>. Écris ce nombre en chiffres (avec espaces entre classes) :`,
+            id: `I1_VOY_1_${prof}`,
+            skillId: 'I1_NOMBRE_DE',
+            skillLabel: 'Palier 1/5 — Sonde des abysses (déduction à 3 indices)',
+            storyContext: '🤿 <strong>Le Voyage — L’Expédition des Abysses (Palier 1/5) :</strong> Le sonar repère une épave à une profondeur entière <strong>P</strong> comprise entre <strong>3 000 m et 4 000 m</strong>.',
+            prompt: `Retrouve la profondeur <strong>P</strong> (en mètres) sachant que :<br>• Son <strong>nombre de dizaines</strong> est égal à <span class="math-inline">${nbDiz}</span><br>• Son chiffre des <strong>unités</strong> est le double de son chiffre des <strong>centaines</strong>.`,
             inputType: 'number',
-            answer: [distFmt, String(distVal)],
-            displayAnswer: distFmt,
-            hint: 'Complète chaque classe de 3 chiffres avec des zéros à gauche si nécessaire.',
-            explanation: `En regroupant par tranches de 3 chiffres : <strong>${distFmt}</strong>.`
+            unitSuffix: 'm',
+            answer: [profFmt, String(prof)],
+            displayAnswer: `${profFmt} m`,
+            hint: `Un nombre de dizaines égal à ${nbDiz} signifie que P commence par les chiffres ${nbDiz}. Repère ensuite le chiffre des centaines pour calculer son double !`,
+            explanation: `P commence par <strong>${nbDiz}</strong> (centaines = ${cent}). Le double de ${cent} est <strong>${uni}</strong> → <span class="math-inline">P = <strong>${profFmt} m</strong></span>.`
           },
           {
-            id: 'I1_VOY_2_' + sexNum,
-            skillId: 'I1_FRAC_DECIMALE',
-            skillLabel: 'Palier 2/5 — Réglage du sextant',
-            storyContext: '🔭 <strong>L’Expédition de l’Astrolabe (Palier 2/5) :</strong> Le navigateur relève l’angle de l’étoile polaire gradué en millièmes de degré.',
-            prompt: `L'instrument affiche ${MathFmt.fracHtml(sexNum, 1000)} degrés. Donne l'écriture décimale (à virgule) de cette mesure :`,
-            inputType: 'number',
-            answer: sexDec,
-            displayAnswer: sexDec,
-            hint: 'Divise par 1 000 en plaçant le dernier chiffre au rang des millièmes.',
-            explanation: `${MathFmt.fracHtml(sexNum, 1000)} = <strong>${sexDec}</strong>.`
-          },
-          {
-            id: 'I1_VOY_3_' + latAns,
+            id: `I1_VOY_2_${latAns}`,
             skillId: 'I1_DECOMPOSITION',
-            skillLabel: 'Palier 3/5 — Latitude de l’île secrète',
-            storyContext: '🧭 <strong>L’Expédition de l’Astrolabe (Palier 3/5) :</strong> La latitude nord de l’île est notée sous forme décomposée dans le carnet.',
-            prompt: `Calcule la latitude exacte en écriture décimale :<br><span class="math-inline">${MathFmt.fracHtml(latM, 1000)} + ${latEnt} + ${MathFmt.fracHtml(latC, 100)}</span>`,
+            skillLabel: 'Palier 2/5 — Coordonnées de la balise',
+            storyContext: '🧭 <strong>L’Expédition des Abysses (Palier 2/5) :</strong> Tu dois maintenant reconstituer la latitude décimale de la balise de remontée.',
+            prompt: `Écris sous forme décimale la latitude :<br><span class="math-inline">${latEnt} + ${MathFmt.fracHtml(latD, 10)} + ${MathFmt.fracHtml(latCM, 1000)}</span>`,
             inputType: 'number',
             answer: latAns,
             displayAnswer: latAns,
-            hint: 'Il n’y a aucune fraction sur 10 : n’oublie pas le 0 au rang des dixièmes !',
-            explanation: `${latEnt} unités + 0 dixième + ${latC} centièmes + ${latM} millièmes = <strong>${latAns}</strong>.`
+            hint: `${latCM} millièmes = 0,${String(latCM).padStart(3, '0')}.`,
+            explanation: `<span class="math-inline">${latEnt} + 0,${latD} + 0,0${latCM} = <strong>${latAns}</strong></span>.`
           },
           {
-            id: 'I1_VOY_4_' + goldCent,
+            id: `I1_VOY_3_${tonDec}`,
+            skillId: 'I1_FRAC_DECIMALE',
+            skillLabel: 'Palier 3/5 — Cargaison d’épices (écriture mixte)',
+            storyContext: `⛵ <strong>L’Expédition des Abysses (Palier 3/5) :</strong> Le manifeste indique une cargaison de <span class="math-inline">${tonEnt} + ${MathFmt.fracHtml(tonC, 100)}</span> tonnes de clous de girofle.`,
+            prompt: 'Écris cette masse en écriture décimale (en tonnes) :',
+            inputType: 'number',
+            unitSuffix: 't',
+            answer: tonDec,
+            displayAnswer: `${tonDec} t`,
+            hint: `${tonC} centièmes s'écrit 0,0${tonC} (n'oublie pas le 0 aux dixièmes).`,
+            explanation: `<span class="math-inline">${tonEnt} + 0,0${tonC} = <strong>${tonDec} t</strong></span>.`
+          },
+          {
+            id: `I1_VOY_4_${quintaux}`,
             skillId: 'I1_NOMBRE_DE',
-            skillLabel: 'Palier 4/5 — Partage de la réserve d’or',
-            storyContext: `💰 <strong>L’Expédition de l’Astrolabe (Palier 4/5) :</strong> La balance de la cale indique exactement <span class="math-inline">${goldStr}</span> lingots d’or.`,
-            prompt: `Combien de pièces d'un centième (<span class="math-inline">0,01</span>) peut-on former au total avec <span class="math-inline">${goldStr}</span> lingots (<strong>nombre de centièmes</strong>) ?`,
+            skillLabel: 'Palier 4/5 — Conversion de la cargaison en centièmes de tonne',
+            storyContext: `⚖️ <strong>L’Expédition des Abysses (Palier 4/5) :</strong> La cargaison pèse donc <span class="math-inline">${tonDec} tonnes</span>.`,
+            prompt: `Sachant qu'un sac pèse <strong>un centième de tonne</strong> (<span class="math-inline">0,01 t</span>), combien de sacs (<strong>nombre de centièmes</strong>) contient cette cargaison ?`,
             inputType: 'number',
-            answer: [String(goldCent), goldCentFmt],
-            displayAnswer: goldCentFmt,
-            hint: 'Lis tous les chiffres depuis la gauche jusqu’au rang des centièmes.',
-            explanation: `<span class="math-inline">${goldStr}</span> contient exactement <strong>${goldCentFmt} centièmes</strong>.`
+            answer: [String(quintaux), quintauxFmt],
+            displayAnswer: quintauxFmt,
+            hint: `Lis le nombre entier formé jusqu'au rang des centièmes dans ${tonDec}.`,
+            explanation: `<span class="math-inline">${tonDec} = ${MathFmt.fracHtml(quintaux, 100)}</span> : il y a <strong>${quintauxFmt}</strong> sacs.`
           },
           {
-            id: 'I1_VOY_5_' + secretCode,
-            skillId: 'I1_RANG_CHIFFRE',
-            skillLabel: 'Palier 5/5 — Le code du coffre du Capitaine',
-            storyContext: `🔐 <strong>L’Expédition de l’Astrolabe (Palier 5/5) :</strong> La serrure du coffre utilise les chiffres du nombre <span class="math-inline">${codeNum}</span>.`,
-            prompt: `Forme le code à 4 chiffres composé dans l’ordre :<br>1) chiffre des <strong>millièmes</strong> de <span class="math-inline">${codeNum}</span><br>2) chiffre des <strong>dizaines</strong> de <span class="math-inline">${codeNum}</span><br>3) chiffre des <strong>dixièmes</strong> de <span class="math-inline">${codeNum}</span><br>4) chiffre des <strong>centièmes</strong> de <span class="math-inline">${codeNum}</span>`,
+            id: `I1_VOY_5_${cumulVal}`,
+            skillId: 'I1_GRANDS_NOMBRES',
+            skillLabel: 'Palier 5/5 — Distance cumulée du navire',
+            storyContext: `📜 <strong>L’Expédition des Abysses (Palier 5/5) :</strong> Pour clore le journal de bord, additionne les <span class="math-inline">${profFmt} m</span> de plongée aux <span class="math-inline">${mrd} milliards ${mil} mille mètres</span> déjà parcourus.`,
+            prompt: 'Écris cette distance totale en chiffres en séparant correctement les classes :',
             inputType: 'number',
-            answer: secretCode,
-            displayAnswer: secretCode,
-            hint: `Repère chaque rang dans ${codeNum} : dizaines, unités , dixièmes, centièmes, millièmes.`,
-            explanation: `Millièmes = <strong>${cDigits[4]}</strong>, Dizaines = <strong>${cDigits[0]}</strong>, Dixièmes = <strong>${cDigits[2]}</strong>, Centièmes = <strong>${cDigits[3]}</strong> → Code : <strong>${secretCode}</strong>.`
+            unitSuffix: 'm',
+            answer: [cumulFmt, String(cumulVal)],
+            displayAnswer: `${cumulFmt} m`,
+            hint: 'Il n’y a aucun million : écris 000 dans la classe des millions !',
+            explanation: `${mrd} milliards | 000 millions | 0${mil} mille | ${String(prof).slice(-3)} unités → <strong>${cumulFmt} m</strong>.`
           }
         ];
+      },
+
+      // Étape 5 (Bonus Facultatif) : L'Énigme du Pirate — Squelette Layton à valeurs paramétrées
+      generateStage5() {
+        const A = MathFmt.pick([2, 4, 6, 8]); // pair pour que E = A / 2 soit entier
+        const B = MathFmt.randInt(1, 8);
+        const C = MathFmt.randInt(1, 9);
+        let k = MathFmt.randInt(1, 9);
+        if (k === C) k = (C % 9) + 1;
+        const D = MathFmt.randInt(1, 9);
+        const E = A / 2;
+        const S = A + B + C + D + E;
+        const decVal = `${A}${B},${C}${D}${E}`;
+        const code = `${A}${B}${C}${D}${E}`;
+
+        return {
+          id: `I1_PIRATE_${code}`,
+          skillId: 'I1_DECOMPOSITION',
+          skillLabel: 'Énigme du Pirate — Déduction logique sur la numération décimale',
+          storyContext: '🏴‍☠️ <strong>Le Coffre de Barberousse (Énigme du Pirate) :</strong> Sur ton ardoise, trace 5 cases <span class="math-inline">[ A ] [ B ] , [ C ] [ D ] [ E ]</span> pour déchiffrer le nombre décimal mystère <span class="math-inline">A B,C D E</span>.',
+          prompt: `Résous les 4 indices pour trouver le <strong>code à 5 chiffres (ABCDE)</strong> du coffre :<br>
+            <strong>1.</strong> Je suis compris strictement entre <span class="math-inline">${A}${B}</span> et <span class="math-inline">${A}${B + 1}</span> (soit <span class="math-inline">${A}${B} &lt; A B,C D E &lt; ${A}${B + 1}</span>).<br>
+            <strong>2.</strong> Mon chiffre des dixièmes <strong>C</strong> vérifie : ${MathFmt.fracHtml('C', 10)} + ${MathFmt.fracHtml(k, 100)} = <span class="math-inline">0,${C}${k}</span>.<br>
+            <strong>3.</strong> Mon chiffre des millièmes <strong>E</strong> est égal à la moitié de mon chiffre des dizaines <strong>A</strong>.<br>
+            <strong>4.</strong> La somme de tous mes 5 chiffres (<span class="math-inline">A + B + C + D + E</span>) vaut <strong>${S}</strong>.`,
+          inputType: 'number',
+          answer: [code, decVal],
+          displayAnswer: `${code} (nombre ${decVal})`,
+          hint: `Commence par l'indice 1 : tout nombre compris entre ${A}${B} et ${A}${B + 1} a pour partie entière ${A}${B}, donc A = ${A} et B = ${B}.`,
+          progressiveHints: [
+            `L’indice 1 donne la partie entière : <strong>A = ${A}</strong> et <strong>B = ${B}</strong>. Pour l’indice 2, écris 0,${C}${k} sous forme de fractions décimales pour isoler C.`,
+            `Tu as déjà <strong>A = ${A}</strong>, <strong>B = ${B}</strong>, <strong>C = ${C}</strong> et <strong>E = ${A} ÷ 2 = ${E}</strong>. Utilise la somme totale <strong>${S}</strong> (indice 4) pour trouver le dernier chiffre D !`
+          ],
+          explanation: `• <strong>Indice 1 :</strong> Comme <span class="math-inline">${A}${B} &lt; AB,CDE &lt; ${A}${B + 1}</span>, la partie entière est <strong>${A}${B}</strong>, donc <strong>A = ${A}</strong> et <strong>B = ${B}</strong>.<br>
+            • <strong>Indice 2 :</strong> <span class="math-inline">0,${C}${k} = ${C}/10 + ${k}/100</span>, donc <strong>C = ${C}</strong>.<br>
+            • <strong>Indice 3 :</strong> <span class="math-inline">E = ${A} ÷ 2 = <strong>${E}</strong></span>.<br>
+            • <strong>Indice 4 :</strong> <span class="math-inline">D = ${S} − (${A} + ${B} + ${C} + ${E}) = ${S} − ${A + B + C + E} = <strong>${D}</strong></span>.<br>
+            Le nombre mystère est <strong>${decVal}</strong> et le code du coffre est <strong>${code}</strong> !`
+        };
       }
     };
 
