@@ -374,7 +374,6 @@
       display: block;
       user-select: none;
     }
-    /* Masque automatiquement les formes vectorielles basiques dès que assets/carte_archipel.jpg est chargé */
     #archipelagoSvg.has-custom-map .procedural-only {
       display: none;
     }
@@ -661,6 +660,7 @@
     .choice-btn.selected { border-color: var(--lagoon-deep); background: #BAE6FD; box-shadow: 0 3px 0 var(--lagoon-deep); }
     .choice-btn.correct-highlight { border-color: var(--success-border); background: var(--success-bg); color: var(--success-text); }
     .choice-btn.wrong-highlight { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger-text); }
+
     /* Marqueurs de fouille de l'Énigme du Pirate (Acte I) */
     .treasure-target-group { cursor: pointer; transition: transform 0.12s ease; }
     .treasure-target-group:hover .target-ring { stroke-width: 3; fill: rgba(245, 158, 11, 0.28); }
@@ -669,6 +669,7 @@
     .treasure-target-group.is-dug .target-ring { fill: rgba(220, 38, 38, 0.16); stroke: #DC2626; stroke-dasharray: none; }
     .treasure-target-group .dug-cross { display: none; }
     .treasure-target-group.is-dug .dug-cross { display: block; }
+
     /* Coup de pouce & Journal de bord avec Tampon d'encre */
     .hint-box {
       margin-top: 14px;
@@ -1386,13 +1387,11 @@
       },
 
       _selectGeoTarget(el, idVal, labelStr) {
-        // Désélectionne les anciens marqueurs (compatibilité îles existantes)
         document.querySelectorAll('.geo-target-ring').forEach(r => {
           r.setAttribute('fill', 'rgba(245,158,11,0.14)');
           r.setAttribute('stroke', '#D97706');
           r.setAttribute('stroke-width', '1.8');
         });
-        // Désélectionne les nouveaux groupes de carte au trésor non creusés
         document.querySelectorAll('.treasure-target-group:not(.is-dug)').forEach(g => {
           g.classList.remove('is-selected');
         });
@@ -1415,18 +1414,14 @@
         AudioFX.playTone(620, 0.06, 'triangle');
       },
 
-      // Carte au trésor interactive (Acte I Énigme du Pirate — 16 cibles & traces de fouille)
       treasureMap(opts = {}) {
         const w = opts.width || 600, h = opts.height || 340;
         let svg = `<svg id="pirateTreasureSvg" viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px; border-radius:12px; border:2px solid #B45309; background:#D9F5FA;" xmlns="http://www.w3.org/2000/svg">`;
 
-        // Fond illustré NanoBanana (avec repli automatique sur fond lagon)
         svg += `<rect x="0" y="0" width="${w}" height="${h}" fill="#D9F5FA"/>`;
         svg += `<image href="assets/carte_tresor_mer.jpg" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" onerror="this.style.display='none'"/>`;
-        // Voile léger central pour garantir le contraste des repères géométriques et étiquettes
         svg += `<rect x="24" y="20" width="${w - 48}" height="${h - 40}" rx="12" fill="rgba(255, 253, 248, 0.56)" stroke="#B45309" stroke-width="1.2" stroke-dasharray="5,4"/>`;
 
-        // Quadrillage cartographique optionnel (repérage type ardoise)
         if (opts.grid) {
           const { cols = 8, rows = 5, x0 = 56, y0 = 44, dx = 68, dy = 60, colLabels = ['A','B','C','D','E','F','G','H'], rowLabels = ['1','2','3','4','5'] } = opts.grid;
           for (let c = 0; c < cols; c++) {
@@ -1445,12 +1440,10 @@
           }
         }
 
-        // Segments ou droites de référence autorisés (sans tracer la solution)
         (opts.segments || []).forEach(s => {
           svg += `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${s.color || '#132A3E'}" stroke-width="2.4" ${s.dashed ? 'stroke-dasharray="6,4"' : ''}/>`;
         });
 
-        // Repères fixes (phares, balises de référence A, B, etc.)
         (opts.landmarks || []).forEach(lm => {
           const col = lm.color || '#0E7490';
           svg += `<circle cx="${lm.x}" cy="${lm.y}" r="6" fill="${col}" stroke="#FFFFFF" stroke-width="2"/>`;
@@ -1460,13 +1453,11 @@
           }
         });
 
-        // 16 emplacements candidats cliquables (avec croix rouge persistante si déjà creusé)
         (opts.targets || []).forEach(t => {
           const labelW = Math.max(34, (t.label || '').length * 8 + 10);
           svg += `<g class="treasure-target-group" data-target-id="${t.id}" onclick="SVGTools._selectGeoTarget(this, '${t.id}', '${t.display || t.label || t.id}')">`;
           svg += `<circle class="target-ring" cx="${t.x}" cy="${t.y}" r="15" fill="rgba(255, 253, 248, 0.88)" stroke="#D97706" stroke-width="2" stroke-dasharray="3,2"/>`;
           svg += `<circle cx="${t.x}" cy="${t.y}" r="3.5" fill="#B45309"/>`;
-          // Croix rouge de fouille ratée (masquée par défaut, affichée via .is-dug)
           svg += `<g class="dug-cross" stroke="#DC2626" stroke-width="3.2" stroke-linecap="round">
             <line x1="${t.x - 9}" y1="${t.y - 9}" x2="${t.x + 9}" y2="${t.y + 9}"/>
             <line x1="${t.x - 9}" y1="${t.y + 9}" x2="${t.x + 9}" y2="${t.y - 9}"/>
@@ -2131,7 +2122,7 @@
             onerror="this.remove()" />
         `;
 
-        // Éléments procéduraux de secours (masqués automatiquement dès que carte_archipel.webp est chargé)
+        // Éléments procéduraux de secours (masqués automatiquement dès que carte_archipel.jpg est chargé)
         html += `<g class="procedural-only">`;
         html += `<g stroke="#0369A1" stroke-width="0.9" opacity="0.18">`;
         for (let gx = 200; gx <= 1000; gx += 200) {
@@ -2177,7 +2168,7 @@
 
         const shipTarget = next ? next.island : window.ISLANDS_META[0];
 
-        // Rendu des 19 îles (décor procédural masqué si carte_archipel.webp présent + HUD interactif toujours visible)
+        // Rendu des 19 îles
         window.ISLANDS_META.forEach(isl => {
           const isOpen = Boolean(this.pilotage[isl.id]);
           const progress = this.getIslandProgress(isl.id);
@@ -2186,14 +2177,13 @@
           const landFill = isCompleted ? 'url(#islandGold)' : `url(#biome${isl.biome}Grad)`;
 
           html += `<g class="island-node ${isOpen ? '' : 'locked'}" transform="translate(${isl.x}, ${isl.y})" onclick="App.openIsland(${isl.id})">`;
-          // Silhouette vectorielle de secours (masquée si image NanoBanana présente)
           html += `<g class="procedural-only">
             <ellipse cx="0" cy="4" rx="60" ry="37" fill="url(#lagoonShallow)"/>
             <path d="M -46,6 C -48,-14 -22,-24 2,-22 C 28,-20 48,-10 46,8 C 44,24 22,30 -2,29 C -26,28 -44,22 -46,6 Z" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>
             <path class="island-land" d="M -38,2 C -40,-12 -18,-20 2,-18 C 22,-16 38,-8 37,4 C 36,17 18,22 -2,21 C -22,20 -36,15 -38,2 Z" fill="${landFill}"/>
           </g>`;
 
-          // Ponton en bois avec 4 lanternes d'étape (toujours visible)
+          // Ponton en bois avec 4 lanternes d'étape
           html += `<rect x="-26" y="13" width="52" height="7" rx="2" fill="#78350F" stroke="#451A03" stroke-width="1"/>`;
           for (let l = 1; l <= 4; l++) {
             const lx = -27 + l * 10.8;
@@ -2224,7 +2214,6 @@
             }
           }
 
-          // Cartouche parchemin titre
           html += `<rect x="-68" y="28" width="136" height="22" rx="7" fill="rgba(255,253,248,0.96)" stroke="#BFA980" stroke-width="1.4"/>`;
           html += `<text x="0" y="43" text-anchor="middle" font-size="11" font-weight="700" fill="#132A3E">${isl.short}</text>`;
           html += `</g>`;
@@ -2559,46 +2548,28 @@
         };
 
         document.getElementById('quizStageTitle').textContent = `Île ${s.islandId} · ${stageNames[s.stageNum]}`;
-if (s.stageNum === 5) {
-          if (verdict.isCorrect) {
-            const actReward = Math.max(1, q.attemptsLeft - 1);
-            s.score++;
-            s.doublons += actReward;
-          } else {
-            q.attemptsLeft--;
-            AudioFX.wrong();
-            this.triggerShake();
-            document.getElementById('quizCounter').textContent = `Acte ${s.index + 1}/${s.questions.length} · Essais : ${q.attemptsLeft}/3`;
+        if (s.stageNum === 5) {
+          document.getElementById('quizCounter').textContent = `Acte ${s.index + 1}/${total} · Essais : ${q.attemptsLeft}/3`;
+        } else {
+          document.getElementById('quizCounter').textContent = s.stageNum === 4
+            ? `Palier ${s.index + 1} / ${total}`
+            : `Question ${s.index + 1} / ${total}`;
+        }
 
-            // Marque l'emplacement creusé d'une croix rouge sur la carte (Acte I)
-            if (q.inputType === 'interactive' && verdict.rawDisplay) {
-              const targetGrp = document.querySelector(`.treasure-target-group[data-target-id="${verdict.rawDisplay}"]`);
-              if (targetGrp) {
-                targetGrp.classList.remove('is-selected');
-                targetGrp.classList.add('is-dug');
-              }
-              this._interactiveVal = null;
-              const statusEl = document.getElementById('interactiveStatusDisplay');
-              if (statusEl) {
-                statusEl.textContent = '❌ Rien ici ! Choisis un autre emplacement sur la carte.';
-                statusEl.style.color = '#DC2626';
-              }
-            }
+        const pct = Math.round((s.index / total) * 100);
+        document.getElementById('quizProgressFill').style.width = `${pct}%`;
+        document.getElementById('quizHorizonBoat').style.left = `${pct}%`;
 
-            if (q.attemptsLeft > 0) {
-              const hintIdx = 3 - q.attemptsLeft - 1;
-              const targetDiag = typeof q.diagnoseTarget === 'function' ? q.diagnoseTarget(verdict.rawDisplay) : null;
-              const extraHint = (q.progressiveHints && q.progressiveHints[hintIdx]) || q.hint;
-              const hintBox = document.getElementById('hintBox');
-              hintBox.classList.add('visible');
-              hintBox.innerHTML = `${targetDiag ? `<div style="margin-bottom:6px;"><strong>🧭 Analyse de ta fouille :</strong> ${targetDiag}</div>` : ''}<strong>🏴‍☠️ Indice débloqué (${3 - q.attemptsLeft}/2) :</strong> ${extraHint}`;
-              this.showToast(`Coup de pelle dans le vide ! Il te reste ${q.attemptsLeft} essai(s).`);
-              if (inp) { inp.value = ''; inp.focus(); }
-              return;
-            }
-          }
-        } else if (verdict.isCorrect) {
-          s.score++;
+        const storyEl = document.getElementById('storyBanner');
+        const capImg = `<img src="assets/capitaine.jpg" alt="Capitaine" class="captain-avatar-sm" onerror="this.style.display='none'" />`;
+        if (q.storyContext) {
+          storyEl.style.display = 'flex';
+          storyEl.innerHTML = `${capImg}<div>${q.storyContext}</div>`;
+        } else if (q.fromIsland) {
+          storyEl.style.display = 'flex';
+          storyEl.innerHTML = `${capImg}<div>🧭 <strong>Cap sur la mémoire (Rappel Île ${q.fromIsland}) :</strong> Mobilise tes acquis des chapitres précédents !</div>`;
+        } else {
+          storyEl.style.display = 'none';
         }
 
         document.getElementById('skillTagDisplay').textContent = q.skillLabel ? `Compétence : ${q.skillLabel}` : '';
@@ -2799,13 +2770,29 @@ if (s.stageNum === 5) {
             AudioFX.wrong();
             this.triggerShake();
             document.getElementById('quizCounter').textContent = `Acte ${s.index + 1}/${s.questions.length} · Essais : ${q.attemptsLeft}/3`;
+
+            if (q.inputType === 'interactive' && verdict.rawDisplay) {
+              const targetGrp = document.querySelector(`.treasure-target-group[data-target-id="${verdict.rawDisplay}"]`);
+              if (targetGrp) {
+                targetGrp.classList.remove('is-selected');
+                targetGrp.classList.add('is-dug');
+              }
+              this._interactiveVal = null;
+              const statusEl = document.getElementById('interactiveStatusDisplay');
+              if (statusEl) {
+                statusEl.textContent = '❌ Rien ici ! Choisis un autre emplacement sur la carte.';
+                statusEl.style.color = '#DC2626';
+              }
+            }
+
             if (q.attemptsLeft > 0) {
               const hintIdx = 3 - q.attemptsLeft - 1;
+              const targetDiag = typeof q.diagnoseTarget === 'function' ? q.diagnoseTarget(verdict.rawDisplay) : null;
               const extraHint = (q.progressiveHints && q.progressiveHints[hintIdx]) || q.hint;
               const hintBox = document.getElementById('hintBox');
               hintBox.classList.add('visible');
-              hintBox.innerHTML = `<strong>🏴‍☠️ Indice débloqué (${3 - q.attemptsLeft}/2) :</strong> ${extraHint}`;
-              this.showToast(`Incorrect ! Il te reste ${q.attemptsLeft} essai(s) pour cet acte.`);
+              hintBox.innerHTML = `${targetDiag ? `<div style="margin-bottom:6px;"><strong>🧭 Analyse de ta fouille :</strong> ${targetDiag}</div>` : ''}<strong>🏴‍☠️ Indice débloqué (${3 - q.attemptsLeft}/2) :</strong> ${extraHint}`;
+              this.showToast(`Coup de pelle dans le vide ! Il te reste ${q.attemptsLeft} essai(s).`);
               if (inp) { inp.value = ''; inp.focus(); }
               return;
             }
