@@ -374,7 +374,7 @@
       display: block;
       user-select: none;
     }
-    /* Masque automatiquement les formes vectorielles basiques dès que assets/carte_archipel.webp est chargé */
+    /* Masque automatiquement les formes vectorielles basiques dès que assets/carte_archipel.jpg est chargé */
     #archipelagoSvg.has-custom-map .procedural-only {
       display: none;
     }
@@ -837,7 +837,7 @@
       <div class="login-card">
         <div class="login-header">
           <div id="loginAvatar" class="avatar-preview">
-            <img src="assets/capitaine.png" alt="Capitaine" onerror="this.parentNode.textContent='🧭'" />
+            <img src="assets/capitaine.jpg" alt="Capitaine" onerror="this.parentNode.textContent='🧭'" />
           </div>
           <h1>Carnet d'Explorateur</h1>
           <p style="color: var(--ink-muted); margin: 0;">Sélectionne ton prénom et déverrouille ton carnet avec ton code à 4 chiffres.</p>
@@ -1817,7 +1817,7 @@
         const pct = Math.round((stats.totalStars / 76) * 100);
         document.getElementById('logbookModalBody').innerHTML = `
           <div style="display:flex; align-items:center; gap:14px; background:#FEF3C7; padding:14px; border-radius:14px; border:2px solid #F59E0B; margin-bottom:14px;">
-            <img src="assets/capitaine.png" alt="Capitaine" class="captain-avatar-sm" onerror="this.style.display='none'"/>
+            <img src="assets/capitaine.jpg" alt="Capitaine" class="captain-avatar-sm" onerror="this.style.display='none'"/>
             <div>
               <div style="font-size:0.82rem; font-weight:800; color:#B45309; text-transform:uppercase;">Grade actuel</div>
               <div style="font-size:1.25rem; font-weight:800; color:#132A3E;">${this.currentUser.prenom} — ${stats.rank}</div>
@@ -2252,7 +2252,7 @@
           pirateCard.className = 'stage-card pirate-card' + (solved ? ' validated' : (!unlocked ? ' locked' : ''));
           pirateCard.innerHTML = `
             <div>
-              <img src="assets/coffre.png" alt="Coffre" class="pirate-chest-thumb" onerror="this.style.display='none'" />
+              <img src="assets/coffre.jpg" alt="Coffre" class="pirate-chest-thumb" onerror="this.style.display='none'" />
               <span class="stage-badge" style="background:#FFFDF8; color:#78350F; border:1px solid #D97706;">Bonus Facultatif · 2 Actes</span>
               <h3 style="margin:10px 0 6px; font-size:1.1rem; color:#78350F;">Épreuve 5 — L'Énigme du Pirate</h3>
               <p style="margin:0 0 10px; font-size:0.92rem; color:#451A03;">
@@ -2486,7 +2486,7 @@
         document.getElementById('quizHorizonBoat').style.left = `${pct}%`;
 
         const storyEl = document.getElementById('storyBanner');
-        const capImg = `<img src="assets/capitaine.png" alt="Capitaine" class="captain-avatar-sm" onerror="this.style.display='none'" />`;
+        const capImg = `<img src="assets/capitaine.jpg" alt="Capitaine" class="captain-avatar-sm" onerror="this.style.display='none'" />`;
         if (q.storyContext) {
           storyEl.style.display = 'flex';
           storyEl.innerHTML = `${capImg}<div>${q.storyContext}</div>`;
@@ -2827,7 +2827,7 @@
         }
 
         const chestRewardHtml = (passed && s.stageNum === 5)
-          ? `<img src="assets/coffre.png" alt="Trésor" style="width:92px; height:92px; border-radius:18px; border:3px solid #D97706; object-fit:cover; margin-bottom:6px;" onerror="this.outerHTML='🏴‍☠️💰'" />`
+          ? `<img src="assets/coffre.jpg" alt="Trésor" style="width:92px; height:92px; border-radius:18px; border:3px solid #D97706; object-fit:cover; margin-bottom:6px;" onerror="this.outerHTML='🏴‍☠️💰'" />`
           : (passed ? '🏆⛵' : '⚓🧭');
 
         document.getElementById('summaryEmoji').innerHTML = chestRewardHtml;
