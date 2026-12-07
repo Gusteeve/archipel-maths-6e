@@ -2,14 +2,13 @@
  * ============================================================================
  * ÎLE 1 — NOMBRES ENTIERS ET DÉCIMAUX (1/2)
  * Programme 6ème (Cycle 3) — Standard V2 : Pioche stratifiée, Fiche Méthode,
- * Diagnostic d'erreurs et Énigme du Pirate en 2 actes (Carte -> Code).
+ * Diagnostic d'erreurs et Énigme du Pirate en 2 actes (Carte 16 îlots -> Code).
  * ============================================================================
  */
 window.ISLANDS_DATA[1] = {
   voyageTitle: "L'Expédition des Abysses et le Trésor de Zanzibar",
-  pirateTitle: "Le Coffre de Barberousse : Acte I, localise l'île sur la carte (3 essais) ; Acte II, déchiffre le code à 5 chiffres (3 essais).",
+  pirateTitle: "Le Coffre de Barberousse : Acte I, localise l'îlot sur la carte (3 coups de pelle) ; Acte II, déchiffre le code à 5 chiffres (3 essais).",
 
-  // Fiche méthode intégrée (bouton "📖 Fiche Méthode" pour l'autonomie à la maison)
   methodSheet: `
     <div style="line-height:1.7;">
       <h4 style="color:#0E7490; margin:0 0 8px;">1. Les grands nombres entiers (classes de 3 chiffres)</h4>
@@ -32,11 +31,6 @@ window.ISLANDS_DATA[1] = {
   `,
 
   generators: {
-    // ========================================================================
-    // PONTON 1 — AUTOMATISMES DIRECTS (Minuteur souple 08:00)
-    // ========================================================================
-
-    // 1. Grands nombres entiers sans classe manquante
     grandsNombresDirect() {
       const mrd = MathFmt.randInt(2, 48);
       const mln = MathFmt.randInt(112, 895);
@@ -65,7 +59,6 @@ window.ISLANDS_DATA[1] = {
       };
     },
 
-    // 2. Lecture d'un rang dans le tableau de numération SVG
     tableauLectureDirect() {
       const digits = MathFmt.shuffle(['2', '3', '4', '5', '6', '7', '8', '9']).slice(0, 6);
       const labels = ['centaines', 'dizaines', 'unités', 'dixièmes', 'centièmes', 'millièmes'];
@@ -96,7 +89,6 @@ window.ISLANDS_DATA[1] = {
       };
     },
 
-    // 3. Automatismes sur les unités de numération (BO : 1/10 = 0,1 ; 1/100 = 0,01 ; 1/1000 = 0,001)
     equivalencesDirect() {
       const den = MathFmt.pick([10, 100, 1000]);
       const num = MathFmt.randInt(1, 9);
@@ -117,7 +109,6 @@ window.ISLANDS_DATA[1] = {
       };
     },
 
-    // 4. Passage fraction décimale -> écriture à virgule (sans zéro piège)
     fracVersDecDirect() {
       const den = MathFmt.pick([10, 100]);
       let num = MathFmt.randInt(12, 98);
@@ -138,7 +129,6 @@ window.ISLANDS_DATA[1] = {
       };
     },
 
-    // 5. Passage écriture à virgule -> fraction décimale
     decVersFracDirect() {
       const isHundredths = MathFmt.randInt(0, 1) === 0;
       const ent = MathFmt.randInt(1, 24);
@@ -162,7 +152,6 @@ window.ISLANDS_DATA[1] = {
       };
     },
 
-    // 6. Écriture mixte directe (entier + fraction décimale)
     nombreMixteDirect() {
       const ent = MathFmt.randInt(3, 34);
       const den = MathFmt.pick([10, 100]);
@@ -184,11 +173,6 @@ window.ISLANDS_DATA[1] = {
       };
     },
 
-    // ========================================================================
-    // PONTON 2 — APPROFONDISSEMENT & PIÈGES DU ZÉRO (Chrono libre)
-    // ========================================================================
-
-    // 1. Grands nombres avec classes incomplètes (zéros intercalés obligatoires)
     grandsNombresZeros() {
       const mrd = MathFmt.randInt(4, 65);
       const mln = MathFmt.randInt(2, 9);
@@ -217,7 +201,6 @@ window.ISLANDS_DATA[1] = {
       };
     },
 
-    // 2. Glissement interactif des chiffres dans le tableau de numération (× 10 ou × 0,1)
     glissementTableauInteractif() {
       const d1 = MathFmt.randInt(2, 8);
       const d2 = MathFmt.randInt(1, 9);
@@ -247,7 +230,6 @@ window.ISLANDS_DATA[1] = {
       };
     },
 
-    // 3. Justification du "nombre de centaines" par égalité à trous (devoir Ch.1)
     nombreDeJustification() {
       const q = MathFmt.randInt(135, 895);
       const r = MathFmt.randInt(14, 96);
@@ -275,7 +257,6 @@ window.ISLANDS_DATA[1] = {
       };
     },
 
-    // 4. Rembourrage par des zéros : nombre de millièmes dans a,b (ex. 3,4 -> 3 400)
     nombreDeRembourrage() {
       const u = MathFmt.randInt(2, 9);
       const d = MathFmt.randInt(1, 9);
@@ -303,7 +284,6 @@ window.ISLANDS_DATA[1] = {
       };
     },
 
-    // 5. Recomposition mélangée avec rang manquant (ex. BO : 4 + 1/10 + 7/1000 = 4,107)
     decompositionPiegeZero() {
       const ent = MathFmt.randInt(4, 48);
       const d1 = MathFmt.randInt(1, 9);
@@ -335,7 +315,6 @@ window.ISLANDS_DATA[1] = {
       };
     },
 
-    // 6. Défi de construction sous contrainte de parité (groupe avancé Ch.1)
     defiContrainteChiffres() {
       const pool = MathFmt.shuffle([0, 2, 3, 4, 6, 7, 8, 9]).slice(0, 6);
       if (pool.filter(x => x % 2 === 1).length === 0) pool[0] = 3;
@@ -359,7 +338,6 @@ window.ISLANDS_DATA[1] = {
       };
     },
 
-    // 7. Lecture rigoureuse d'un nombre décimal (piège oral/écrit du cours)
     lectureDecimaleRigoureuse() {
       const ent = MathFmt.randInt(3, 19);
       const d1 = MathFmt.randInt(2, 8);
@@ -389,7 +367,6 @@ window.ISLANDS_DATA[1] = {
     }
   },
 
-  // Ponton 1 : pioche stratifiée sur les 6 compétences directes
   generateStage1() {
     const g = this.generators;
     return [
@@ -402,7 +379,6 @@ window.ISLANDS_DATA[1] = {
     ];
   },
 
-  // Ponton 2 : pioche stratifiée sur les 7 approfondissements
   generateStage2() {
     const g = this.generators;
     return [
@@ -417,7 +393,6 @@ window.ISLANDS_DATA[1] = {
     ];
   },
 
-  // Réserve pour le Ponton 3 spiralaire des îles suivantes
   generateSpiralPool(count) {
     const g = this.generators;
     const fns = [
@@ -428,9 +403,6 @@ window.ISLANDS_DATA[1] = {
     return App.buildStratifiedDeck(fns.map(fn => fn.bind(g)), count);
   },
 
-  // ==========================================================================
-  // PONTON 4 — LE VOYAGE : L'EXPÉDITION DES ABYSSES (5 paliers paramétrés)
-  // ==========================================================================
   generateStage4() {
     const cent = MathFmt.randInt(2, 4);
     const diz = MathFmt.randInt(3, 8);
@@ -527,11 +499,8 @@ window.ISLANDS_DATA[1] = {
     ];
   },
 
- // ==========================================================================
-  // ÉPREUVE 5 (BONUS) — L'ÉNIGME DU PIRATE EN 2 ACTES (Carte 16 îlots -> Code)
-  // ==========================================================================
   generateStage5() {
-    const A = MathFmt.pick([2, 4, 6, 8]); // pair pour que E = A / 2 soit entier
+    const A = MathFmt.pick([2, 4, 6, 8]);
     let B = MathFmt.randInt(1, 8);
     if (B === A) B = (A % 8) + 1;
     const C = MathFmt.randInt(1, 9);
@@ -542,10 +511,9 @@ window.ISLANDS_DATA[1] = {
 
     const targetDec = `${A}${B},${C}${D}${E}`;
     const hundredthsCount = `${A}${B}${C}${D}`;
-    const doubleThousandths = String(E * 2); // = A
-    const code = `${hundredthsCount}${doubleThousandths}`; // 5 chiffres liés à l'Acte I
+    const doubleThousandths = String(E * 2);
+    const code = `${hundredthsCount}${doubleThousandths}`;
 
-    // 16 écritures décimales pièges calibrées sur les erreurs de numération
     const trapMap = {};
     const addTrap = (valStr, diagMsg) => {
       if (valStr !== targetDec && !trapMap[valStr]) trapMap[valStr] = diagMsg;
@@ -593,7 +561,6 @@ window.ISLANDS_DATA[1] = {
     const mapSvg = SVGTools.treasureMap({ width: 600, height: 340, targets });
 
     return [
-      // ACTE I — LA CARTE (3 essais parmi 16 îlots pièges)
       {
         id: `I1_PIR_ACT1_${targetDec}`,
         skillId: 'I1_DECOMPOSITION',
@@ -620,7 +587,6 @@ window.ISLANDS_DATA[1] = {
           • L'indice 3 donne le chiffre des centièmes : <span class="math-inline">${decSum} − (${C} + ${E}) = <strong>${D}</strong></span>.<br>
           Le trésor est bien sur l'îlot <strong>${targetDec}</strong> !`
       },
-      // ACTE II — LE CODE DU COFFRE (3 essais, dépend de l'Acte I)
       {
         id: `I1_PIR_ACT2_${code}`,
         skillId: 'I1_NOMBRE_DE',
@@ -644,3 +610,4 @@ window.ISLANDS_DATA[1] = {
       }
     ];
   }
+};
