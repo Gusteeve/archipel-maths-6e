@@ -9,10 +9,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --parchment-bg: #F6EFE0;
-      --parchment-card: #FFFDF9;
-      --parchment-soft: #EFE5CE;
-      --parchment-border: #D6C5A3;
+      --parchment-bg: #F5EFE2;
+      --parchment-card: #FFFDF8;
+      --parchment-soft: #EDE3CE;
+      --parchment-border: #D2C09E;
+      --brass-dark: #78552B;
       --lagoon-deep: #0E7490;
       --lagoon-mid: #0284C7;
       --lagoon-light: #E0F2FE;
@@ -29,7 +30,7 @@
       --danger-text: #7F1D1D;
       --radius-lg: 20px;
       --radius-md: 14px;
-      --shadow-soft: 0 8px 24px rgba(19, 42, 62, 0.08), 0 2px 6px rgba(19, 42, 62, 0.04);
+      --shadow-card: 0 10px 28px rgba(19, 42, 62, 0.09), 0 2px 6px rgba(19, 42, 62, 0.05);
     }
 
     * {
@@ -42,8 +43,10 @@
       padding: 0;
       font-family: 'Lexend', Verdana, Geneva, sans-serif;
       background-color: var(--parchment-bg);
-      background-image: radial-gradient(#DFD3B8 1px, transparent 1px);
-      background-size: 24px 24px;
+      background-image:
+        radial-gradient(rgba(180, 145, 95, 0.14) 1px, transparent 1px),
+        linear-gradient(180deg, #F8F3E8 0%, #EFE6D3 100%);
+      background-size: 26px 26px, 100% 100%;
       color: var(--ink-dark);
       line-height: 1.65;
       letter-spacing: 0.01em;
@@ -77,12 +80,12 @@
       display: inline-block;
     }
 
-    /* Barre supérieure */
+    /* Barre supérieure Carnet de Bord */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 60;
-      background: linear-gradient(95deg, #0C4A6E 0%, #0E7490 55%, #0284C7 100%);
+      background: linear-gradient(95deg, #0A3651 0%, #0E7490 58%, #0369A1 100%);
       color: #FFFFFF;
       padding: 10px 20px;
       display: flex;
@@ -90,7 +93,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 4px 16px rgba(12, 74, 110, 0.25);
+      border-bottom: 3px solid #D97706;
+      box-shadow: 0 4px 18px rgba(10, 54, 81, 0.28);
     }
     .brand {
       display: flex;
@@ -100,12 +104,13 @@
       font-size: 1.12rem;
     }
     .brand-badge {
-      background: var(--gold-bright);
+      background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%);
       color: #132A3E;
       font-size: 0.78rem;
-      padding: 2px 9px;
+      padding: 2px 10px;
       border-radius: 999px;
       font-weight: 800;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
     }
     .topbar-controls {
       display: flex;
@@ -114,8 +119,8 @@
       gap: 8px;
     }
     .pill-stat {
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 0.88rem;
@@ -123,6 +128,21 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+    }
+    .pill-captain {
+      cursor: pointer;
+      background: rgba(245, 158, 11, 0.22);
+      border-color: #FBBF24;
+      transition: background 0.15s ease;
+    }
+    .pill-captain:hover { background: rgba(245, 158, 11, 0.36); }
+    .rank-tag {
+      background: #FDE68A;
+      color: #78350F;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
     }
     .sync-dot {
       width: 9px;
@@ -158,18 +178,18 @@
       cursor: not-allowed;
     }
     .btn-primary {
-      background: var(--lagoon-deep);
+      background: linear-gradient(180deg, #0891B2 0%, #0E7490 100%);
       color: #FFFFFF;
       box-shadow: 0 4px 0 #083344;
     }
-    .btn-primary:hover:not(:disabled) { background: #0891B2; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
 
     .btn-gold {
-      background: var(--gold-bright);
+      background: linear-gradient(180deg, #FBBF24 0%, #F59E0B 100%);
       color: #132A3E;
       box-shadow: 0 4px 0 #B45309;
     }
-    .btn-gold:hover:not(:disabled) { background: #FBBF24; }
+    .btn-gold:hover:not(:disabled) { filter: brightness(1.05); }
 
     .btn-method {
       background: #EEF2FF;
@@ -191,21 +211,21 @@
       min-height: 40px;
       padding: 6px 12px;
       font-size: 0.86rem;
-      background: rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.14);
       color: #FFFFFF;
-      border-color: rgba(255,255,255,0.35);
+      border-color: rgba(255,255,255,0.32);
     }
-    .btn-topbar:hover { background: rgba(255,255,255,0.28); }
+    .btn-topbar:hover { background: rgba(255,255,255,0.26); }
 
     /* Conteneur & Vues */
     .container {
-      max-width: 1200px;
+      max-width: 1220px;
       margin: 0 auto;
       padding: 18px;
     }
     .view {
       display: none;
-      animation: fadeSlideIn 0.24s ease-out;
+      animation: fadeSlideIn 0.25s ease-out;
     }
     .view.active { display: block; }
     @keyframes fadeSlideIn {
@@ -213,24 +233,40 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* Écran de connexion */
+    /* Écran de connexion (Médaillon Boussole + Avatar + Serrure laiton) */
     .login-card {
       max-width: 520px;
-      margin: 26px auto;
+      margin: 22px auto;
       background: var(--parchment-card);
       border: 2px solid var(--parchment-border);
+      border-top: 6px solid var(--lagoon-deep);
       border-radius: var(--radius-lg);
       padding: 28px;
-      box-shadow: var(--shadow-soft);
+      box-shadow: var(--shadow-card);
     }
     .login-header {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .login-header h1 {
-      margin: 6px 0 4px;
+      margin: 8px 0 4px;
       font-size: 1.65rem;
       color: var(--lagoon-deep);
+    }
+    .avatar-preview {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      background: linear-gradient(135deg, #0E7490, #0284C7);
+      border: 3px solid #F59E0B;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(14, 116, 144, 0.25);
     }
     .form-group { margin-bottom: 18px; }
     .form-group label {
@@ -261,15 +297,15 @@
       width: 52px;
       height: 56px;
       border-radius: 14px;
-      border: 2px solid var(--lagoon-deep);
-      background: #FFFFFF;
+      border: 2px solid #B45309;
+      background: linear-gradient(180deg, #FFFDF9 0%, #FEF3C7 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.6rem;
       font-weight: 800;
-      color: var(--lagoon-deep);
-      box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+      color: #78350F;
+      box-shadow: inset 0 2px 5px rgba(120, 53, 15, 0.12);
     }
     .pin-pad {
       display: grid;
@@ -281,9 +317,9 @@
     .pin-pad button {
       min-height: 52px;
       font-size: 1.28rem;
-      background: #F8FAFC;
-      border: 2px solid #CBD5E1;
-      box-shadow: 0 3px 0 #CBD5E1;
+      background: #FAF6EE;
+      border: 2px solid #D2C09E;
+      box-shadow: 0 3px 0 #BFA980;
       color: var(--ink-dark);
     }
     .pin-pad button:hover {
@@ -301,10 +337,10 @@
     }
     .remember-row input { width: 18px; height: 18px; accent-color: var(--lagoon-deep); }
 
-    /* Bandeau "Cap fixé par ton professeur" + Carte */
+    /* Bandeau "Cap fixé par ton professeur" + Carte Maritime */
     .mission-banner {
       background: linear-gradient(135deg, #FFFDF9 0%, #FEF3C7 100%);
-      border: 2px solid #F59E0B;
+      border: 2px solid #D97706;
       border-radius: var(--radius-lg);
       padding: 14px 18px;
       margin-bottom: 14px;
@@ -313,19 +349,21 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      box-shadow: var(--shadow-soft);
+      box-shadow: var(--shadow-card);
     }
     .map-wrapper {
-      background: radial-gradient(circle at 50% 45%, #E0F7FA 0%, #BAE6FD 55%, #7DD3FC 100%);
-      border: 4px solid #8C6D46;
+      background: radial-gradient(circle at 50% 45%, #D9F5FA 0%, #A5E4F7 52%, #67C5E8 100%);
+      border: 5px solid #78552B;
+      outline: 2px solid #D97706;
+      outline-offset: -9px;
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-soft);
+      box-shadow: 0 14px 34px rgba(19, 42, 62, 0.16);
       overflow-x: auto;
       position: relative;
     }
     .archipelago-svg {
       width: 100%;
-      min-width: 840px;
+      min-width: 860px;
       height: auto;
       display: block;
       user-select: none;
@@ -334,31 +372,41 @@
     /* Animations SVG de la carte */
     @keyframes waveDrift {
       0%, 100% { transform: translateX(0px); }
-      50%      { transform: translateX(14px); }
+      50%      { transform: translateX(16px); }
     }
     @keyframes fogFloat {
-      0%, 100% { transform: translate(0px, 0px); opacity: 0.86; }
-      50%      { transform: translate(5px, -3px); opacity: 0.72; }
+      0%, 100% { transform: translate(0px, 0px); opacity: 0.9; }
+      50%      { transform: translate(6px, -3px); opacity: 0.74; }
     }
     @keyframes shipBob {
       0%, 100% { transform: translateY(0px) rotate(-2deg); }
-      50%      { transform: translateY(-4px) rotate(2deg); }
+      50%      { transform: translateY(-4px) rotate(2.5deg); }
     }
-    @keyframes beamPulse {
-      0%, 100% { opacity: 0.35; }
-      50%      { opacity: 0.72; }
+    @keyframes beamSweep {
+      0%, 100% { opacity: 0.32; transform: rotate(-6deg); }
+      50%      { opacity: 0.75; transform: rotate(8deg); }
     }
     @keyframes routeDash {
       to { stroke-dashoffset: -32; }
     }
-    .svg-wave { animation: waveDrift 6s ease-in-out infinite; }
-    .svg-fog  { animation: fogFloat 5s ease-in-out infinite; }
-    .svg-ship { animation: shipBob 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-    .svg-beam { animation: beamPulse 2.8s ease-in-out infinite; }
-    .svg-route-active { animation: routeDash 1.8s linear infinite; }
+    @keyframes compassNeedle {
+      0%, 100% { transform: rotate(-4deg); }
+      50%      { transform: rotate(5deg); }
+    }
+    @keyframes gullSoar {
+      0%, 100% { transform: translate(0, 0); }
+      50%      { transform: translate(12px, -5px); }
+    }
+    .svg-wave { animation: waveDrift 6.5s ease-in-out infinite; }
+    .svg-fog  { animation: fogFloat 5.2s ease-in-out infinite; }
+    .svg-ship { animation: shipBob 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .svg-beam { animation: beamSweep 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+    .svg-route-active { animation: routeDash 1.6s linear infinite; }
+    .svg-needle { animation: compassNeedle 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .svg-gull { animation: gullSoar 5.5s ease-in-out infinite; }
 
     .island-node { cursor: pointer; transition: transform 0.16s ease; }
-    .island-node:hover .island-body { filter: brightness(1.07); }
+    .island-node:hover .island-land { filter: brightness(1.08); }
     .island-node.locked { cursor: not-allowed; }
 
     .map-legend {
@@ -379,14 +427,15 @@
       border: 1px solid var(--parchment-border);
     }
 
-    /* Vue détail d'une île (4 pontons + Énigme du Pirate) */
+    /* Vue détail d'une île (Parcours d'escale + Parchemin Pirate) */
     .island-header-card {
       background: var(--parchment-card);
       border: 2px solid var(--parchment-border);
+      border-left: 6px solid var(--lagoon-deep);
       border-radius: var(--radius-lg);
       padding: 20px;
       margin-bottom: 18px;
-      box-shadow: var(--shadow-soft);
+      box-shadow: var(--shadow-card);
     }
     .stages-grid {
       display: grid;
@@ -402,15 +451,31 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 14px;
-      box-shadow: var(--shadow-soft);
+      box-shadow: var(--shadow-card);
+      position: relative;
     }
     .stage-card.validated {
       border-color: var(--success-border);
-      background: #F0FDF4;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0FDF4 100%);
     }
     .stage-card.pirate-card {
-      border-color: #D97706;
-      background: linear-gradient(180deg, #FFFDF9 0%, #FEF3C7 100%);
+      border: 2px dashed #B45309;
+      background: radial-gradient(circle at top right, #FEF3C7 0%, #FDE68A 100%);
+    }
+    .wax-seal {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #EF4444, #991B1B);
+      color: #FEF3C7;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 6px rgba(153, 27, 27, 0.35);
     }
     .stage-card.locked {
       opacity: 0.65;
@@ -430,7 +495,7 @@
       color: var(--success-text);
     }
 
-    /* Vue Questionnaire / Défi */
+    /* Vue Questionnaire / Défi (Horizon navire -> phare + Tampon Journal de bord) */
     .quiz-progress-bar {
       background: var(--parchment-card);
       border: 2px solid var(--parchment-border);
@@ -441,13 +506,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      box-shadow: var(--shadow-soft);
+      box-shadow: var(--shadow-card);
     }
     .horizon-track {
       flex: 1;
       min-width: 170px;
-      height: 16px;
-      background: #E0F2FE;
+      height: 18px;
+      background: linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 100%);
       border: 1px solid #7DD3FC;
       border-radius: 999px;
       position: relative;
@@ -461,20 +526,27 @@
     }
     .horizon-boat {
       position: absolute;
-      top: -9px;
+      top: -10px;
       transform: translateX(-50%);
-      font-size: 1.25rem;
+      font-size: 1.3rem;
       transition: left 0.35s ease;
+      pointer-events: none;
+    }
+    .horizon-goal {
+      position: absolute;
+      right: -4px;
+      top: -10px;
+      font-size: 1.15rem;
       pointer-events: none;
     }
 
     .question-card {
-      background: var(--parchment-card);
+      background: #FFFDF9;
       border: 2px solid var(--parchment-border);
       border-radius: var(--radius-lg);
       padding: 22px;
       margin-top: 14px;
-      box-shadow: var(--shadow-soft);
+      box-shadow: var(--shadow-card);
     }
     @keyframes shakeWrong {
       0%, 100% { transform: translateX(0); }
@@ -575,7 +647,7 @@
     .choice-btn.correct-highlight { border-color: var(--success-border); background: var(--success-bg); color: var(--success-text); }
     .choice-btn.wrong-highlight { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger-text); }
 
-    /* Coup de pouce & Journal de bord */
+    /* Coup de pouce & Journal de bord avec Tampon d'encre */
     .hint-box {
       margin-top: 14px;
       background: var(--gold-light);
@@ -593,13 +665,31 @@
       padding: 18px 20px;
       border: 2px solid;
       display: none;
+      position: relative;
     }
     .logbook-feedback.visible { display: block; }
     .logbook-feedback.is-correct { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
     .logbook-feedback.is-wrong { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
-    .logbook-title { font-size: 1.12rem; font-weight: 800; margin-bottom: 8px; }
+    .ink-stamp {
+      display: inline-block;
+      padding: 3px 10px;
+      border: 2.5px solid currentColor;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transform: rotate(-3deg);
+      margin-right: 8px;
+      animation: stampSlam 0.25s ease-out;
+    }
+    @keyframes stampSlam {
+      from { transform: scale(1.6) rotate(-8deg); opacity: 0; }
+      to   { transform: scale(1) rotate(-3deg); opacity: 1; }
+    }
+    .logbook-title { font-size: 1.08rem; font-weight: 800; margin-bottom: 8px; }
     .method-box {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       color: var(--ink-dark);
       border-left: 5px solid var(--lagoon-deep);
       padding: 12px 14px;
@@ -608,11 +698,11 @@
       font-size: 0.96rem;
     }
 
-    /* Tiroir / Modale Fiche Méthode (Autonomie maison) */
+    /* Modales (Fiche Méthode & Carnet du Capitaine) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(19, 42, 62, 0.55);
+      background: rgba(19, 42, 62, 0.58);
       z-index: 90;
       display: none;
       align-items: center;
@@ -629,7 +719,7 @@
       max-height: 85vh;
       overflow-y: auto;
       padding: 24px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      box-shadow: 0 22px 45px rgba(0,0,0,0.28);
     }
 
     /* Bilan fin d'étape + Confettis dorés */
@@ -641,9 +731,7 @@
       border-radius: var(--radius-lg);
       padding: 28px;
       text-align: center;
-      box-shadow: var(--shadow-soft);
-      position: relative;
-      overflow: hidden;
+      box-shadow: var(--shadow-card);
     }
     .score-circle {
       width: 126px;
@@ -702,7 +790,12 @@
   <!-- BARRE SUPÉRIEURE -->
   <header class="topbar">
     <div class="brand">
-      <span>🧭 L'Archipel des Savoirs</span>
+      <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+        <circle cx="18" cy="18" r="16" fill="#FFFDF8" stroke="#F59E0B" stroke-width="2.5"/>
+        <polygon points="18,4 22,15 32,18 22,21 18,32 14,21 4,18 14,15" fill="#0E7490"/>
+        <polygon points="18,4 22,15 18,18" fill="#F59E0B"/>
+      </svg>
+      <span>L'Archipel des Savoirs</span>
       <span class="brand-badge">6ème</span>
     </div>
     <div class="topbar-controls">
@@ -711,13 +804,14 @@
         <span class="sync-dot" id="syncDot"></span>
         <span id="syncText">Synchronisé ✓</span>
       </span>
-      <span class="pill-stat" id="playerPill" style="display:none;">
-        ⛵ <strong id="playerNameDisplay"></strong>
+      <button type="button" class="pill-stat pill-captain" id="playerPill" style="display:none;" onclick="App.openLogbookModal()" title="Ouvrir mon Carnet de Bord">
+        <span class="rank-tag" id="playerRankDisplay">Mousse</span>
+        <strong id="playerNameDisplay"></strong>
         &nbsp;·&nbsp; ⭐ <strong id="playerStarsDisplay">0</strong>
         &nbsp;·&nbsp; ⚡ <strong id="playerFastDisplay">0</strong>
         &nbsp;·&nbsp; 🏴‍☠️ <strong id="playerDoublonsDisplay">0</strong>
-      </span>
-      <button type="button" class="btn-topbar" id="btnLogout" style="display:none;" onclick="App.logout()">Déconnexion</button>
+      </button>
+      <button type="button" class="btn-topbar" id="btnLogout" style="display:none;" onclick="App.logout()">Quitter</button>
     </div>
   </header>
 
@@ -727,20 +821,20 @@
     <section id="viewLogin" class="view active">
       <div class="login-card">
         <div class="login-header">
-          <div style="font-size: 2.5rem;">⛵🗺️</div>
-          <h1>Cap sur l'Archipel !</h1>
-          <p style="color: var(--ink-muted); margin: 0;">Sélectionne ton prénom et saisis ton code secret à 4 chiffres.</p>
+          <div id="loginAvatar" class="avatar-preview">🧭</div>
+          <h1>Carnet d'Explorateur</h1>
+          <p style="color: var(--ink-muted); margin: 0;">Sélectionne ton prénom et déverrouille ton carnet avec ton code à 4 chiffres.</p>
         </div>
 
         <div class="form-group">
-          <label for="studentSelect">1. Ton prénom :</label>
+          <label for="studentSelect">1. Ton prénom dans l'équipage :</label>
           <select id="studentSelect" class="student-select" onchange="App.onSelectStudent()">
             <option value="">-- Chargement de l'équipage... --</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label id="pinLabel">2. Ton code PIN à 4 chiffres :</label>
+          <label id="pinLabel">2. Ton code secret à 4 chiffres :</label>
           <div class="pin-display" id="pinDisplay">
             <div class="pin-dot">•</div>
             <div class="pin-dot">•</div>
@@ -759,7 +853,7 @@
             <button type="button" onclick="App.pressPin('9')">9</button>
             <button type="button" class="del" onclick="App.clearPin()">Effacer</button>
             <button type="button" onclick="App.pressPin('0')">0</button>
-            <button type="button" class="btn-primary" onclick="App.submitLogin()">OK ✓</button>
+            <button type="button" class="btn-primary" onclick="App.submitLogin()">Ouvrir ✓</button>
           </div>
           <label class="remember-row">
             <input type="checkbox" id="rememberMeCheck" checked />
@@ -771,17 +865,16 @@
       </div>
     </section>
 
-    <!-- VUE 2 : CARTE DE L'ARCHIPEL (19 ÎLES) -->
+    <!-- VUE 2 : CARTE DE L'ARCHIPEL (19 ÎLES & 4 BIOMES) -->
     <section id="viewMap" class="view">
-      <!-- Bandeau "Cap fixé par ton professeur" -->
       <div class="mission-banner" id="missionBanner">
         <div>
-          <div style="font-size:0.84rem; font-weight:800; color:#B45309; text-transform:uppercase;">🧭 Cap fixé par ton professeur</div>
+          <div style="font-size:0.82rem; font-weight:800; color:#B45309; text-transform:uppercase; letter-spacing:0.04em;">🧭 Cap fixé par ton professeur</div>
           <div id="missionSummaryText" style="font-size:1.05rem; font-weight:700; color:var(--ink-dark);">Chargement de ta feuille de route...</div>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn-gold" id="btnResumeMission" onclick="App.resumeNextMission()">Reprendre ma route →</button>
-          <button type="button" class="btn-outline" onclick="App.refreshPilotage(true)">🔄 Actualiser la carte</button>
+          <button type="button" class="btn-outline" onclick="App.refreshPilotage(true)">🔄 Actualiser</button>
         </div>
       </div>
 
@@ -791,13 +884,13 @@
 
       <div class="map-legend">
         <span class="legend-item">🔒 Île dans la brume (fermée)</span>
-        <span class="legend-item">🏝️ Île ouverte (0/4 à 3/4 pontons)</span>
-        <span class="legend-item">🏮 Phare allumé (île terminée 4/4)</span>
+        <span class="legend-item">🏮 4 lanternes sur le ponton (1 par étape validée)</span>
+        <span class="legend-item">🗼 Phare allumé (île terminée 4/4)</span>
         <span class="legend-item">🏴‍☠️ Sceau du Pirate (défi bonus résolu)</span>
       </div>
     </section>
 
-    <!-- VUE 3 : PONTONS D'UNE ÎLE (4 ÉTAPES + ÉNIGME DU PIRATE) -->
+    <!-- VUE 3 : PONTONS D'UNE ÎLE (4 ÉTAPES + PARCHEMIN PIRATE) -->
     <section id="viewIsland" class="view">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-bottom:14px;">
         <button type="button" class="btn-outline" onclick="App.showMap()">← Retour à la carte</button>
@@ -828,6 +921,7 @@
         <div class="horizon-track">
           <div class="horizon-fill" id="quizProgressFill" style="width:0%"></div>
           <div class="horizon-boat" id="quizHorizonBoat" style="left:0%">⛵</div>
+          <div class="horizon-goal">🗼</div>
         </div>
         <div style="font-weight:700;" id="quizCounter">Question 1 / 6</div>
         <div id="quizTimerBadge" style="font-weight:800; padding:4px 12px; border-radius:999px; background:#E0F2FE; color:#0C4A6E; border:2px solid #0284C7; font-size:0.94rem;">⏱ 08:00</div>
@@ -895,6 +989,17 @@
     </div>
   </div>
 
+  <!-- MODALE CARNET DU CAPITAINE (Grades & Récompenses) -->
+  <div class="modal-backdrop" id="logbookModalBackdrop" onclick="if(event.target===this) App.closeLogbookModal()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:2px solid var(--parchment-border); padding-bottom:10px; margin-bottom:14px;">
+        <h3 style="margin:0; color:var(--lagoon-deep);">🎖️ Carnet de Bord du Capitaine</h3>
+        <button type="button" class="btn-outline" style="min-height:40px; padding:4px 12px;" onclick="App.closeLogbookModal()">Fermer ✕</button>
+      </div>
+      <div id="logbookModalBody" style="font-size:0.98rem;"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -911,25 +1016,25 @@
 
     // Métadonnées des 19 îles de la progression annuelle 6ème (BO + Monka + Sésamath)
     window.ISLANDS_META = [
-      { id: 1,  period: "Période 1", title: "Nombres entiers et décimaux (1/2)", short: "1. Décimaux (1/2)", x: 115, y: 630, desc: "Grands nombres, rang des chiffres, dixièmes/centièmes/millièmes, écritures mixtes et fractions décimales." },
-      { id: 2,  period: "Période 1", title: "Droites, segments et médiatrices", short: "2. Droites & Médiatrices", x: 255, y: 545, desc: "Notations [AB], (AB), [AB), appartenance ∈/∉, parallèles, perpendiculaires et médiatrice." },
-      { id: 3,  period: "Période 1", title: "Opérations (+, −, ×) et ordres de grandeur", short: "3. Opérations", x: 155, y: 410, desc: "Vocabulaire opératoire, priorités avec parenthèses, calcul posé et contrôle par ordre de grandeur." },
-      { id: 4,  period: "Période 1", title: "Distances, cercles et disques", short: "4. Cercles & Disques", x: 325, y: 360, desc: "Centre, rayon, diamètre, corde, distinction cercle/disque et ensembles de points." },
-      { id: 5,  period: "Période 2", title: "Les angles et la bissectrice", short: "5. Angles", x: 215, y: 215, desc: "Nature des angles, mesure au rapporteur, bissectrice, angles supplémentaires et opposés." },
-      { id: 6,  period: "Période 2", title: "Nombres entiers et décimaux (2/2)", short: "6. Décimaux (2/2)", x: 395, y: 155, desc: "Demi-droite graduée, comparaison, encadrement, intercalation et arrondis." },
-      { id: 7,  period: "Période 2", title: "Division euclidienne, division décimale et durées", short: "7. Divisions & Durées", x: 545, y: 265, desc: "Critères de divisibilité, division euclidienne/décimale et conversions de durées." },
-      { id: 8,  period: "Période 2", title: "Quadrilatères particuliers", short: "8. Quadrilatères", x: 485, y: 445, desc: "Propriétés des côtés, angles et diagonales du rectangle, losange et carré." },
-      { id: 9,  period: "Période 3", title: "Les fractions (1/2) : partage et repérage", short: "9. Fractions (1/2)", x: 435, y: 625, desc: "Sens de la fraction, vocabulaire, placement sur une demi-droite graduée." },
-      { id: 10, period: "Période 3", title: "Les triangles et cercle circonscrit", short: "10. Triangles", x: 625, y: 640, desc: "Triangles particuliers, constructions, somme des angles (180°) et cercle circonscrit." },
-      { id: 11, period: "Période 3", title: "Proportionnalité et échelles", short: "11. Proportionnalité", x: 695, y: 480, desc: "Retour à l'unité, linéarité, tableaux et problèmes d'échelles." },
-      { id: 12, period: "Période 3", title: "Périmètres de polygones et du cercle", short: "12. Périmètres", x: 675, y: 310, desc: "Comparaison géométrique, périmètre d'un polygone et longueur d'un cercle." },
-      { id: 13, period: "Période 4", title: "Symétrie axiale", short: "13. Symétrie axiale", x: 645, y: 135, desc: "Construction du symétrique sur quadrillage et sur papier uni, conservation." },
-      { id: 14, period: "Période 4", title: "Les fractions (2/2) : opérations", short: "14. Fractions (2/2)", x: 835, y: 165, desc: "Fractions égales, addition de fractions et prendre une fraction d'une quantité." },
-      { id: 15, period: "Période 4", title: "Pourcentages", short: "15. Pourcentages", x: 865, y: 335, desc: "Lien avec la proportionnalité et calcul de pourcentages usuels." },
-      { id: 16, period: "Période 4", title: "Aires de figures usuelles", short: "16. Aires", x: 875, y: 500, desc: "Distinction aire/périmètre, carré, rectangle et triangle rectangle." },
-      { id: 17, period: "Période 5", title: "Organisation et gestion de données", short: "17. Données & Graphiques", x: 845, y: 650, desc: "Tableaux à double entrée, diagrammes en bâtons et circulaires." },
-      { id: 18, period: "Période 5", title: "Initiation aux probabilités", short: "18. Probabilités", x: 1045, y: 560, desc: "Échelle des probabilités entre 0 et 1, équiprobabilité et expériences aléatoires." },
-      { id: 19, period: "Période 5", title: "Solides, volumes et repérage", short: "19. Solides & Volumes", x: 1065, y: 240, desc: "Cube, pavé droit, patrons, empilement en cm³ et repérage algorithmique." }
+      { id: 1,  period: "Période 1", biome: 1, title: "Nombres entiers et décimaux (1/2)", short: "1. Décimaux (1/2)", x: 115, y: 630, desc: "Grands nombres, rang des chiffres, dixièmes/centièmes/millièmes, écritures mixtes et fractions décimales." },
+      { id: 2,  period: "Période 1", biome: 1, title: "Droites, segments et médiatrices", short: "2. Droites & Médiatrices", x: 255, y: 545, desc: "Notations [AB], (AB), [AB), appartenance ∈/∉, parallèles, perpendiculaires et médiatrice." },
+      { id: 3,  period: "Période 1", biome: 1, title: "Opérations (+, −, ×) et ordres de grandeur", short: "3. Opérations", x: 155, y: 410, desc: "Vocabulaire opératoire, priorités avec parenthèses, calcul posé et contrôle par ordre de grandeur." },
+      { id: 4,  period: "Période 1", biome: 1, title: "Distances, cercles et disques", short: "4. Cercles & Disques", x: 325, y: 360, desc: "Centre, rayon, diamètre, corde, distinction cercle/disque et ensembles de points." },
+      { id: 5,  period: "Période 2", biome: 2, title: "Les angles et la bissectrice", short: "5. Angles", x: 215, y: 215, desc: "Nature des angles, mesure au rapporteur, bissectrice, angles supplémentaires et opposés." },
+      { id: 6,  period: "Période 2", biome: 2, title: "Nombres entiers et décimaux (2/2)", short: "6. Décimaux (2/2)", x: 395, y: 155, desc: "Demi-droite graduée, comparaison, encadrement, intercalation et arrondis." },
+      { id: 7,  period: "Période 2", biome: 2, title: "Division euclidienne, division décimale et durées", short: "7. Divisions & Durées", x: 545, y: 265, desc: "Critères de divisibilité, division euclidienne/décimale et conversions de durées." },
+      { id: 8,  period: "Période 2", biome: 2, title: "Quadrilatères particuliers", short: "8. Quadrilatères", x: 485, y: 445, desc: "Propriétés des côtés, angles et diagonales du rectangle, losange et carré." },
+      { id: 9,  period: "Période 3", biome: 3, title: "Les fractions (1/2) : partage et repérage", short: "9. Fractions (1/2)", x: 435, y: 625, desc: "Sens de la fraction, vocabulaire, placement sur une demi-droite graduée." },
+      { id: 10, period: "Période 3", biome: 3, title: "Les triangles et cercle circonscrit", short: "10. Triangles", x: 625, y: 640, desc: "Triangles particuliers, constructions, somme des angles (180°) et cercle circonscrit." },
+      { id: 11, period: "Période 3", biome: 3, title: "Proportionnalité et échelles", short: "11. Proportionnalité", x: 695, y: 480, desc: "Retour à l'unité, linéarité, tableaux et problèmes d'échelles." },
+      { id: 12, period: "Période 3", biome: 3, title: "Périmètres de polygones et du cercle", short: "12. Périmètres", x: 675, y: 310, desc: "Comparaison géométrique, périmètre d'un polygone et longueur d'un cercle." },
+      { id: 13, period: "Période 4", biome: 4, title: "Symétrie axiale", short: "13. Symétrie axiale", x: 645, y: 135, desc: "Construction du symétrique sur quadrillage et sur papier uni, conservation." },
+      { id: 14, period: "Période 4", biome: 4, title: "Les fractions (2/2) : opérations", short: "14. Fractions (2/2)", x: 835, y: 165, desc: "Fractions égales, addition de fractions et prendre une fraction d'une quantité." },
+      { id: 15, period: "Période 4", biome: 4, title: "Pourcentages", short: "15. Pourcentages", x: 865, y: 335, desc: "Lien avec la proportionnalité et calcul de pourcentages usuels." },
+      { id: 16, period: "Période 4", biome: 4, title: "Aires de figures usuelles", short: "16. Aires", x: 875, y: 500, desc: "Distinction aire/périmètre, carré, rectangle et triangle rectangle." },
+      { id: 17, period: "Période 5", biome: 4, title: "Organisation et gestion de données", short: "17. Données & Graphiques", x: 845, y: 650, desc: "Tableaux à double entrée, diagrammes en bâtons et circulaires." },
+      { id: 18, period: "Période 5", biome: 4, title: "Initiation aux probabilités", short: "18. Probabilités", x: 1045, y: 560, desc: "Échelle des probabilités entre 0 et 1, équiprobabilité et expériences aléatoires." },
+      { id: 19, period: "Période 5", biome: 4, title: "Solides, volumes et repérage", short: "19. Solides & Volumes", x: 1065, y: 240, desc: "Cube, pavé droit, patrons, empilement en cm³ et repérage algorithmique." }
     ];
 
     /**
@@ -1043,7 +1148,6 @@
      * ========================================================================
      */
     window.SVGTools = {
-      // 1. Demi-droite graduée (statique & interactive anti-triche)
       numberLine(opts) {
         const min = opts.min ?? 0, max = opts.max ?? 10, step = opts.step ?? 1, subDiv = opts.subDiv ?? 1;
         const width = 620, height = 115, padL = 40, padR = 45;
@@ -1073,7 +1177,7 @@
         (opts.points || []).forEach(pt => {
           const px = padL + ((pt.val - min) / (max - min)) * usableW;
           const col = pt.color || '#DC2626';
-          svg += `<circle cx="${px}" cy="62" r="6" fill="${col}" stroke="#FFFFFF" stroke-width="2"/>`;
+          svg += `<circle cx="${px}" cy="62" r="6.5" fill="${col}" stroke="#FFFFFF" stroke-width="2.2"/>`;
           svg += `<text x="${px}" y="34" text-anchor="middle" font-family="Lexend, sans-serif" font-size="16" font-weight="800" fill="${col}">${pt.label}</text>`;
         });
 
@@ -1107,7 +1211,6 @@
         AudioFX.playTone(540, 0.05, 'sine');
       },
 
-      // 2. Tableau de numération (statique, indice ou glissement interactif)
       placeValueTable(opts = {}) {
         const headers = ['Centaines', 'Dizaines', 'Unités', 'Dixièmes', 'Centièmes', 'Millièmes'];
         const vals = opts.values || ['', '', '', '', '', ''];
@@ -1116,9 +1219,9 @@
 
         let svg = `<div style="width:100%; max-width:${w}px; text-align:center;">`;
         svg += `<svg id="pvTableSvg" viewBox="0 0 ${w} 108" width="100%" xmlns="http://www.w3.org/2000/svg">`;
-        svg += `<rect x="${startX}" y="6" width="${colW * 3}" height="24" rx="4" fill="#0E7490"/>`;
+        svg += `<rect x="${startX}" y="6" width="${colW * 3}" height="24" rx="5" fill="#0E7490"/>`;
         svg += `<text x="${startX + colW * 1.5}" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">PARTIE ENTIÈRE</text>`;
-        svg += `<rect x="${startX + colW * 3 + 12}" y="6" width="${colW * 3}" height="24" rx="4" fill="#0369A1"/>`;
+        svg += `<rect x="${startX + colW * 3 + 12}" y="6" width="${colW * 3}" height="24" rx="5" fill="#0369A1"/>`;
         svg += `<text x="${startX + colW * 4.5 + 12}" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">PARTIE DÉCIMALE</text>`;
 
         for (let i = 0; i < 6; i++) {
@@ -1173,14 +1276,13 @@
         AudioFX.playTone(540, 0.05, 'sine');
       },
 
-      // 3. Figure géométrique paramétrable (avec support cliquable pour Acte I Énigme du Pirate)
       geometryFigure(opts) {
         const w = opts.width || 540, h = opts.height || 300;
         let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;" xmlns="http://www.w3.org/2000/svg">`;
 
         (opts.lines || []).forEach(l => {
           const dash = l.dashed ? `stroke-dasharray="7,5"` : '';
-          svg += `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" stroke="${l.color || '#1E293B'}" stroke-width="${l.width || 2.5}" ${dash}/>`;
+          svg += `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" stroke="${l.color || '#1E293B'}" stroke-width="${l.width || 2.5}" stroke-linecap="round" ${dash}/>`;
           if (l.label) {
             const lx = l.labelPos ? l.labelPos.x : l.x2 - 18;
             const ly = l.labelPos ? l.labelPos.y : l.y2 - 10;
@@ -1190,7 +1292,7 @@
 
         (opts.rays || []).forEach(r => {
           const col = r.color || '#0284C7';
-          svg += `<line x1="${r.x1}" y1="${r.y1}" x2="${r.x2}" y2="${r.y2}" stroke="${col}" stroke-width="2.6"/>`;
+          svg += `<line x1="${r.x1}" y1="${r.y1}" x2="${r.x2}" y2="${r.y2}" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>`;
           const ang = Math.atan2(r.y2 - r.y1, r.x2 - r.x1) + Math.PI / 2;
           const dx = Math.cos(ang) * 7, dy = Math.sin(ang) * 7;
           svg += `<line x1="${r.x1 - dx}" y1="${r.y1 - dy}" x2="${r.x1 + dx}" y2="${r.y1 + dy}" stroke="${col}" stroke-width="2.6"/>`;
@@ -1199,7 +1301,7 @@
         (opts.segments || []).forEach(s => {
           const col = s.color || '#132A3E';
           const dash = s.dashed ? `stroke-dasharray="6,5"` : '';
-          svg += `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${col}" stroke-width="${s.width || 2.6}" ${dash}/>`;
+          svg += `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${col}" stroke-width="${s.width || 2.6}" stroke-linecap="round" ${dash}/>`;
           const ang = Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
           const perp = ang + Math.PI / 2;
           const dx = Math.cos(perp) * 7, dy = Math.sin(perp) * 7;
@@ -1233,7 +1335,7 @@
           const p1x = ra.vx + u1x * size, p1y = ra.vy + u1y * size;
           const p2x = p1x + u2x * size,  p2y = p1y + u2y * size;
           const p3x = ra.vx + u2x * size, p3y = ra.vy + u2y * size;
-          svg += `<polygon points="${ra.vx},${ra.vy} ${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y}" fill="rgba(22,163,74,0.18)" stroke="${ra.color || '#16A34A'}" stroke-width="2"/>`;
+          svg += `<polygon points="${ra.vx},${ra.vy} ${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y}" fill="rgba(22,163,74,0.2)" stroke="${ra.color || '#16A34A'}" stroke-width="2"/>`;
         });
 
         (opts.points || []).forEach(p => {
@@ -1250,7 +1352,7 @@
             svg += `<text x="${p.x + (p.dx ?? 0)}" y="${p.y + (p.dy ?? -12)}" text-anchor="middle" font-family="Lexend, sans-serif" font-size="16" font-weight="800" fill="${col}">${p.label}</text>`;
           }
           if (p.clickableId) {
-            svg += `<circle class="geo-target-ring" cx="${p.x}" cy="${p.y}" r="16" fill="rgba(245,158,11,0.12)" stroke="#D97706" stroke-width="1.5" stroke-dasharray="3,2"
+            svg += `<circle class="geo-target-ring" cx="${p.x}" cy="${p.y}" r="17" fill="rgba(245,158,11,0.14)" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4,2"
               style="cursor:pointer" onclick="SVGTools._selectGeoTarget(this, '${p.clickableId}', '${p.label || p.clickableId}')"/>`;
           }
         });
@@ -1261,10 +1363,11 @@
 
       _selectGeoTarget(el, idVal, labelStr) {
         document.querySelectorAll('.geo-target-ring').forEach(r => {
-          r.setAttribute('fill', 'rgba(245,158,11,0.12)');
-          r.setAttribute('stroke-width', '1.5');
+          r.setAttribute('fill', 'rgba(245,158,11,0.14)');
+          r.setAttribute('stroke', '#D97706');
+          r.setAttribute('stroke-width', '1.8');
         });
-        el.setAttribute('fill', 'rgba(220,38,38,0.28)');
+        el.setAttribute('fill', 'rgba(220,38,38,0.3)');
         el.setAttribute('stroke', '#DC2626');
         el.setAttribute('stroke-width', '3');
         App._interactiveVal = idVal;
@@ -1276,7 +1379,6 @@
         AudioFX.playTone(620, 0.06, 'triangle');
       },
 
-      // 4. Rapporteur virtuel
       protractor(opts = {}) {
         const cx = 220, cy = 200, r = 170;
         const targetAngle = opts.angle ?? 60;
@@ -1301,7 +1403,6 @@
         return svg;
       },
 
-      // 5. Quadrillage interactif de symétrie axiale
       symmetryGrid(opts = {}) {
         const cols = opts.cols || 10, rows = opts.rows || 8, cell = 34;
         const axisCol = opts.axisCol || 5;
@@ -1337,7 +1438,6 @@
         }
       },
 
-      // 6. Diagramme statistique (bâtons)
       statChart(opts = {}) {
         const labels = opts.labels || ['A', 'B', 'C', 'D'];
         const values = opts.values || [4, 7, 5, 9];
@@ -1360,7 +1460,6 @@
         return svg;
       },
 
-      // 7. Empilement de cubes en perspective
       cubeStack(opts = {}) {
         const grid = opts.grid || [[2, 1], [1, 1]];
         const s = 26, ox = 200, oy = 140;
@@ -1406,7 +1505,6 @@
         this.loadLocalCache();
         this.fetchInitialData();
         this.setupKeyboardSupport();
-        // Auto-reconnexion si l'élève a coché "Rester connecté sur cet appareil"
         try {
           const remembered = localStorage.getItem('archipel_remembered_user');
           if (remembered) {
@@ -1492,9 +1590,11 @@
       onSelectStudent() {
         this.clearPin();
         const prenom = document.getElementById('studentSelect').value;
+        const avatar = document.getElementById('loginAvatar');
+        avatar.textContent = prenom ? prenom.trim().slice(0, 2).toUpperCase() : '🧭';
         const st = this.roster.find(s => s.prenom === prenom);
         const lbl = document.getElementById('pinLabel');
-        if (!st) lbl.textContent = '2. Ton code PIN à 4 chiffres :';
+        if (!st) lbl.textContent = '2. Ton code secret à 4 chiffres :';
         else if (!st.hasPin && !localStorage.getItem('archipel_pin_' + prenom)) {
           lbl.textContent = '2. Choisis un nouveau code PIN à 4 chiffres :';
         } else {
@@ -1643,6 +1743,15 @@
         this.updateHeaderStats();
       },
 
+      getNavalRank(stars) {
+        if (stars >= 76) return 'Amiral de l’Archipel';
+        if (stars >= 56) return 'Capitaine';
+        if (stars >= 36) return 'Lieutenant';
+        if (stars >= 20) return 'Timonier';
+        if (stars >= 8)  return 'Matelot';
+        return 'Mousse';
+      },
+
       computeStats() {
         let totalStars = 0, fastCount = 0, totalDoublons = 0;
         const completedIslands = [];
@@ -1668,6 +1777,8 @@
           totalStars,
           fastCount,
           totalDoublons,
+          rank: this.getNavalRank(totalStars),
+          completedIslands,
           ilesValideesStr: completedIslands.length ? '|' + completedIslands.join('|') + '|' : '',
           notionsARevoirStr: weakSkills.join(', ')
         };
@@ -1678,10 +1789,50 @@
         const stats = this.computeStats();
         document.getElementById('playerPill').style.display = 'inline-flex';
         document.getElementById('btnLogout').style.display = 'inline-flex';
+        document.getElementById('playerRankDisplay').textContent = stats.rank;
         document.getElementById('playerNameDisplay').textContent = this.currentUser.prenom;
         document.getElementById('playerStarsDisplay').textContent = stats.totalStars;
         document.getElementById('playerFastDisplay').textContent = stats.fastCount;
         document.getElementById('playerDoublonsDisplay').textContent = stats.totalDoublons;
+      },
+
+      openLogbookModal() {
+        if (!this.currentUser) return;
+        const stats = this.computeStats();
+        const pct = Math.round((stats.totalStars / 76) * 100);
+        document.getElementById('logbookModalBody').innerHTML = `
+          <div style="display:flex; align-items:center; gap:14px; background:#FEF3C7; padding:14px; border-radius:14px; border:2px solid #F59E0B; margin-bottom:14px;">
+            <div style="width:52px; height:52px; border-radius:50%; background:#0E7490; color:#FFF; font-weight:800; font-size:1.3rem; display:flex; align-items:center; justify-content:center;">
+              ${this.currentUser.prenom.slice(0, 2).toUpperCase()}
+            </div>
+            <div>
+              <div style="font-size:0.82rem; font-weight:800; color:#B45309; text-transform:uppercase;">Grade actuel</div>
+              <div style="font-size:1.25rem; font-weight:800; color:#132A3E;">${this.currentUser.prenom} — ${stats.rank}</div>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; text-align:center; margin-bottom:14px;">
+            <div style="background:#F8FAFC; padding:12px; border-radius:12px; border:1px solid #CBD5E1;">
+              <div style="font-size:1.4rem; font-weight:800; color:#0E7490;">⭐ ${stats.totalStars}/76</div>
+              <div style="font-size:0.82rem; color:#475569;">Pontons (${pct}%)</div>
+            </div>
+            <div style="background:#F8FAFC; padding:12px; border-radius:12px; border:1px solid #CBD5E1;">
+              <div style="font-size:1.4rem; font-weight:800; color:#D97706;">⚡ ${stats.fastCount}</div>
+              <div style="font-size:0.82rem; color:#475569;">Badges Éclair</div>
+            </div>
+            <div style="background:#F8FAFC; padding:12px; border-radius:12px; border:1px solid #CBD5E1;">
+              <div style="font-size:1.4rem; font-weight:800; color:#B45309;">🏴‍☠️ ${stats.totalDoublons}</div>
+              <div style="font-size:0.82rem; color:#475569;">Doublons d'or</div>
+            </div>
+          </div>
+          <p style="margin:0; font-size:0.92rem; color:#475569;">
+            <strong>Échelle des grades :</strong> Mousse (0–7 ⭐) → Matelot (8–19 ⭐) → Timonier (20–35 ⭐) → Lieutenant (36–55 ⭐) → Capitaine (56–75 ⭐) → Amiral (76 ⭐).
+          </p>
+        `;
+        document.getElementById('logbookModalBackdrop').classList.add('open');
+      },
+
+      closeLogbookModal() {
+        document.getElementById('logbookModalBackdrop').classList.remove('open');
       },
 
       onLoggedIn() {
@@ -1713,7 +1864,6 @@
       enqueueSync() {
         if (!this.currentUser) return;
         const stats = this.computeStats();
-        // Sauvegarde légère (< 4 Ko, aucun code SVG stocké)
         const payload = {
           action: 'sync',
           prenom: this.currentUser.prenom,
@@ -1797,7 +1947,7 @@
 
       /**
        * ====================================================================
-       * CARTE MARITIME ANIMÉE (19 ÎLES + BANDEAU DE MISSION)
+       * CARTE CARTOGRAPHIQUE DE PRESTIGE (19 ÎLES, 4 BIOMES, GALION, PHARES)
        * ====================================================================
        */
       showMap() {
@@ -1835,7 +1985,6 @@
       },
 
       renderMap() {
-        // Mise à jour du bandeau "Cap fixé par ton professeur"
         const openIds = window.ISLANDS_META.filter(m => this.pilotage[m.id]).map(m => m.id);
         const doneOpen = openIds.filter(id => this.getIslandProgress(id) === 4).length;
         const next = this.findNextMission();
@@ -1854,120 +2003,187 @@
         let html = `
           <defs>
             <radialGradient id="lagoonShallow" cx="50%" cy="50%" r="50%">
-              <stop offset="60%" stop-color="#67E8F9" stop-opacity="0.65"/>
+              <stop offset="55%" stop-color="#67E8F9" stop-opacity="0.72"/>
               <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
             </radialGradient>
-            <linearGradient id="islandLush" x1="0%" y1="0%" x2="100%" y2="100%">
+            <!-- Biome 1 : Lagons tropicaux (Période 1) -->
+            <linearGradient id="biome1Grad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#86EFAC"/>
               <stop offset="55%" stop-color="#22C55E"/>
               <stop offset="100%" stop-color="#15803D"/>
             </linearGradient>
+            <!-- Biome 2 : Archipel rocheux & falaises (Période 2) -->
+            <linearGradient id="biome2Grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#BEF264"/>
+              <stop offset="55%" stop-color="#65A30D"/>
+              <stop offset="100%" stop-color="#3F6212"/>
+            </linearGradient>
+            <!-- Biome 3 : Îles volcaniques émeraude (Période 3) -->
+            <linearGradient id="biome3Grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#6EE7B7"/>
+              <stop offset="55%" stop-color="#059669"/>
+              <stop offset="100%" stop-color="#065F46"/>
+            </linearGradient>
+            <!-- Biome 4 : Citadelles étoilées (Périodes 4-5) -->
+            <linearGradient id="biome4Grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#5EEAD4"/>
+              <stop offset="55%" stop-color="#0D9488"/>
+              <stop offset="100%" stop-color="#115E59"/>
+            </linearGradient>
+            <!-- Île terminée 4/4 : Terre dorée -->
             <linearGradient id="islandGold" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#FEF08A"/>
               <stop offset="50%" stop-color="#4ADE80"/>
               <stop offset="100%" stop-color="#D97706"/>
             </linearGradient>
             <filter id="fogCloud" x="-25%" y="-25%" width="150%" height="150%">
-              <feGaussianBlur stdDeviation="5"/>
+              <feGaussianBlur stdDeviation="5.5"/>
             </filter>
           </defs>
         `;
 
-        // Vagues animées & Rose des vents vectorielle
+        // Grille cartographique (méridiens et parallèles discrets)
+        html += `<g stroke="#0369A1" stroke-width="0.9" opacity="0.18">`;
+        for (let gx = 200; gx <= 1000; gx += 200) {
+          html += `<line x1="${gx}" y1="0" x2="${gx}" y2="760" stroke-dasharray="4,4"/>`;
+          html += `<text x="${gx + 4}" y="16" font-size="10" font-weight="700" fill="#0C4A6E">${(gx / 20 - 30)}°E</text>`;
+        }
+        for (let gy = 190; gy <= 570; gy += 190) {
+          html += `<line x1="0" y1="${gy}" x2="1200" y2="${gy}" stroke-dasharray="4,4"/>`;
+          html += `<text x="10" y="${gy - 4}" font-size="10" font-weight="700" fill="#0C4A6E">${(40 - gy / 19)}°N</text>`;
+        }
+        html += `</g>`;
+
+        // Vagues, baleine discrète & mouettes animées
         html += `
-          <g class="svg-wave" opacity="0.4" stroke="#0284C7" stroke-width="2.2" fill="none" stroke-linecap="round">
-            <path d="M 70 150 Q 95 140 120 150 T 170 150" />
+          <g class="svg-wave" opacity="0.42" stroke="#0284C7" stroke-width="2.2" fill="none" stroke-linecap="round">
+            <path d="M 70 165 Q 95 155 120 165 T 170 165" />
             <path d="M 940 95 Q 965 85 990 95 T 1040 95" />
             <path d="M 510 715 Q 535 705 560 715 T 610 715" />
             <path d="M 970 695 Q 995 685 1020 695 T 1070 695" />
             <path d="M 330 265 Q 355 255 380 265 T 430 265" />
+            <!-- Silhouette de baleine dans le grand sud -->
+            <path d="M 275 685 Q 295 670 318 685 Q 328 677 334 673 L 330 686 L 336 694 Q 326 691 318 688 Q 295 693 275 685 Z" fill="#0284C7" opacity="0.45" stroke="none"/>
           </g>
+          <g class="svg-gull" stroke="#132A3E" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.65">
+            <path d="M 185 485 Q 191 478 197 485 Q 203 478 209 485"/>
+            <path d="M 205 472 Q 210 466 215 472 Q 220 466 225 472"/>
+          </g>
+        `;
+
+        // Rose des vents ouvragée à 16 branches avec aiguille oscillante
+        html += `
           <g transform="translate(88, 88)">
-            <circle cx="0" cy="0" r="46" fill="#FFFDF9" stroke="#8C6D46" stroke-width="3"/>
-            <circle cx="0" cy="0" r="39" fill="none" stroke="#D6C5A3" stroke-width="1.2" stroke-dasharray="3,3"/>
-            <polygon points="0,-36 7,-7 36,0 7,7 0,36 -7,7 -36,0 -7,-7" fill="#0E7490"/>
-            <polygon points="0,-36 7,-7 0,0" fill="#F59E0B"/>
-            <text x="0" y="-49" text-anchor="middle" font-size="13" font-weight="800" fill="#132A3E">N</text>
-            <text x="0" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#132A3E">S</text>
-            <text x="55" y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#132A3E">E</text>
-            <text x="-55" y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#132A3E">O</text>
+            <circle cx="0" cy="0" r="48" fill="#FFFDF8" stroke="#78552B" stroke-width="3"/>
+            <circle cx="0" cy="0" r="41" fill="none" stroke="#D97706" stroke-width="1.4" stroke-dasharray="3,3"/>
+            <polygon points="-24,-24 -5,-5 0,0 -5,5 -24,24 -5,5 0,0 -5,-5" fill="#94A3B8" opacity="0.5"/>
+            <polygon points="24,-24 5,-5 0,0 5,5 24,24 5,5 0,0 5,-5" fill="#94A3B8" opacity="0.5"/>
+            <g class="svg-needle">
+              <polygon points="0,-38 7,-7 38,0 7,7 0,38 -7,7 -38,0 -7,-7" fill="#0E7490"/>
+              <polygon points="0,-38 7,-7 0,0" fill="#F59E0B"/>
+              <circle cx="0" cy="0" r="4.5" fill="#FFFDF8" stroke="#78552B" stroke-width="1.8"/>
+            </g>
+            <text x="0" y="-51" text-anchor="middle" font-size="13" font-weight="800" fill="#132A3E">N</text>
+            <text x="0" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="#132A3E">S</text>
+            <text x="56" y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#132A3E">E</text>
+            <text x="-56" y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#132A3E">O</text>
           </g>
         `;
 
         // Routes maritimes en courbes de Bézier (1 -> 19)
         for (let i = 0; i < window.ISLANDS_META.length - 1; i++) {
           const a = window.ISLANDS_META[i], b = window.ISLANDS_META[i + 1];
-          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 18;
+          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 20;
           const aDone = this.getIslandProgress(a.id) === 4;
           const col = aDone ? '#D97706' : '#0369A1';
-          const op = aDone ? '0.95' : '0.28';
+          const op = aDone ? '0.96' : '0.28';
           const cls = aDone ? 'svg-route-active' : '';
           html += `<path d="M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" fill="none"
-            stroke="${col}" stroke-width="${aDone ? 4 : 2.8}" stroke-dasharray="9,7" opacity="${op}" class="${cls}"/>`;
+            stroke="${col}" stroke-width="${aDone ? 4.2 : 2.8}" stroke-dasharray="9,7" opacity="${op}" class="${cls}"/>`;
         }
 
         const shipTarget = next ? next.island : window.ISLANDS_META[0];
 
-        // Rendu vectoriel des 19 îles
+        // Rendu organique des 19 îles avec 4 lanternes de ponton + phare + biome
         window.ISLANDS_META.forEach(isl => {
           const isOpen = Boolean(this.pilotage[isl.id]);
-          const hasContent = Boolean(window.ISLANDS_DATA[isl.id]);
           const progress = this.getIslandProgress(isl.id);
           const isCompleted = progress === 4;
           const pirateSolved = Number(this.currentUser?.pirate?.['p' + isl.id] || 0) > 0;
+          const landFill = isCompleted ? 'url(#islandGold)' : `url(#biome${isl.biome}Grad)`;
 
           html += `<g class="island-node ${isOpen ? '' : 'locked'}" transform="translate(${isl.x}, ${isl.y})" onclick="App.openIsland(${isl.id})">`;
-          // Halo bathymétrique + plage + végétation + ponton en bois
-          html += `<ellipse cx="0" cy="4" rx="58" ry="36" fill="url(#lagoonShallow)"/>`;
-          html += `<ellipse cx="0" cy="5" rx="45" ry="27" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>`;
-          html += `<ellipse class="island-body" cx="0" cy="0" rx="37" ry="21" fill="${isCompleted ? 'url(#islandGold)' : 'url(#islandLush)'}"/>`;
-          // Relief colline & ponton en bois
-          html += `<path d="M -16 2 Q -4 -14 10 2 Z" fill="#166534" opacity="0.45"/>`;
-          html += `<rect x="-32" y="8" width="12" height="5" rx="1" fill="#78350F"/>`;
+          // Halo bathymétrique + plage découpée + terre organique
+          html += `<ellipse cx="0" cy="4" rx="60" ry="37" fill="url(#lagoonShallow)"/>`;
+          html += `<path d="M -46,6 C -48,-14 -22,-24 2,-22 C 28,-20 48,-10 46,8 C 44,24 22,30 -2,29 C -26,28 -44,22 -46,6 Z" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>`;
+          html += `<path class="island-land" d="M -38,2 C -40,-12 -18,-20 2,-18 C 22,-16 38,-8 37,4 C 36,17 18,22 -2,21 C -22,20 -36,15 -38,2 Z" fill="${landFill}"/>`;
+
+          // Détails spécifiques au biome (colline/volcan/fortin/palmier)
+          if (isl.biome === 1) {
+            // Palmier vectoriel
+            html += `<path d="M -14 4 Q -11 -8 -8 -14" stroke="#78350F" stroke-width="2.4" fill="none"/>`;
+            html += `<path d="M -8 -14 Q -18 -17 -21 -11 M -8 -14 Q -2 -20 3 -13 M -8 -14 Q -13 -21 -6 -22" stroke="#15803D" stroke-width="2" fill="none"/>`;
+          } else if (isl.biome === 2) {
+            // Rocher / Fortin
+            html += `<polygon points="-18,3 -10,-13 2,-13 8,3" fill="#A8A29E" stroke="#57534E" stroke-width="1.2"/>`;
+          } else if (isl.biome === 3) {
+            // Volcan émeraude
+            html += `<polygon points="-20,4 -7,-15 3,-15 15,4" fill="#065F46"/>`;
+            html += `<ellipse cx="-2" cy="-15" rx="5" ry="2" fill="#F97316"/>`;
+          } else {
+            // Citadelle étoilée
+            html += `<polygon points="-14,4 -14,-11 -8,-16 -2,-11 -2,4" fill="#FEF3C7" stroke="#B45309" stroke-width="1.2"/>`;
+          }
+
+          // Ponton en bois avec 4 lanternes d'étape
+          html += `<rect x="-26" y="13" width="52" height="7" rx="2" fill="#78350F" stroke="#451A03" stroke-width="1"/>`;
+          for (let l = 1; l <= 4; l++) {
+            const lx = -27 + l * 10.8;
+            const lit = isOpen && progress >= l;
+            html += `<circle cx="${lx}" cy="16.5" r="3" fill="${lit ? '#FDE047' : '#334155'}" stroke="${lit ? '#D97706' : '#0F172A'}" stroke-width="1"/>`;
+          }
 
           if (!isOpen) {
-            html += `<ellipse class="svg-fog" cx="0" cy="0" rx="52" ry="33" fill="rgba(241,245,249,0.88)" filter="url(#fogCloud)"/>`;
-            html += `<g transform="translate(0, 2)">
-              <rect x="-10" y="-2" width="20" height="16" rx="4" fill="#475569"/>
+            html += `<ellipse class="svg-fog" cx="0" cy="0" rx="54" ry="34" fill="rgba(241,245,249,0.9)" filter="url(#fogCloud)"/>`;
+            html += `<g transform="translate(0, 1)">
+              <rect x="-10" y="-2" width="20" height="16" rx="4" fill="#475569" stroke="#1E293B" stroke-width="1.2"/>
               <path d="M -6 -2 V -7 A 6 6 0 0 1 6 -7 V -2" fill="none" stroke="#475569" stroke-width="3"/>
             </g>`;
           } else {
-            // Badge numéro
-            html += `<circle cx="-24" cy="-17" r="13" fill="#0E7490" stroke="#FFFFFF" stroke-width="2"/>`;
-            html += `<text x="-24" y="-12" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">${isl.id}</text>`;
+            // Médaillon numéro d'île
+            html += `<circle cx="-25" cy="-18" r="13" fill="#0E7490" stroke="#FFFDF8" stroke-width="2"/>`;
+            html += `<text x="-25" y="-13" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">${isl.id}</text>`;
 
-            // Phare vectoriel (avec faisceau lumineux animé si 4/4)
+            // Phare vectoriel rayé (faisceau tournant si 4/4)
             if (isCompleted) {
-              html += `<polygon class="svg-beam" points="16,-18 54,-38 54,4" fill="#FEF08A"/>`;
-              html += `<rect x="12" y="-18" width="8" height="18" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>`;
-              html += `<circle cx="16" cy="-20" r="4.5" fill="#F59E0B"/>`;
-            } else {
-              html += `<text x="15" y="-4" text-anchor="middle" font-size="18">${hasContent ? '🌴' : '🧭'}</text>`;
+              html += `<polygon class="svg-beam" points="18,-19 58,-38 58,2" fill="#FEF08A"/>`;
             }
+            html += `<rect x="13" y="-17" width="8" height="18" fill="#FFFFFF" stroke="#132A3E" stroke-width="1.2"/>`;
+            html += `<rect x="13" y="-12" width="8" height="5" fill="#DC2626"/>`;
+            html += `<circle cx="17" cy="-19" r="4.5" fill="${isCompleted ? '#F59E0B' : '#94A3B8'}" stroke="#132A3E" stroke-width="1"/>`;
 
             if (pirateSolved) {
-              html += `<circle cx="28" cy="-18" r="11" fill="#132A3E" stroke="#F59E0B" stroke-width="2"/>`;
-              html += `<text x="28" y="-14" text-anchor="middle" font-size="11">🏴‍☠️</text>`;
+              html += `<circle cx="31" cy="-18" r="11" fill="#132A3E" stroke="#F59E0B" stroke-width="2"/>`;
+              html += `<text x="31" y="-14" text-anchor="middle" font-size="11">🏴‍☠️</text>`;
             }
-
-            // Pastille avancement 0/4 .. 4/4
-            html += `<rect x="-24" y="13" width="48" height="19" rx="9" fill="${isCompleted ? '#15803D' : '#132A3E'}"/>`;
-            html += `<text x="0" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">${progress}/4</text>`;
           }
 
-          // Cartouche titre
-          html += `<rect x="-68" y="35" width="136" height="21" rx="7" fill="rgba(255,253,249,0.95)" stroke="#D6C5A3" stroke-width="1.2"/>`;
-          html += `<text x="0" y="49" text-anchor="middle" font-size="11" font-weight="700" fill="#132A3E">${isl.short}</text>`;
+          // Cartouche parchemin titre
+          html += `<rect x="-68" y="28" width="136" height="22" rx="7" fill="rgba(255,253,248,0.96)" stroke="#BFA980" stroke-width="1.4"/>`;
+          html += `<text x="0" y="43" text-anchor="middle" font-size="11" font-weight="700" fill="#132A3E">${isl.short}</text>`;
           html += `</g>`;
         });
 
-        // Voilier vectoriel animé sur l'île active
+        // Galion d'exploration vectoriel détaillé sur l'île active
         html += `
-          <g class="svg-ship" transform="translate(${shipTarget.x - 48}, ${shipTarget.y - 24})">
-            <path d="M -14 6 L 14 6 L 9 14 L -9 14 Z" fill="#78350F" stroke="#451A03" stroke-width="1.5"/>
-            <line x1="0" y1="6" x2="0" y2="-16" stroke="#451A03" stroke-width="2"/>
-            <polygon points="1,-15 14,3 1,3" fill="#FFFDF9" stroke="#CBD5E1" stroke-width="1"/>
-            <polygon points="-1,-12 -11,3 -1,3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+          <g class="svg-ship" transform="translate(${shipTarget.x - 52}, ${shipTarget.y - 24})">
+            <path d="M -22 16 Q -10 19 2 16 T 24 16" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.8"/>
+            <path d="M -18 5 L 18 5 L 12 15 L -12 15 Z" fill="#78350F" stroke="#451A03" stroke-width="1.6"/>
+            <line x1="-14" y1="8" x2="14" y2="8" stroke="#F59E0B" stroke-width="1.5"/>
+            <line x1="0" y1="5" x2="0" y2="-22" stroke="#451A03" stroke-width="2.2"/>
+            <path d="M 1 -20 Q 17 -10 15 3 L 1 3 Z" fill="#FFFDF8" stroke="#CBD5E1" stroke-width="1.2"/>
+            <path d="M -1 -16 Q -14 -8 -12 3 L -1 3 Z" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.2"/>
+            <polygon points="0,-22 9,-19 0,-16" fill="#DC2626"/>
           </g>
         `;
         svg.innerHTML = html;
@@ -1975,7 +2191,7 @@
 
       /**
        * ====================================================================
-       * FICHE MÉTHODE (AUTONOMIE MAISON) & VUE D'UNE ÎLE (5 ÉPREUVES)
+       * FICHE MÉTHODE & VUE D'UNE ÎLE (PARCOURS D'ESCALE + PARCHEMIN PIRATE)
        * ====================================================================
        */
       openMethodModal() {
@@ -1985,7 +2201,7 @@
         document.getElementById('methodModalTitle').textContent = `📖 Fiche Méthode — Île ${id} : ${meta?.title || ''}`;
         document.getElementById('methodModalBody').innerHTML = data?.methodSheet
           || `<p><strong>Objectifs du chapitre :</strong> ${meta?.desc || ''}</p>
-              <p><strong>Conseil de méthode :</strong> Pose toujours tes recherches, schémas et calculs intermédiaires sur ton <strong>ardoise</strong> ou ton cahier de brouillon avant de valider sur l'écran.</p>`;
+              <p><strong>Conseil de méthode :</strong> Pose toujours tes recherches, schémas et calculs intermédiaires sur ton <strong>ardoise</strong> ou ton cahier avant de valider.</p>`;
         document.getElementById('methodModalBackdrop').classList.add('open');
       },
 
@@ -2077,7 +2293,7 @@
           `;
         }).join('');
 
-        // Épreuve 5 facultative : L'Énigme du Pirate (2 actes : Carte -> Code)
+        // Épreuve 5 facultative : Parchemin scellé à la cire
         if (data.generateStage5) {
           const unlocked = Boolean(stgProgress[2]?.validated);
           const doub = Number(this.currentUser?.pirate?.['p' + id] || stgProgress[5]?.doublons || 0);
@@ -2085,13 +2301,14 @@
           const pirateCard = document.createElement('div');
           pirateCard.className = 'stage-card pirate-card' + (solved ? ' validated' : (!unlocked ? ' locked' : ''));
           pirateCard.innerHTML = `
+            <div class="wax-seal" title="Défi secret du Pirate">🏴‍☠️</div>
             <div>
-              <span class="stage-badge" style="background:#FEF3C7; color:#78350F;">🏴‍☠️ Bonus Facultatif · 2 Actes (3 essais/acte)</span>
-              <h3 style="margin:10px 0 6px; font-size:1.1rem;">Épreuve 5 — L'Énigme du Pirate</h3>
-              <p style="margin:0 0 10px; font-size:0.92rem; color:var(--ink-muted);">
+              <span class="stage-badge" style="background:#FFFDF8; color:#78350F; border:1px solid #D97706;">Bonus Facultatif · 2 Actes</span>
+              <h3 style="margin:10px 0 6px; font-size:1.1rem; color:#78350F;">Épreuve 5 — L'Énigme du Pirate</h3>
+              <p style="margin:0 0 10px; font-size:0.92rem; color:#451A03;">
                 ${data.pirateTitle || 'Acte I : localise le coffre sur la carte. Acte II : déchiffre le code secret.'}
               </p>
-              <div style="font-size:0.86rem; font-weight:700; color:${solved ? '#15803D' : '#78350F'};">
+              <div style="font-size:0.86rem; font-weight:800; color:${solved ? '#15803D' : '#78350F'};">
                 ${solved ? `✅ Trésor ouvert · 🪙 ${doub}/4 doublons d'or` : 'Non obligatoire pour passer à l’île suivante'}
               </div>
             </div>
@@ -2112,7 +2329,7 @@
        */
       Timer: {
         intervalId: null,
-        limitStage1Sec: 480, // 8 minutes
+        limitStage1Sec: 480,
 
         format(sec) {
           const s = Math.max(0, Math.floor(sec));
@@ -2130,7 +2347,7 @@
           this.intervalId = setInterval(() => {
             const cur = App.session;
             if (!cur || !document.getElementById('viewQuiz').classList.contains('active')) return;
-            if (cur.answeredCurrent) return; // Pause automatique pendant la lecture du Journal de bord
+            if (cur.answeredCurrent) return;
             cur.elapsedSec++;
             if (cur.stageNum === 1 && cur.elapsedSec >= this.limitStage1Sec && !cur.timeOver) {
               cur.timeOver = true;
@@ -2391,7 +2608,6 @@
       },
 
       buildKeypadHtml(mode) {
-        // Pavé contextuel adapté au type de réponse pour éviter la surcharge visuelle
         const digits = [
           { label: '7', val: '7' }, { label: '8', val: '8' }, { label: '9', val: '9' },
           { label: '4', val: '4' }, { label: '5', val: '5' }, { label: '6', val: '6' },
@@ -2511,7 +2727,6 @@
           return;
         }
 
-        // Frein doux au cliquage impulsif (< 4 s sur une mauvaise réponse)
         const elapsedOnQ = Date.now() - this._questionStartMs;
         if (!verdict.isCorrect && elapsedOnQ < 4000 && !this._fastClickWarned && s.stageNum !== 5) {
           this._fastClickWarned = true;
@@ -2519,10 +2734,9 @@
           return;
         }
 
-        // Gestion multi-essais pour l'Énigme du Pirate (Étape 5, 3 essais par acte)
         if (s.stageNum === 5) {
           if (verdict.isCorrect) {
-            const actReward = Math.max(1, q.attemptsLeft - 1); // 2 doublons au 1er essai, 1 sinon
+            const actReward = Math.max(1, q.attemptsLeft - 1);
             s.score++;
             s.doublons += actReward;
           } else {
@@ -2576,8 +2790,8 @@
         const fb = document.getElementById('logbookFeedback');
         fb.className = 'logbook-feedback visible ' + (verdict.isCorrect ? 'is-correct' : 'is-wrong');
         document.getElementById('logbookTitle').innerHTML = verdict.isCorrect
-          ? '✅ Excellent cap ! Réponse validée dans le Journal de bord'
-          : '🧭 Cap à corriger — Lis attentivement le Journal de bord';
+          ? `<span class="ink-stamp">Cap validé ✓</span> Excellent cap ! Réponse enregistrée`
+          : `<span class="ink-stamp">Cap à revoir 🧭</span> Lis attentivement le Journal de bord`;
         const displayAns = q.displayAnswer || (Array.isArray(q.answer) ? q.answer[0] : q.answer);
         document.getElementById('logbookAnswerLine').innerHTML = `Réponse attendue : <span class="math-inline">${displayAns}</span>`;
 
