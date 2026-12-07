@@ -907,107 +907,129 @@ window.ISLANDS_DATA[2] = {
   },
 
   // ==========================================================================
-  // ÉPREUVE 5 (BONUS) — L'ÉNIGME DU PIRATE EN 2 ACTES (Carte -> Code)
-  // Acte I : 3 essais sur carte interactive (12 bouées candidates)
-  // Acte II : 3 essais sur pavé numérique (code à 4 chiffres)
+  // ÉPREUVE 5 (BONUS) — L'ÉNIGME DU PIRATE EN 2 ACTES (Quadrillage 16 bouées)
   // ==========================================================================
   generateStage5() {
-    const [A, I, B, C] = GeoLabels.quad();
-    const d1 = MathFmt.randInt(5, 9);    // AI = d1 -> AB = 2*d1 (10 à 18)
-    const d2 = MathFmt.randInt(3, 8);    // BC = d2 -> AC = 2*d1 + d2 (13 à 26)
-    const d3 = MathFmt.randInt(12, 24);  // MA = d3 -> MB = d3 (12 à 24)
-    const ab = 2 * d1;
-    const ac = ab + d2;
-    const code = `${ac}${d3}`; // Code à 4 chiffres formé en accolant AC puis MB
+    const [R, S, T, U] = MathFmt.shuffle(['R', 'S', 'T', 'U', 'E', 'F', 'G', 'H']).slice(0, 4);
+    const d1 = MathFmt.randInt(5, 9);    // RI = d1 -> RS = 2*d1 (10 à 18)
+    const d2 = MathFmt.randInt(3, 8);    // SV = d2 -> RV = 2*d1 + d2 (13 à 26)
+    const d3 = MathFmt.randInt(12, 24);  // MR = d3 -> MS = d3 (12 à 24)
+    const rs = 2 * d1;
+    const rv = rs + d2;
+    const code = `${rv}${d3}`; // Code à 4 chiffres : RV suivi de MS
 
-    // Carte interactive avec 12 bouées candidates (B1 à B12)
-    // B4 est le seul point sur la médiatrice (m) dans le secteur Nord (au-dessus de (AB))
-    const isNorth = MathFmt.randInt(0, 1) === 0;
-    const sectorText = isNorth ? 'au <strong>Nord</strong> (au-dessus du chenal)' : 'au <strong>Sud</strong> (en dessous du chenal)';
-    const targetBuoy = isNorth ? 'B4' : 'B9';
+    // Quadrillage 8 colonnes (A..H, index 0..7) x 5 lignes (1..5, index 0..4)
+    const x0 = 64, y0 = 48, dx = 68, dy = 58;
+    const gx = (c) => x0 + c * dx;
+    const gy = (r) => y0 + r * dy;
 
-    const buoyMapSvg = SVGTools.geometryFigure({
-      width: 560, height: 290,
-      lines: [
-        { x1: 30, y1: 145, x2: 530, y2: 145, label: '(c)', labelPos: { x: 515, y: 132 } },
-        { x1: 280, y1: 15, x2: 280, y2: 275, label: '(m)', labelPos: { x: 294, y: 28 }, color: '#16A34A', dashed: true },
-        { x1: 160, y1: 15, x2: 160, y2: 275, color: '#CBD5E1', dashed: true },
-        { x1: 400, y1: 15, x2: 400, y2: 275, color: '#CBD5E1', dashed: true }
+    // R en B3 (c=1, r=2) et S en F3 (c=5, r=2) -> Médiatrice de [RS] = Colonne D (c=3)
+    const isSouth = MathFmt.randInt(0, 1) === 0;
+    const tRow = isSouth ? 1 : 3; // T en B2 (c=1, r=1) ou B4 (c=1, r=3)
+    const tGridName = isSouth ? 'B2' : 'B4';
+    const targetGridName = isSouth ? 'D4' : 'D2';
+
+    // 16 bouées candidates placées sur des nœuds du quadrillage (aucune droite pré-tracée !)
+    const rawBuoys = [
+      { c: 3, r: 3, grid: 'D4', isTarget: isSouth },
+      { c: 3, r: 1, grid: 'D2', isTarget: !isSouth },
+      { c: 3, r: 2, grid: 'D3', diag: `La bouée en D3 est bien le milieu de [${R}${S}], mais l'indice 2 précise qu'elle n'est pas alignée avec ${R} et ${S} !` },
+      { c: 3, r: 0, grid: 'D1', diag: `La bouée en D1 est bien sur la médiatrice de [${R}${S}], mais elle n'appartient pas à la demi-droite [${T}${U}) !` },
+      { c: 3, r: 4, grid: 'D5', diag: `La bouée en D5 est bien sur la médiatrice de [${R}${S}], mais elle n'appartient pas à la demi-droite [${T}${U}) !` },
+      { c: 4, r: isSouth ? 4 : 0, grid: isSouth ? 'E5' : 'E1', diag: `Cette bouée est bien sur la demi-droite [${T}${U}), mais elle est plus proche de ${S} que de ${R} (pas sur la médiatrice) !` },
+      { c: 0, r: isSouth ? 0 : 4, grid: isSouth ? 'A1' : 'A5', diag: `Piège ! Cette bouée est sur la droite (${T}${U}), mais du mauvais côté de l'origine ${T} : elle n'appartient pas à [${T}${U}).` },
+      { c: 2, r: 2, grid: 'C3', diag: `La bouée en C3 est le point ${U} lui-même (donc sur le segment [${T}${U}]), et elle n'est pas équidistante de ${R} et ${S}.` },
+      { c: 1, r: isSouth ? 3 : 1, grid: isSouth ? 'B4' : 'B2', diag: `Cette bouée n'est ni sur la médiatrice de [${R}${S}], ni sur la demi-droite [${T}${U}).` },
+      { c: 5, r: 1, grid: 'F2', diag: `Cette bouée est juste au-dessus du phare ${S} : elle n'est pas équidistante de ${R} et ${S}.` },
+      { c: 5, r: 3, grid: 'F4', diag: `Cette bouée est juste en dessous du phare ${S} : elle n'est pas équidistante de ${R} et ${S}.` },
+      { c: 2, r: 1, grid: 'C2', diag: `Cette bouée est plus proche de ${R} que de ${S} (colonne C au lieu de la colonne centrale D).` },
+      { c: 2, r: 3, grid: 'C4', diag: `Cette bouée est plus proche de ${R} que de ${S} (colonne C au lieu de la colonne centrale D).` },
+      { c: 4, r: 1, grid: 'E2', diag: `Cette bouée est plus proche de ${S} que de ${R} (colonne E au lieu de la colonne centrale D).` },
+      { c: 4, r: 3, grid: 'E4', diag: `Cette bouée est plus proche de ${S} que de ${R} (colonne E au lieu de la colonne centrale D).` },
+      { c: 6, r: 2, grid: 'G3', diag: `Cette bouée est alignée avec ${R} et ${S} à l'est de ${S}.` }
+    ];
+
+    const shuffledBuoys = MathFmt.shuffle(rawBuoys);
+    let targetBuoyId = '';
+    const buoyDiagMap = {};
+
+    const targets = shuffledBuoys.map((b, idx) => {
+      const bName = `B${idx + 1}`;
+      if (b.isTarget) targetBuoyId = bName;
+      else buoyDiagMap[bName] = b.diag;
+      return {
+        id: bName,
+        label: bName,
+        display: `Bouée ${bName} (case ${b.grid})`,
+        x: gx(b.c),
+        y: gy(b.r)
+      };
+    });
+
+    const mapSvg = SVGTools.treasureMap({
+      width: 600,
+      height: 340,
+      grid: { cols: 8, rows: 5, x0, y0, dx, dy, colLabels: ['A','B','C','D','E','F','G','H'], rowLabels: ['1','2','3','4','5'] },
+      landmarks: [
+        { x: gx(1), y: gy(2), label: R, color: '#0E7490' },
+        { x: gx(5), y: gy(2), label: S, color: '#0E7490' },
+        { x: gx(1), y: gy(tRow), label: T, color: '#7C3AED' },
+        { x: gx(2), y: gy(2), label: U, color: '#7C3AED' }
       ],
-      segments: [
-        { x1: 160, y1: 145, x2: 280, y2: 145, ticks: 1 },
-        { x1: 280, y1: 145, x2: 400, y2: 145, ticks: 1 }
-      ],
-      rightAngles: [{ vx: 280, vy: 145, ax: 325, ay: 145, bx: 280, by: 100 }],
-      points: [
-        // Phares A, B et milieu I
-        { x: 160, y: 145, label: A, style: 'tick', dx: -14, dy: 24 },
-        { x: 280, y: 145, label: I, style: 'tick', dx: -14, dy: 24 },
-        { x: 400, y: 145, label: B, style: 'tick', dx: 14, dy: 24 },
-        // 12 bouées candidates cliquables
-        { x: 85,  y: 65,  label: 'B1',  clickableId: 'B1',  dy: -16, color: '#0369A1' },
-        { x: 160, y: 60,  label: 'B2',  clickableId: 'B2',  dy: -16, color: '#0369A1' },
-        { x: 225, y: 95,  label: 'B3',  clickableId: 'B3',  dy: -16, color: '#0369A1' },
-        { x: 280, y: 58,  label: 'B4',  clickableId: 'B4',  dx: 22, dy: 5, color: '#0369A1' },
-        { x: 400, y: 62,  label: 'B5',  clickableId: 'B5',  dy: -16, color: '#0369A1' },
-        { x: 480, y: 80,  label: 'B6',  clickableId: 'B6',  dy: -16, color: '#0369A1' },
-        { x: 85,  y: 145, label: 'B7',  clickableId: 'B7',  dy: -16, color: '#0369A1' },
-        { x: 475, y: 145, label: 'B8',  clickableId: 'B8',  dy: -16, color: '#0369A1' },
-        { x: 280, y: 230, label: 'B9',  clickableId: 'B9',  dx: 22, dy: 5, color: '#0369A1' },
-        { x: 160, y: 230, label: 'B10', clickableId: 'B10', dy: 26, color: '#0369A1' },
-        { x: 400, y: 230, label: 'B11', clickableId: 'B11', dy: 26, color: '#0369A1' },
-        { x: 215, y: 205, label: 'B12', clickableId: 'B12', dy: 26, color: '#0369A1' }
-      ]
+      targets
     });
 
     return [
-      // ACTE I — LA CARTE (3 essais)
+      // ACTE I — LA CARTE (3 coups de pelle parmi 16 bouées sur quadrillage)
       {
-        id: `I2_PIR_ACT1_${targetBuoy}`,
+        id: `I2_PIR_ACT1_${targetBuoyId}`,
         skillId: 'I2_MEDIATRICE',
-        skillLabel: 'Énigme du Pirate · Acte I : Localiser la bouée du coffre sur la carte',
-        storyContext: '🏴‍☠️ <strong>Les Balises du Phare d’Euclide — Acte I : La Carte (3 essais) :</strong> Le coffre est immergé sous l’une des 12 bouées (<span class="math-inline">B1</span> à <span class="math-inline">B12</span>).',
-        prompt: `Analyse les 3 indices et <strong>clique sur la bonne bouée</strong> sur la carte :<br>
-          <strong>• Indice 1 :</strong> La bouée du coffre est <strong>équidistante</strong> des deux phares <strong>${A}</strong> et <strong>${B}</strong>.<br>
-          <strong>• Indice 2 :</strong> Elle n’est <strong>pas alignée</strong> avec ${A} et ${B}.<br>
-          <strong>• Indice 3 :</strong> Elle se situe ${sectorText}.`,
-        svgHtml: buoyMapSvg,
+        skillLabel: 'Énigme du Pirate · Acte I : Triangulation sur quadrillage (16 bouées)',
+        storyContext: '🏴‍☠️ <strong>Les Balises du Phare d’Euclide — Acte I : La Carte (3 coups de pelle) :</strong> Aucune droite n’est tracée ! Reproduis le quadrillage sur ton <strong>ardoise</strong> pour localiser la bouée du coffre.',
+        prompt: `Observe les 4 phares placés sur le quadrillage : <strong>${R}</strong> (en B3), <strong>${S}</strong> (en F3), <strong>${T}</strong> (en ${tGridName}) et <strong>${U}</strong> (en C3).<br>
+          <strong>Clique sur l'unique bouée</strong> (<span class="math-inline">B1</span> à <span class="math-inline">B16</span>) qui vérifie ces 3 conditions :<br>
+          <strong>• Condition 1 :</strong> Elle est <strong>équidistante</strong> de <strong>${R}</strong> et de <strong>${S}</strong>.<br>
+          <strong>• Condition 2 :</strong> Elle n’est <strong>pas alignée</strong> avec ${R} et ${S}.<br>
+          <strong>• Condition 3 :</strong> Elle appartient à la demi-droite <span class="math-inline">[${T}${U})</span> mais n’appartient pas au segment <span class="math-inline">[${T}${U}]</span>.`,
+        svgHtml: mapSvg,
         inputType: 'interactive',
-        answer: targetBuoy,
-        displayAnswer: `Bouée ${targetBuoy}`,
-        hint: `Tout point équidistant de ${A} et ${B} appartient à la médiatrice (m) de [${A}${B}] (la droite verte perpendiculaire à [${A}${B}] en son milieu ${I}).`,
+        answer: targetBuoyId,
+        displayAnswer: `Bouée ${targetBuoyId} (en ${targetGridName})`,
+        diagnoseTarget(clickedId) {
+          return buoyDiagMap[clickedId] || null;
+        },
+        hint: `Sur le quadrillage, ${R} est en B3 et ${S} est en F3 : leur milieu est en D3, donc la médiatrice de [${R}${S}] est toute la colonne verticale D !`,
         progressiveHints: [
-          `L'indice 1 place la bouée sur la droite verte <strong>(m)</strong> (médiatrice de [${A}${B}]). Les seules bouées sur (m) sont B4 et B9.`,
-          `La bouée située sur (m) ${sectorText} est la bouée <strong>${targetBuoy}</strong>. Clique dessus puis valide !`
+          `Les conditions 1 et 2 placent la bouée sur la <strong>colonne D</strong> (médiatrice de [${R}${S}]), en évitant D3. Trace maintenant la demi-droite [${T}${U}) qui part de ${T} (${tGridName}) et passe par ${U} (C3).`,
+          `En prolongeant la diagonale de ${T} (${tGridName}) vers ${U} (C3), tu croises la colonne D en <strong>${targetGridName}</strong> (bouée <strong>${targetBuoyId}</strong>). Clique dessus !`
         ],
-        explanation: `• Équidistante de ${A} et ${B} → la bouée appartient à la <strong>médiatrice (m)</strong> de [${A}${B}].<br>
-          • Située ${sectorText} → c’est la bouée <strong>${targetBuoy}</strong> !`
+        explanation: `• Équidistante de ${R} (B3) et ${S} (F3) → la bouée est sur la <strong>médiatrice de [${R}${S}]</strong> (la colonne verticale D).<br>
+          • Sur la demi-droite <span class="math-inline">[${T}${U})</span> passant par ${tGridName} puis C3 → elle croise la colonne D en <strong>${targetGridName}</strong>, soit la bouée <strong>${targetBuoyId}</strong> !`
       },
       // ACTE II — LE CODE DU COFFRE (3 essais)
       {
         id: `I2_PIR_ACT2_${code}`,
         skillId: 'I2_PRE_ALGEBRE_SEG',
-        skillLabel: 'Énigme du Pirate · Acte II : Calculer les deux distances du code',
-        storyContext: `💰 <strong>Les Balises du Phare d’Euclide — Acte II : La Serrure (3 essais) :</strong> Tu as remonté le coffre attaché à la bouée <strong>M (${targetBuoy})</strong> !`,
-        prompt: `Trace la situation sur ton <strong>ardoise</strong> et calcule les deux distances pour former le <strong>code à 4 chiffres</strong> (en accolant <span class="math-inline">${A}${C}</span> puis <span class="math-inline">M${B}</span>) :<br>
-          <strong>• Donnée 1 :</strong> Le point <strong>${I}</strong> est le milieu de <span class="math-inline">[${A}${B}]</span> et <span class="math-inline">${A}${I} = ${d1} km</span>.<br>
-          <strong>• Donnée 2 :</strong> Un récif <strong>${C}</strong> est aligné avec ${A} et ${B} tel que <span class="math-inline">${C} ∈ [${A}${B})</span> et <span class="math-inline">${C} ∉ [${A}${B}]</span>, avec <span class="math-inline">${B}${C} = ${d2} km</span>.<br>
-          <strong>• Donnée 3 :</strong> La distance entre la bouée <strong>M</strong> (sur la médiatrice de [${A}${B}]) et le phare ${A} vaut <span class="math-inline">M${A} = ${d3} km</span>.<br>
-          <strong>Code :</strong> Accole la valeur de <span class="math-inline">${A}${C}</span> suivie de celle de <span class="math-inline">M${B}</span> :`,
+        skillLabel: 'Énigme du Pirate · Acte II : Calculer les deux distances du cadenas',
+        storyContext: `💰 <strong>Les Balises du Phare d’Euclide — Acte II : La Serrure (3 essais) :</strong> Tu as remonté le coffre attaché à la bouée <strong>M (${targetBuoyId} en ${targetGridName})</strong> !`,
+        prompt: `Trace la situation sur ton <strong>ardoise</strong> et calcule les deux distances pour composer le <strong>code à 4 chiffres</strong> (en accolant <span class="math-inline">${R}${V}</span> puis <span class="math-inline">M${S}</span>) :<br>
+          <strong>• Donnée 1 :</strong> Le point <strong>I</strong> (en D3) est le milieu de <span class="math-inline">[${R}${S}]</span> et <span class="math-inline">${R}I = ${d1} km</span>.<br>
+          <strong>• Donnée 2 :</strong> Un récif <strong>${V}</strong> est aligné avec ${R} et ${S} tel que <span class="math-inline">${V} ∈ [${R}${S})</span> et <span class="math-inline">${V} ∉ [${R}${S}]</span>, avec <span class="math-inline">${S}${V} = ${d2} km</span>.<br>
+          <strong>• Donnée 3 :</strong> La distance entre la bouée <strong>M</strong> (que tu viens de trouver sur la médiatrice de [${R}${S}]) et le phare ${R} vaut <span class="math-inline">M${R} = ${d3} km</span>.<br>
+          <strong>Code :</strong> Accole la valeur de <span class="math-inline">${R}${V}</span> suivie de celle de <span class="math-inline">M${S}</span> :`,
         inputType: 'number',
         keypad: 'number',
         answer: code,
-        displayAnswer: `${code} (${A}${C} = ${ac} km et M${B} = ${d3} km)`,
-        hint: `1) ${A}${B} = 2 × ${d1} = ${ab} km. 2) Comme ${C} ∈ [${A}${B}) et ${C} ∉ [${A}${B}], ${C} est après ${B}, donc ${A}${C} = ${ab} + ${d2}. 3) M est sur la médiatrice de [${A}${B}], donc M${B} = M${A}.`,
+        displayAnswer: `${code} (${R}${V} = ${rv} km et M${S} = ${d3} km)`,
+        hint: `1) ${R}${S} = 2 × ${d1} = ${rs} km. 2) Comme ${V} ∈ [${R}${S}) et ${V} ∉ [${R}${S}], ${V} est au-delà de ${S}, donc ${R}${V} = ${rs} + ${d2}. 3) M étant sur la médiatrice de [${R}${S}], M${S} = M${R}.`,
         progressiveHints: [
-          `• <span class="math-inline">${A}${B} = 2 × ${d1} = ${ab} km</span>. Comme ${C} est au-delà de ${B}, <span class="math-inline">${A}${C} = ${ab} + ${d2} = <strong>${ac} km</strong></span>.`,
-          `• Comme M appartient à la médiatrice de [${A}${B}], <span class="math-inline">M${B} = M${A} = <strong>${d3} km</strong></span>.<br>Accole <strong>${ac}</strong> et <strong>${d3}</strong> pour obtenir le code à 4 chiffres !`
+          `• <span class="math-inline">${R}${S} = 2 × ${d1} = ${rs} km</span>. Comme ${V} est situé après ${S}, <span class="math-inline">${R}${V} = ${rs} + ${d2} = <strong>${rv} km</strong></span>.`,
+          `• Comme M appartient à la médiatrice de [${R}${S}], <span class="math-inline">M${S} = M${R} = <strong>${d3} km</strong></span>.<br>Accole <strong>${rv}</strong> et <strong>${d3}</strong> pour ouvrir le coffre !`
         ],
-        explanation: `• <span class="math-inline">${A}${B} = 2 × ${d1} = <strong>${ab} km</strong></span>.<br>
-          • Comme <span class="math-inline">${C} ∈ [${A}${B})</span> et <span class="math-inline">${C} ∉ [${A}${B}]</span>, ${C} est situé après ${B} : <span class="math-inline">${A}${C} = ${ab} + ${d2} = <strong>${ac} km</strong></span>.<br>
-          • M étant sur la médiatrice de [${A}${B}], <span class="math-inline">M${B} = M${A} = <strong>${d3} km</strong></span>.<br>
-          • En accolant ${ac} et ${d3}, le code du coffre est <strong>${code}</strong> !`
+        explanation: `• <span class="math-inline">${R}${S} = 2 × ${d1} = <strong>${rs} km</strong></span>.<br>
+          • Comme <span class="math-inline">${V} ∈ [${R}${S})</span> et <span class="math-inline">${V} ∉ [${R}${S}]</span>, ${V} est après ${S} : <span class="math-inline">${R}${V} = ${rs} + ${d2} = <strong>${rv} km</strong></span>.<br>
+          • M étant sur la médiatrice de [${R}${S}], <span class="math-inline">M${S} = M${R} = <strong>${d3} km</strong></span>.<br>
+          • Le code à 4 chiffres est donc <strong>${code}</strong> !`
       }
     ];
   }
-};
