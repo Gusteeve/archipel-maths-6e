@@ -1033,7 +1033,6 @@
      * CONFIGURATION & REGISTRES GLOBAUX
      * ========================================================================
      */
-    // Collez ici l'URL de votre déploiement Google Apps Script (/exec) :
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwla1cfuFKyw3m8Gdbwznpz39FmAAWT5KTmek7EiIQVYwBm32wDJ5k7vUH8gz_Pv2fp/exec";
 
     // Registre global alimenté par ile1.js à ile19.js
@@ -2116,13 +2115,11 @@
             </filter>
           </defs>
 
-          <!-- IMAGE HD NANOBANANA (s'active automatiquement dès que assets/carte_archipel.jpg est présent) -->
           <image href="assets/carte_archipel.jpg" x="0" y="0" width="1200" height="760" preserveAspectRatio="none"
             onload="document.getElementById('archipelagoSvg').classList.add('has-custom-map')"
             onerror="this.remove()" />
         `;
 
-        // Éléments procéduraux de secours (masqués automatiquement dès que carte_archipel.jpg est chargé)
         html += `<g class="procedural-only">`;
         html += `<g stroke="#0369A1" stroke-width="0.9" opacity="0.18">`;
         for (let gx = 200; gx <= 1000; gx += 200) {
@@ -2154,7 +2151,6 @@
           </g>
         </g>`;
 
-        // Routes maritimes en courbes de Bézier (1 -> 19)
         for (let i = 0; i < window.ISLANDS_META.length - 1; i++) {
           const a = window.ISLANDS_META[i], b = window.ISLANDS_META[i + 1];
           const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 20;
@@ -2168,7 +2164,6 @@
 
         const shipTarget = next ? next.island : window.ISLANDS_META[0];
 
-        // Rendu des 19 îles
         window.ISLANDS_META.forEach(isl => {
           const isOpen = Boolean(this.pilotage[isl.id]);
           const progress = this.getIslandProgress(isl.id);
@@ -2183,7 +2178,6 @@
             <path class="island-land" d="M -38,2 C -40,-12 -18,-20 2,-18 C 22,-16 38,-8 37,4 C 36,17 18,22 -2,21 C -22,20 -36,15 -38,2 Z" fill="${landFill}"/>
           </g>`;
 
-          // Ponton en bois avec 4 lanternes d'étape
           html += `<rect x="-26" y="13" width="52" height="7" rx="2" fill="#78350F" stroke="#451A03" stroke-width="1"/>`;
           for (let l = 1; l <= 4; l++) {
             const lx = -27 + l * 10.8;
@@ -2219,7 +2213,6 @@
           html += `</g>`;
         });
 
-        // Galion d'exploration sur l'île active
         html += `
           <g class="svg-ship" transform="translate(${shipTarget.x - 52}, ${shipTarget.y - 24})">
             <path d="M -22 16 Q -10 19 2 16 T 24 16" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.85"/>
@@ -2318,7 +2311,6 @@
           `;
         }).join('');
 
-        // Épreuve 5 facultative : Coffre illustré NanoBanana
         if (data.generateStage5) {
           const unlocked = Boolean(stgProgress[2]?.validated);
           const doub = Number(this.currentUser?.pirate?.['p' + id] || stgProgress[5]?.doublons || 0);
@@ -2495,107 +2487,124 @@
 
       startStage(islandId, stageNum) {
         const islandMod = window.ISLANDS_DATA[islandId];
-        if (!islandMod) return;
-
-        let questions = [];
-        if (stageNum === 1) {
-          questions = this.buildStratifiedDeck(islandMod.generateStage1(), 6);
-        } else if (stageNum === 2) {
-          questions = this.buildStratifiedDeck(islandMod.generateStage2(), 8);
-        } else if (stageNum === 3) {
-          questions = this.buildSpiralStage3(islandId);
-        } else if (stageNum === 4) {
-          questions = islandMod.generateStage4();
-        } else if (stageNum === 5 && islandMod.generateStage5) {
-          const acts = islandMod.generateStage5();
-          questions = Array.isArray(acts) ? acts : [acts];
-          questions.forEach(act => { act.attemptsLeft = 3; });
+        if (!islandMod) {
+          this.showToast(`Fichier ile${islandId}.js introuvable ou invalide.`);
+          return;
         }
 
-        this.session = {
-          islandId,
-          stageNum,
-          questions,
-          index: 0,
-          score: 0,
-          doublons: 0,
-          elapsedSec: 0,
-          timeOver: false,
-          answeredCurrent: false
-        };
+        try {
+          let questions = [];
+          if (stageNum === 1) {
+            questions = this.buildStratifiedDeck(islandMod.generateStage1(), 6);
+          } else if (stageNum === 2) {
+            questions = this.buildStratifiedDeck(islandMod.generateStage2(), 8);
+          } else if (stageNum === 3) {
+            questions = this.buildSpiralStage3(islandId);
+          } else if (stageNum === 4) {
+            questions = islandMod.generateStage4();
+          } else if (stageNum === 5 && islandMod.generateStage5) {
+            const acts = islandMod.generateStage5();
+            questions = Array.isArray(acts) ? acts : [acts];
+            questions.forEach(act => { act.attemptsLeft = 3; });
+          }
 
-        this.switchView('viewQuiz');
-        this.renderCurrentQuestion();
-        this.Timer.start();
+          if (!questions || !questions.length) {
+            throw new Error(`Aucune question générée pour l'Île ${islandId}, Ponton ${stageNum}.`);
+          }
+
+          this.session = {
+            islandId,
+            stageNum,
+            questions,
+            index: 0,
+            score: 0,
+            doublons: 0,
+            elapsedSec: 0,
+            timeOver: false,
+            answeredCurrent: false
+          };
+
+          this.switchView('viewQuiz');
+          this.renderCurrentQuestion();
+          this.Timer.start();
+        } catch (err) {
+          console.error('Erreur startStage:', err);
+          this.showToast('Erreur de chargement : ' + err.message);
+        }
       },
 
       renderCurrentQuestion() {
-        const s = this.session;
-        const q = s.questions[s.index];
-        const total = s.questions.length;
+        try {
+          const s = this.session;
+          const q = s.questions[s.index];
+          const total = s.questions.length;
 
-        this._selectedChoice = null;
-        this._interactiveVal = null;
-        this._questionStartMs = Date.now();
-        this._fastClickWarned = false;
+          this._selectedChoice = null;
+          this._interactiveVal = null;
+          this._questionStartMs = Date.now();
+          this._fastClickWarned = false;
 
-        const stageNames = {
-          1: 'Ponton 1 — Préparation de la coque',
-          2: 'Ponton 2 — Réglage des voiles',
-          3: 'Ponton 3 — Tracé de la route (Spiralaire)',
-          4: 'Ponton 4 — Le Voyage (Mission)',
-          5: '🏴‍☠️ L’Énigme du Pirate'
-        };
+          const stageNames = {
+            1: 'Ponton 1 — Préparation de la coque',
+            2: 'Ponton 2 — Réglage des voiles',
+            3: 'Ponton 3 — Tracé de la route (Spiralaire)',
+            4: 'Ponton 4 — Le Voyage (Mission)',
+            5: '🏴‍☠️ L’Énigme du Pirate'
+          };
 
-        document.getElementById('quizStageTitle').textContent = `Île ${s.islandId} · ${stageNames[s.stageNum]}`;
-        if (s.stageNum === 5) {
-          document.getElementById('quizCounter').textContent = `Acte ${s.index + 1}/${total} · Essais : ${q.attemptsLeft}/3`;
-        } else {
-          document.getElementById('quizCounter').textContent = s.stageNum === 4
-            ? `Palier ${s.index + 1} / ${total}`
-            : `Question ${s.index + 1} / ${total}`;
+          document.getElementById('quizStageTitle').textContent = `Île ${s.islandId} · ${stageNames[s.stageNum]}`;
+          if (s.stageNum === 5) {
+            document.getElementById('quizCounter').textContent = `Acte ${s.index + 1}/${total} · Essais : ${q.attemptsLeft}/3`;
+          } else {
+            document.getElementById('quizCounter').textContent = s.stageNum === 4
+              ? `Palier ${s.index + 1} / ${total}`
+              : `Question ${s.index + 1} / ${total}`;
+          }
+
+          const pct = Math.round((s.index / total) * 100);
+          document.getElementById('quizProgressFill').style.width = `${pct}%`;
+          document.getElementById('quizHorizonBoat').style.left = `${pct}%`;
+
+          const storyEl = document.getElementById('storyBanner');
+          const capImg = `<img src="assets/capitaine.jpg" alt="Capitaine" class="captain-avatar-sm" onerror="this.style.display='none'" />`;
+          if (q.storyContext) {
+            storyEl.style.display = 'flex';
+            storyEl.innerHTML = `${capImg}<div>${q.storyContext}</div>`;
+          } else if (q.fromIsland) {
+            storyEl.style.display = 'flex';
+            storyEl.innerHTML = `${capImg}<div>🧭 <strong>Cap sur la mémoire (Rappel Île ${q.fromIsland}) :</strong> Mobilise tes acquis des chapitres précédents !</div>`;
+          } else {
+            storyEl.style.display = 'none';
+          }
+
+          document.getElementById('skillTagDisplay').textContent = q.skillLabel ? `Compétence : ${q.skillLabel}` : '';
+          document.getElementById('questionPrompt').innerHTML = q.prompt;
+
+          const svgBox = document.getElementById('questionSvgBox');
+          if (q.svgHtml) {
+            svgBox.style.display = 'flex';
+            svgBox.innerHTML = q.svgHtml;
+          } else {
+            svgBox.style.display = 'none';
+            svgBox.innerHTML = '';
+          }
+
+          const hintBox = document.getElementById('hintBox');
+          hintBox.classList.remove('visible');
+          hintBox.innerHTML = `<strong>💡 Coup de pouce :</strong> ${q.hint || 'Pose ton schéma ou tes calculs sur ton ardoise.'}`;
+
+          const fb = document.getElementById('logbookFeedback');
+          fb.className = 'logbook-feedback';
+
+          document.getElementById('btnValidateAnswer').style.display = 'inline-flex';
+          document.getElementById('btnValidateAnswer').disabled = false;
+          document.getElementById('btnNextQuestion').style.display = 'none';
+
+          this.renderAnswerInput(q);
+        } catch (err) {
+          console.error('Erreur renderCurrentQuestion:', err);
+          document.getElementById('questionPrompt').innerHTML = `<span style="color:#DC2626;">Erreur d'affichage : ${err.message}</span>`;
         }
-
-        const pct = Math.round((s.index / total) * 100);
-        document.getElementById('quizProgressFill').style.width = `${pct}%`;
-        document.getElementById('quizHorizonBoat').style.left = `${pct}%`;
-
-        const storyEl = document.getElementById('storyBanner');
-        const capImg = `<img src="assets/capitaine.jpg" alt="Capitaine" class="captain-avatar-sm" onerror="this.style.display='none'" />`;
-        if (q.storyContext) {
-          storyEl.style.display = 'flex';
-          storyEl.innerHTML = `${capImg}<div>${q.storyContext}</div>`;
-        } else if (q.fromIsland) {
-          storyEl.style.display = 'flex';
-          storyEl.innerHTML = `${capImg}<div>🧭 <strong>Cap sur la mémoire (Rappel Île ${q.fromIsland}) :</strong> Mobilise tes acquis des chapitres précédents !</div>`;
-        } else {
-          storyEl.style.display = 'none';
-        }
-
-        document.getElementById('skillTagDisplay').textContent = q.skillLabel ? `Compétence : ${q.skillLabel}` : '';
-        document.getElementById('questionPrompt').innerHTML = q.prompt;
-
-        const svgBox = document.getElementById('questionSvgBox');
-        if (q.svgHtml) {
-          svgBox.style.display = 'flex';
-          svgBox.innerHTML = q.svgHtml;
-        } else {
-          svgBox.style.display = 'none';
-          svgBox.innerHTML = '';
-        }
-
-        const hintBox = document.getElementById('hintBox');
-        hintBox.classList.remove('visible');
-        hintBox.innerHTML = `<strong>💡 Coup de pouce :</strong> ${q.hint || 'Pose ton schéma ou tes calculs sur ton ardoise.'}`;
-
-        const fb = document.getElementById('logbookFeedback');
-        fb.className = 'logbook-feedback';
-
-        document.getElementById('btnValidateAnswer').style.display = 'inline-flex';
-        document.getElementById('btnValidateAnswer').disabled = false;
-        document.getElementById('btnNextQuestion').style.display = 'none';
-
-        this.renderAnswerInput(q);
       },
 
       renderAnswerInput(q) {
