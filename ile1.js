@@ -527,103 +527,120 @@ window.ISLANDS_DATA[1] = {
     ];
   },
 
-  // ==========================================================================
-  // ÉPREUVE 5 (BONUS) — L'ÉNIGME DU PIRATE EN 2 ACTES (Carte -> Code)
-  // Acte I : 3 essais sur carte interactive (14 balises)
-  // Acte II : 3 essais sur pavé numérique (code à 5 chiffres)
+ // ==========================================================================
+  // ÉPREUVE 5 (BONUS) — L'ÉNIGME DU PIRATE EN 2 ACTES (Carte 16 îlots -> Code)
   // ==========================================================================
   generateStage5() {
     const A = MathFmt.pick([2, 4, 6, 8]); // pair pour que E = A / 2 soit entier
-    const B = MathFmt.randInt(1, 8);
+    let B = MathFmt.randInt(1, 8);
+    if (B === A) B = (A % 8) + 1;
     const C = MathFmt.randInt(1, 9);
-    let k = MathFmt.randInt(1, 9);
-    if (k === C) k = (C % 9) + 1;
-    const D = MathFmt.randInt(1, 9);
+    let D = MathFmt.randInt(1, 9);
+    if (D === C) D = (C % 9) + 1;
     const E = A / 2;
-    const S = A + B + C + D + E;
+    const decSum = C + D + E;
 
-    const targetWhole = `${A}${B}`;
-    const decVal = `${A}${B},${C}${D}${E}`;
-    const code = `${A}${B}${C}${D}${E}`;
+    const targetDec = `${A}${B},${C}${D}${E}`;
+    const hundredthsCount = `${A}${B}${C}${D}`;
+    const doubleThousandths = String(E * 2); // = A
+    const code = `${hundredthsCount}${doubleThousandths}`; // 5 chiffres liés à l'Acte I
 
-    // Génération de 14 balises sur la carte dont exactement une correspond à targetWhole
-    const distractors = new Set();
-    distractors.add(`${B}${A}`); // inversion dizaines/unités
-    distractors.add(`${A}${B + 1}`); // borne supérieure
-    distractors.add(`${A}${Math.max(0, B - 1)}`); // borne inférieure
-    while (distractors.size < 13) {
-      const cand = `${MathFmt.randInt(1, 9)}${MathFmt.randInt(0, 9)}`;
-      if (cand !== targetWhole) distractors.add(cand);
+    // 16 écritures décimales pièges calibrées sur les erreurs de numération
+    const trapMap = {};
+    const addTrap = (valStr, diagMsg) => {
+      if (valStr !== targetDec && !trapMap[valStr]) trapMap[valStr] = diagMsg;
+    };
+
+    const wrongD = (D % 9) + 1;
+    const wrongC = (C % 9) + 1;
+    const wrongE = (E % 9) + 1;
+
+    addTrap(`${A}${B},${C}${wrongD}${E}`, `Cet îlot a bien ${C} dixièmes et ${E} millièmes, mais la somme de ses 3 chiffres décimaux (${C} + ${wrongD} + ${E} = ${C + wrongD + E}) ne vaut pas ${decSum} !`);
+    addTrap(`${A}${B},${C}0${E}`, `Ici le chiffre des centièmes vaut 0 : la somme de la partie décimale vaut ${C + E} au lieu de ${decSum}.`);
+    addTrap(`${A}${B},0${C}${E}`, `Attention : dans ${A}${B},0${C}${E}, le chiffre ${C} est au rang des centièmes et non des dixièmes !`);
+    addTrap(`${A}${B},${E}${D}${C}`, `Tu as inversé le chiffre des dixièmes (${C}) et celui des millièmes (${E}) !`);
+    addTrap(`${B}${A},${C}${D}${E}`, `Regarde la partie entière : ici le nombre de dizaines vaut ${B} (nombre ${B}${A}), alors qu'on cherche ${A} dizaines !`);
+    addTrap(`${A}${B + 1},${C}${D}${E}`, `Ce nombre dépasse ${A}${B + 1} : il ne respecte pas l'encadrement ${A}${B} < N < ${A}${B + 1}.`);
+    addTrap(`${A}${Math.max(0, B - 1)},${C}${D}${E}`, `Ce nombre est plus petit que ${A}${B} : il n'est pas compris entre ${A}${B} et ${A}${B + 1}.`);
+    addTrap(`${A}${B},${wrongC}${D}${E}`, `Le chiffre des dixièmes de cet îlot est ${wrongC} au lieu de ${C}.`);
+    addTrap(`${A}${B},${C}${D}${wrongE}`, `Le chiffre des millièmes de cet îlot est ${wrongE} au lieu de ${E}.`);
+    addTrap(`${A}${B},${C}${E}`, `Il n'y a pas de chiffre des millièmes ici (le dernier chiffre ${E} est au rang des centièmes).`);
+
+    while (Object.keys(trapMap).length < 15) {
+      const rB = MathFmt.randInt(1, 9);
+      const rC = MathFmt.randInt(1, 9);
+      const rD = MathFmt.randInt(0, 9);
+      const rE = MathFmt.randInt(1, 9);
+      addTrap(`${A}${rB},${rC}${rD}${rE}`, `Vérifie les 3 indices sur ton ardoise : partie entière ${A}${B}, ${C} dixièmes, ${E} millièmes et somme décimale égale à ${decSum}.`);
     }
-    const allMarkers = MathFmt.shuffle([targetWhole, ...Array.from(distractors)]);
 
-    // Coordonnées réparties sur la carte SVG (560 x 290)
+    const allLabels = MathFmt.shuffle([targetDec, ...Object.keys(trapMap).slice(0, 15)]);
     const coords = [
-      [65, 55], [175, 45], [295, 52], [415, 48], [500, 68],
-      [85, 145], [205, 135], [335, 148], [465, 142],
-      [60, 235], [170, 245], [285, 232], [395, 245], [505, 228]
+      [78, 56],  [215, 48], [365, 54], [510, 62],
+      [68, 134], [202, 126],[345, 136],[492, 130],
+      [82, 212], [225, 206],[375, 214],[515, 208],
+      [74, 286], [210, 282],[358, 288],[498, 284]
     ];
 
-    let mapSvg = `<svg viewBox="0 0 560 290" width="100%" style="max-width:560px; background:#E0F2FE; border-radius:10px;" xmlns="http://www.w3.org/2000/svg">`;
-    mapSvg += `<path d="M 30 95 Q 150 80 280 95 T 530 95" fill="none" stroke="#7DD3FC" stroke-width="2"/>`;
-    mapSvg += `<path d="M 30 190 Q 150 175 280 190 T 530 190" fill="none" stroke="#7DD3FC" stroke-width="2"/>`;
-    allMarkers.forEach((lbl, idx) => {
-      const [cx, cy] = coords[idx];
-      mapSvg += `<g>
-        <ellipse cx="${cx}" cy="${cy + 4}" rx="22" ry="12" fill="#FDE68A" stroke="#B45309" stroke-width="1.2"/>
-        <ellipse cx="${cx}" cy="${cy}" rx="17" ry="9" fill="#4ADE80"/>
-        <text x="${cx}" y="${cy + 26}" text-anchor="middle" font-family="Lexend, sans-serif" font-size="13" font-weight="800" fill="#132A3E">Îlot ${lbl}</text>
-        <circle class="geo-target-ring" cx="${cx}" cy="${cy}" r="18" fill="rgba(245,158,11,0.12)" stroke="#D97706" stroke-width="1.5" stroke-dasharray="3,2"
-          style="cursor:pointer" onclick="SVGTools._selectGeoTarget(this, '${lbl}', 'Îlot ${lbl}')"/>
-      </g>`;
-    });
-    mapSvg += `</svg>`;
+    const targets = allLabels.map((lbl, idx) => ({
+      id: lbl,
+      label: lbl,
+      display: `Îlot ${lbl}`,
+      x: coords[idx][0],
+      y: coords[idx][1]
+    }));
+
+    const mapSvg = SVGTools.treasureMap({ width: 600, height: 340, targets });
 
     return [
-      // ACTE I — LA CARTE (3 essais)
+      // ACTE I — LA CARTE (3 essais parmi 16 îlots pièges)
       {
-        id: `I1_PIR_ACT1_${targetWhole}`,
-        skillId: 'I1_NOMBRE_DE',
-        skillLabel: 'Énigme du Pirate · Acte I : Localiser le trésor sur la carte',
-        storyContext: '🏴‍☠️ <strong>Le Coffre de Barberousse — Acte I : La Carte (3 essais) :</strong> Le parchemin indique que le coffre est enterré sur l’îlot dont le repère correspond à la <strong>partie entière</strong> du nombre mystère <span class="math-inline">A B,C D E</span>.',
-        prompt: `Analyse les deux premiers indices et <strong>clique sur le bon îlot</strong> sur la carte :<br>
-          <strong>• Indice 1 :</strong> Le <strong>nombre de dizaines</strong> du nombre mystère est égal à <strong>${A}</strong>.<br>
-          <strong>• Indice 2 :</strong> Le nombre mystère vérifie l’encadrement : <span class="math-inline">${A}${B} &lt; A B,C D E &lt; ${A}${B + 1}</span>.`,
+        id: `I1_PIR_ACT1_${targetDec}`,
+        skillId: 'I1_DECOMPOSITION',
+        skillLabel: 'Énigme du Pirate · Acte I : Triangulation sur la carte (16 îlots)',
+        storyContext: '🏴‍☠️ <strong>Le Coffre de Barberousse — Acte I : La Carte (3 coups de pelle) :</strong> Le trésor est enfoui sur l’un des 16 îlots ci-dessous. Élimine les faux îlots sur ton <strong>ardoise</strong> avant de creuser !',
+        prompt: `Trouve le nombre décimal mystère <strong>N</strong> et <strong>clique sur le bon îlot</strong> :<br>
+          <strong>• Indice 1 :</strong> Le <strong>nombre de dizaines</strong> de N est <strong>${A}</strong> et <span class="math-inline">${A}${B} &lt; N &lt; ${A}${B + 1}</span>.<br>
+          <strong>• Indice 2 :</strong> Sa partie décimale contient exactement ${MathFmt.fracHtml(C, 10)} et ${MathFmt.fracHtml(E, 1000)}.<br>
+          <strong>• Indice 3 :</strong> La somme des <strong>trois chiffres de sa partie décimale</strong> est égale à <strong>${decSum}</strong>.`,
         svgHtml: mapSvg,
         inputType: 'interactive',
-        answer: targetWhole,
-        displayAnswer: `Îlot ${targetWhole}`,
-        hint: `Un nombre compris strictement entre ${A}${B} et ${A}${B + 1} commence forcément par ${A}${B}.`,
+        answer: targetDec,
+        displayAnswer: `Îlot ${targetDec}`,
+        diagnoseTarget(clickedId) {
+          return trapMap[clickedId] || null;
+        },
+        hint: `Place les 5 cases [ _ ] [ _ ] , [ _ ] [ _ ] [ _ ] sur ton ardoise : l'indice 1 donne ${A}${B}, l'indice 2 place ${C} aux dixièmes et ${E} aux millièmes.`,
         progressiveHints: [
-          `L'encadrement <span class="math-inline">${A}${B} &lt; A B,C D E &lt; ${A}${B + 1}</span> bloque la partie entière : le chiffre des dizaines est <strong>${A}</strong> et celui des unités est <strong>${B}</strong>.`,
-          `Clique directement sur l'<strong>Îlot ${targetWhole}</strong> sur la carte puis appuie sur « Valider ma réponse ».`
+          `On sait déjà que <span class="math-inline">N = ${A}${B},${C} _ ${E}</span>. Utilise l'indice 3 (somme des 3 chiffres après la virgule = ${decSum}) pour trouver le chiffre manquant des centièmes !`,
+          `Le chiffre des centièmes vaut <span class="math-inline">${decSum} − (${C} + ${E}) = <strong>${D}</strong></span>. Clique sur l'îlot <strong>${targetDec}</strong> !`
         ],
-        explanation: `Comme <span class="math-inline">${A}${B} &lt; A B,C D E &lt; ${A}${B + 1}</span>, la partie entière est <strong>${targetWhole}</strong> (soit <strong>A = ${A}</strong> et <strong>B = ${B}</strong>). Le coffre se trouve bien sur l’<strong>Îlot ${targetWhole}</strong> !`
+        explanation: `• L'indice 1 donne la partie entière <strong>${A}${B}</strong>.<br>
+          • L'indice 2 donne <strong>${C} dixièmes</strong> et <strong>${E} millièmes</strong>.<br>
+          • L'indice 3 donne le chiffre des centièmes : <span class="math-inline">${decSum} − (${C} + ${E}) = <strong>${D}</strong></span>.<br>
+          Le trésor est bien sur l'îlot <strong>${targetDec}</strong> !`
       },
-      // ACTE II — LE CODE DU COFFRE (3 essais)
+      // ACTE II — LE CODE DU COFFRE (3 essais, dépend de l'Acte I)
       {
         id: `I1_PIR_ACT2_${code}`,
-        skillId: 'I1_DECOMPOSITION',
-        skillLabel: 'Énigme du Pirate · Acte II : Déchiffrer le code à 5 chiffres',
-        storyContext: `💰 <strong>Le Coffre de Barberousse — Acte II : La Serrure (3 essais) :</strong> Tu as déterré le coffre sur l’<strong>Îlot ${targetWhole}</strong> (tu sais donc déjà que <strong>A = ${A}</strong> et <strong>B = ${B}</strong>) !`,
-        prompt: `Résous les 3 derniers indices sur ton ardoise pour trouver les chiffres décimaux <strong>C</strong>, <strong>D</strong>, <strong>E</strong> et saisis le <strong>code complet à 5 chiffres (ABCDE)</strong> :<br>
-          <strong>• Indice 3 :</strong> Le chiffre des dixièmes <strong>C</strong> vérifie : ${MathFmt.fracHtml('C', 10)} + ${MathFmt.fracHtml(k, 100)} = <span class="math-inline">0,${C}${k}</span>.<br>
-          <strong>• Indice 4 :</strong> Le chiffre des millièmes <strong>E</strong> est égal à la moitié du chiffre des dizaines <strong>A</strong>.<br>
-          <strong>• Indice 5 :</strong> La somme des cinq chiffres (<span class="math-inline">A + B + C + D + E</span>) est égale à <strong>${S}</strong>.`,
+        skillId: 'I1_NOMBRE_DE',
+        skillLabel: 'Énigme du Pirate · Acte II : Déverrouiller le cadenas à 5 chiffres',
+        storyContext: `💰 <strong>Le Coffre de Barberousse — Acte II : La Serrure (3 essais) :</strong> Tu as déterré le coffre sur l'îlot <strong>${targetDec}</strong> !`,
+        prompt: `Utilise le nombre <strong>${targetDec}</strong> découvert à l'Acte I pour composer le <strong>code à 5 chiffres</strong> du cadenas en accolant :<br>
+          <strong>1.</strong> Le <strong>nombre entier de centièmes</strong> contenus au total dans <span class="math-inline">${targetDec}</span> ;<br>
+          <strong>2.</strong> Suivi du <strong>double</strong> de son chiffre des millièmes.`,
         inputType: 'number',
         keypad: 'number',
-        answer: [code, decVal],
-        displayAnswer: `${code} (nombre ${decVal})`,
-        hint: `Dans 0,${C}${k}, le premier chiffre après la virgule est C. Calcule ensuite E = ${A} ÷ 2, puis utilise la somme ${S} pour trouver D.`,
+        answer: code,
+        displayAnswer: `${code} (${hundredthsCount} centièmes et double de ${E} = ${doubleThousandths})`,
+        hint: `Pour trouver le nombre de centièmes dans ${targetDec}, lis le nombre entier formé jusqu'au 2e chiffre après la virgule.`,
         progressiveHints: [
-          `• Indice 3 : <span class="math-inline">0,${C}${k} = ${C}/10 + ${k}/100</span> → <strong>C = ${C}</strong>.<br>• Indice 4 : <span class="math-inline">E = ${A} ÷ 2 = <strong>${E}</strong></span>.`,
-          `Tu connais déjà <strong>A=${A}</strong>, <strong>B=${B}</strong>, <strong>C=${C}</strong> et <strong>E=${E}</strong>. Calcule <span class="math-inline">D = ${S} − (${A} + ${B} + ${C} + ${E})</span> puis accole les 5 chiffres !`
+          `Dans <span class="math-inline">${targetDec}</span>, il y a <strong>${hundredthsCount} centièmes</strong> au total (les 4 premiers chiffres sans la virgule).`,
+          `Le chiffre des millièmes est <strong>${E}</strong>, et son double vaut <span class="math-inline">2 × ${E} = <strong>${doubleThousandths}</strong></span>. Accole <strong>${hundredthsCount}</strong> et <strong>${doubleThousandths}</strong> !`
         ],
-        explanation: `• <strong>C = ${C}</strong> (dixièmes de 0,${C}${k})<br>
-          • <strong>E = ${A} ÷ 2 = ${E}</strong> (moitié des dizaines)<br>
-          • <strong>D = ${S} − (${A} + ${B} + ${C} + ${E}) = ${D}</strong><br>
-          Le nombre mystère est <strong>${decVal}</strong> et le code du coffre est <strong>${code}</strong> !`
+        explanation: `• Nombre total de centièmes dans <span class="math-inline">${targetDec}</span> : <strong>${hundredthsCount}</strong>.<br>
+          • Double du chiffre des millièmes (<span class="math-inline">${E} × 2</span>) : <strong>${doubleThousandths}</strong>.<br>
+          • En accolant les deux résultats, le code du coffre est <strong>${code}</strong> !`
       }
     ];
   }
-};
