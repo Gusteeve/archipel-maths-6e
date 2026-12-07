@@ -2,14 +2,13 @@
  * ============================================================================
  * ÎLE 2 — DROITES, SEGMENTS ET MÉDIATRICES
  * Programme 6ème (Cycle 3) — Standard V2 : Pioche stratifiée, Fiche Méthode,
- * Diagnostic d'erreurs et Énigme du Pirate en 2 actes (Carte -> Code).
+ * Diagnostic d'erreurs et Énigme du Pirate en 2 actes (Quadrillage 16 bouées).
  * ============================================================================
  */
 window.ISLANDS_DATA[2] = {
   voyageTitle: "La Carte au Trésor du Phare d'Euclide",
-  pirateTitle: "Les Balises du Phare d'Euclide : Acte I, localise la bouée du trésor sur la carte (3 essais) ; Acte II, calcule le code à 4 chiffres (3 essais).",
+  pirateTitle: "Les Balises du Phare d'Euclide : Acte I, triangule la bouée sur le quadrillage (3 coups de pelle) ; Acte II, calcule le code à 4 chiffres (3 essais).",
 
-  // Fiche méthode intégrée (bouton "📖 Fiche Méthode" pour l'autonomie à la maison)
   methodSheet: `
     <div style="line-height:1.7;">
       <h4 style="color:#0E7490; margin:0 0 8px;">1. Notations géométriques exactes</h4>
@@ -35,11 +34,6 @@ window.ISLANDS_DATA[2] = {
   `,
 
   generators: {
-    // ========================================================================
-    // PONTON 1 — AUTOMATISMES DIRECTS (Minuteur souple 08:00)
-    // ========================================================================
-
-    // 1. Traduction bidirectionnelle (Math <-> Français, y compris demi-droite inversée)
     notationsTraduction() {
       const [A, B] = MathFmt.shuffle(['A', 'B', 'E', 'F', 'K', 'L', 'M', 'N', 'R', 'S', 'T']).slice(0, 2);
       const lenVal = MathFmt.randInt(3, 14);
@@ -164,7 +158,6 @@ window.ISLANDS_DATA[2] = {
       }
     },
 
-    // 2. Lecture directe de codages élémentaires (angle droit et milieu)
     codagesDirects() {
       const [A, B, D] = GeoLabels.triplet();
       const I = GeoLabels.otherPoint([A, B, D]);
@@ -229,7 +222,6 @@ window.ISLANDS_DATA[2] = {
       }
     },
 
-    // 3. Appartenance directe (4 choix justifiés pour éviter le hasard 50/50)
     appartenanceDirecte() {
       const [A, B, C] = GeoLabels.triplet();
       const D = GeoLabels.otherPoint([A, B, C]);
@@ -288,7 +280,6 @@ window.ISLANDS_DATA[2] = {
       }
     },
 
-    // 4. Calcul simple avec le milieu d'un segment
     milieuCalculDirect() {
       const [A, I, B] = GeoLabels.triplet();
       const half = MathFmt.randInt(3, 13);
@@ -339,11 +330,6 @@ window.ISLANDS_DATA[2] = {
       }
     },
 
-    // ========================================================================
-    // PONTON 2 — SUBTILITÉS, CODAGES TROMPEURS & MÉDIATRICE (Chrono libre)
-    // ========================================================================
-
-    // 1. Subtilité 1 : Origine bloquante de la demi-droite [BC) vs droite (BC) (4 choix croisés)
     subtiliteDemiDroite() {
       const [A, B, C] = GeoLabels.triplet();
       const lineN = GeoLabels.line();
@@ -414,7 +400,6 @@ window.ISLANDS_DATA[2] = {
       }
     },
 
-    // 2. Subtilité 2 : Point aligné situé en dehors du trait noir dessiné à l'écran
     subtiliteDroiteIllimitee() {
       const [A, B] = MathFmt.shuffle(['A', 'B', 'M', 'N', 'R', 'S']).slice(0, 2);
       const E = GeoLabels.otherPoint([A, B]);
@@ -457,7 +442,6 @@ window.ISLANDS_DATA[2] = {
       };
     },
 
-    // 3. Subtilité 3 : L'œil nu trompeur contre le codage mathématique
     oeilContreCodage() {
       if (MathFmt.randInt(0, 1) === 0) {
         const fig = SVGTools.geometryFigure({
@@ -524,7 +508,6 @@ window.ISLANDS_DATA[2] = {
       }
     },
 
-    // 4. Modélisation pré-algébrique sur segments superposés (fil rouge algèbre)
     preAlgebreSegments() {
       if (MathFmt.randInt(0, 1) === 0) {
         const [A, B, C] = GeoLabels.triplet();
@@ -605,7 +588,6 @@ window.ISLANDS_DATA[2] = {
       }
     },
 
-    // 5. Médiatrice d'un segment : double codage, équidistance et réciproque
     mediatriceDefinitionPropriete() {
       const [A, I, B] = GeoLabels.triplet();
       const M = GeoLabels.otherPoint([A, I, B]);
@@ -708,7 +690,6 @@ window.ISLANDS_DATA[2] = {
       }
     },
 
-    // 6. Propriété des deux perpendiculaires à une même droite
     doublePerpendicularite() {
       const [d1, d2, h] = MathFmt.pick([['(d₁)', '(d₂)', '(h)'], ['(m)', '(n)', '(p)'], ['(r)', '(s)', '(Δ)']]);
       const fig = SVGTools.geometryFigure({
@@ -745,7 +726,6 @@ window.ISLANDS_DATA[2] = {
     }
   },
 
-  // Ponton 1 : pioche stratifiée (6 questions)
   generateStage1() {
     const g = this.generators;
     return [
@@ -758,7 +738,6 @@ window.ISLANDS_DATA[2] = {
     ];
   },
 
-  // Ponton 2 : pioche stratifiée (8 questions)
   generateStage2() {
     const g = this.generators;
     return [
@@ -783,9 +762,6 @@ window.ISLANDS_DATA[2] = {
     return App.buildStratifiedDeck(fns.map(fn => fn.bind(g)), count);
   },
 
-  // ==========================================================================
-  // PONTON 4 — LE VOYAGE : LA CARTE AU TRÉSOR DU PHARE D'EUCLIDE (5 paliers)
-  // ==========================================================================
   generateStage4() {
     const halfDist = MathFmt.pick([3.4, 4.2, 4.8, 5.6, 6.4]);
     const halfStr = MathFmt.formatDec(halfDist);
@@ -888,7 +864,7 @@ window.ISLANDS_DATA[2] = {
         id: 'I2_VOY_5',
         skillId: 'I2_POSITIONS_DROITES',
         skillLabel: 'Palier 5/5 — Route de sortie parallèle',
-        storyContext: '⛵ <strong>La Carte au Trésor du Phare d’Euclide (Palier 5/5) :</strong> Le capitaine trace une route (s) passant par T et perpendiculaire à (m).',
+        storyContext: '⛵ <strong>La Carte au Trésor du Phare d’Euclide (Palier 5/5) :</strong> Le capitaine trace une route (s) passant par T et perpendicululaire à (m).',
         prompt: 'Sachant que <span class="math-inline">(c) ⊥ (m)</span> et que <span class="math-inline">(s) ⊥ (m)</span>, quelle est la position de <strong>(s)</strong> par rapport à <strong>(c)</strong> ?',
         svgHtml: voyageMapSvg,
         inputType: 'choice',
@@ -906,30 +882,24 @@ window.ISLANDS_DATA[2] = {
     ];
   },
 
-  // ==========================================================================
-  // ÉPREUVE 5 (BONUS) — L'ÉNIGME DU PIRATE EN 2 ACTES (Quadrillage 16 bouées)
-  // ==========================================================================
   generateStage5() {
     const [R, S, T, U] = MathFmt.shuffle(['R', 'S', 'T', 'U', 'E', 'F', 'G', 'H']).slice(0, 4);
-    const d1 = MathFmt.randInt(5, 9);    // RI = d1 -> RS = 2*d1 (10 à 18)
-    const d2 = MathFmt.randInt(3, 8);    // SV = d2 -> RV = 2*d1 + d2 (13 à 26)
-    const d3 = MathFmt.randInt(12, 24);  // MR = d3 -> MS = d3 (12 à 24)
+    const d1 = MathFmt.randInt(5, 9);
+    const d2 = MathFmt.randInt(3, 8);
+    const d3 = MathFmt.randInt(12, 24);
     const rs = 2 * d1;
     const rv = rs + d2;
-    const code = `${rv}${d3}`; // Code à 4 chiffres : RV suivi de MS
+    const code = `${rv}${d3}`;
 
-    // Quadrillage 8 colonnes (A..H, index 0..7) x 5 lignes (1..5, index 0..4)
     const x0 = 64, y0 = 48, dx = 68, dy = 58;
     const gx = (c) => x0 + c * dx;
     const gy = (r) => y0 + r * dy;
 
-    // R en B3 (c=1, r=2) et S en F3 (c=5, r=2) -> Médiatrice de [RS] = Colonne D (c=3)
     const isSouth = MathFmt.randInt(0, 1) === 0;
-    const tRow = isSouth ? 1 : 3; // T en B2 (c=1, r=1) ou B4 (c=1, r=3)
+    const tRow = isSouth ? 1 : 3;
     const tGridName = isSouth ? 'B2' : 'B4';
     const targetGridName = isSouth ? 'D4' : 'D2';
 
-    // 16 bouées candidates placées sur des nœuds du quadrillage (aucune droite pré-tracée !)
     const rawBuoys = [
       { c: 3, r: 3, grid: 'D4', isTarget: isSouth },
       { c: 3, r: 1, grid: 'D2', isTarget: !isSouth },
@@ -980,7 +950,6 @@ window.ISLANDS_DATA[2] = {
     });
 
     return [
-      // ACTE I — LA CARTE (3 coups de pelle parmi 16 bouées sur quadrillage)
       {
         id: `I2_PIR_ACT1_${targetBuoyId}`,
         skillId: 'I2_MEDIATRICE',
@@ -1006,7 +975,6 @@ window.ISLANDS_DATA[2] = {
         explanation: `• Équidistante de ${R} (B3) et ${S} (F3) → la bouée est sur la <strong>médiatrice de [${R}${S}]</strong> (la colonne verticale D).<br>
           • Sur la demi-droite <span class="math-inline">[${T}${U})</span> passant par ${tGridName} puis C3 → elle croise la colonne D en <strong>${targetGridName}</strong>, soit la bouée <strong>${targetBuoyId}</strong> !`
       },
-      // ACTE II — LE CODE DU COFFRE (3 essais)
       {
         id: `I2_PIR_ACT2_${code}`,
         skillId: 'I2_PRE_ALGEBRE_SEG',
@@ -1033,3 +1001,4 @@ window.ISLANDS_DATA[2] = {
       }
     ];
   }
+};
