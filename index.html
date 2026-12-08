@@ -489,7 +489,9 @@
       background: #F1F5F9;
     }
     .stage-badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 0.8rem;
       font-weight: 700;
       padding: 3px 10px;
@@ -872,7 +874,7 @@
         <strong id="playerNameDisplay"></strong>
         &nbsp;·&nbsp; ⭐ <strong id="playerStarsDisplay">0</strong>
         &nbsp;·&nbsp; ⚡ <strong id="playerFastDisplay">0</strong>
-        &nbsp;·&nbsp; 🪙 <strong id="playerDoublonsDisplay">0</strong>
+        &nbsp;·&nbsp; <svg width="17" height="17" viewBox="0 0 24 24" style="vertical-align:-3px;" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10.5" fill="#F59E0B" stroke="#78350F" stroke-width="1.8"/><circle cx="12" cy="12" r="7.5" fill="#FBBF24" stroke="#FEF08A" stroke-width="1.2"/><polygon points="12,6.8 13.5,10.2 17.2,10.5 14.4,12.9 15.2,16.5 12,14.6 8.8,16.5 9.6,12.9 6.8,10.5 10.5,10.2" fill="#FFFBEB"/></svg> <strong id="playerDoublonsDisplay">0</strong>
         <span class="shipyard-chip">⚓ Chantier</span>
       </button>
       <button type="button" class="btn-topbar" id="btnLogout" style="display:none;" onclick="App.logout()">Quitter</button>
@@ -940,6 +942,7 @@
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn-gold" id="btnResumeMission" onclick="App.resumeNextMission()">Reprendre ma route →</button>
+          <button type="button" class="btn-outline" id="btnProfPreview" style="display:none;" onclick="App.toggleProfPreview()">🔒 Mode élève</button>
           <button type="button" class="btn-outline" onclick="App.openLogbookModal()">⚓ Chantier Naval</button>
           <button type="button" class="btn-outline" onclick="App.refreshPilotage(true)">🔄 Actualiser</button>
         </div>
@@ -952,8 +955,8 @@
       <div class="map-legend">
         <span class="legend-item">🔒 Île dans la brume (fermée)</span>
         <span class="legend-item">⚓ Île en vue (termine les pontons précédents pour accoster)</span>
-        <span class="legend-item">🏮 4 lanternes sur le ponton (+2 🪙 bonus à 4/4)</span>
-        <span class="legend-item">🗼 Phare allumé (4/4) · 🪙 Défi Pirate résolu</span>
+        <span class="legend-item">🏮 4 lanternes sur le ponton (+2 <svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-3px;" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10.5" fill="#F59E0B" stroke="#78350F" stroke-width="1.8"/><circle cx="12" cy="12" r="7.5" fill="#FBBF24" stroke="#FEF08A" stroke-width="1.2"/><polygon points="12,6.8 13.5,10.2 17.2,10.5 14.4,12.9 15.2,16.5 12,14.6 8.8,16.5 9.6,12.9 6.8,10.5 10.5,10.2" fill="#FFFBEB"/></svg> bonus à 4/4)</span>
+        <span class="legend-item">🗼 Phare allumé (4/4) · <svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-3px;" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10.5" fill="#F59E0B" stroke="#78350F" stroke-width="1.8"/><circle cx="12" cy="12" r="7.5" fill="#FBBF24" stroke="#FEF08A" stroke-width="1.2"/><polygon points="12,6.8 13.5,10.2 17.2,10.5 14.4,12.9 15.2,16.5 12,14.6 8.8,16.5 9.6,12.9 6.8,10.5 10.5,10.2" fill="#FFFBEB"/></svg> Énigme du Pirate résolue</span>
       </div>
     </section>
 
@@ -1083,7 +1086,16 @@
     // Registre global alimenté par ile1.js à ile19.js
     window.ISLANDS_DATA = {};
 
-    // Catalogue du Chantier Naval (navires déblocables avec les 🪙 Doublons d'or)
+    // Icône vectorielle unifiée de pièce d'or (Doublon d'or)
+    function coinSvg(size = 16) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" style="vertical-align:-3px; display:inline-block;" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="12" cy="12" r="10.5" fill="#F59E0B" stroke="#78350F" stroke-width="1.8"/>
+        <circle cx="12" cy="12" r="7.5" fill="#FBBF24" stroke="#FEF08A" stroke-width="1.2"/>
+        <polygon points="12,6.8 13.5,10.2 17.2,10.5 14.4,12.9 15.2,16.5 12,14.6 8.8,16.5 9.6,12.9 6.8,10.5 10.5,10.2" fill="#FFFBEB"/>
+      </svg>`;
+    }
+
+    // Catalogue du Chantier Naval (navires déblocables avec les Doublons d'or)
     window.SHIPS_CATALOG = [
       { id: 'chaloupe',  name: "Chaloupe d'Apprenti",     cost: 0,  desc: "Coque en bois léger et voile blanche de départ." },
       { id: 'caravelle', name: "Caravelle des Alizés",     cost: 10, desc: "Double voilure bleu lagon et fanion doré." },
@@ -1642,6 +1654,7 @@
       pollTimer: null,
       session: null,
       currentIslandId: null,
+      profPreviewAll: false,
       _selectedChoice: null,
       _interactiveVal: null,
       _questionStartMs: 0,
@@ -1926,7 +1939,7 @@
           totalStars += count;
           if (count === 4) {
             completedIslands.push(i);
-            earnedDoublons += 2; // Bonus Phare allumé (4/4) : +2 🪙
+            earnedDoublons += 2; // Bonus Phare allumé (4/4) : +2 Doublons d'or
           }
           const pDoub = Number(this.currentUser?.pirate?.['p' + i] || stg[5]?.doublons || 0);
           earnedDoublons += pDoub;
@@ -1967,7 +1980,7 @@
 
       /**
        * ====================================================================
-       * CARNET DU CAPITAINE & CHANTIER NAVAL (Achat & Équipement de navires)
+       * CARNET DU CAPITAINE & CHANTIER NAVAL
        * ====================================================================
        */
       openLogbookModal() {
@@ -1989,7 +2002,7 @@
           } else if (unlocked) {
             actionBtn = `<button type="button" class="btn-outline" style="min-height:42px; padding:6px 12px; font-size:0.88rem;" onclick="App.equipShip('${ship.id}')">Équiper</button>`;
           } else {
-            actionBtn = `<button type="button" class="btn-gold" style="min-height:42px; padding:6px 12px; font-size:0.88rem;" ${!canBuy ? 'disabled' : ''} onclick="App.buyShip('${ship.id}')">🪙 ${ship.cost}</button>`;
+            actionBtn = `<button type="button" class="btn-gold" style="min-height:42px; padding:6px 12px; font-size:0.88rem;" ${!canBuy ? 'disabled' : ''} onclick="App.buyShip('${ship.id}')">${coinSvg(16)} ${ship.cost}</button>`;
           }
 
           return `
@@ -2027,14 +2040,14 @@
               <div style="font-size:0.8rem; color:#475569;">Badges Éclair</div>
             </div>
             <div style="background:#FFFBEB; padding:12px; border-radius:12px; border:1.5px solid #F59E0B;">
-              <div style="font-size:1.35rem; font-weight:800; color:#B45309;">🪙 ${stats.availableDoublons}</div>
+              <div style="font-size:1.35rem; font-weight:800; color:#B45309;">${coinSvg(20)} ${stats.availableDoublons}</div>
               <div style="font-size:0.8rem; color:#78350F;">Disponibles (${stats.earnedDoublons} gagnés)</div>
             </div>
           </div>
 
           <h4 style="margin:6px 0 4px; color:#0E7490;">⚓ Chantier Naval — Personnalise ton navire sur la carte</h4>
           <p style="margin:0 0 8px; font-size:0.86rem; color:#475569;">
-            Gagne des <strong>🪙 Doublons d'or</strong> en allumant les phares (<strong>+2 🪙</strong> à 4/4) et en résolvant les Énigmes du Pirate (jusqu'à <strong>4 🪙</strong>), ou garde <strong>3 🪙</strong> pour activer une <strong>🛟 Bouée de sauvetage</strong> dans <em>Le Voyage</em>.
+            Gagne des <strong>${coinSvg(15)} Doublons d'or</strong> en allumant les phares (<strong>+2 ${coinSvg(15)}</strong> à 4/4) et en résolvant les Énigmes du Pirate (jusqu'à <strong>4 ${coinSvg(15)}</strong>), ou garde <strong>3 ${coinSvg(15)}</strong> pour activer une <strong>🛟 Bouée de sauvetage</strong> dans <em>Le Voyage</em>.
           </p>
           <div class="shipyard-grid">${shipsHtml}</div>
         `;
@@ -2046,7 +2059,7 @@
         if (!ship || !this.currentUser) return;
         const stats = this.computeStats();
         if (stats.availableDoublons < ship.cost) {
-          this.showToast(`Il te manque ${ship.cost - stats.availableDoublons} 🪙 Doublon(s) d'or !`);
+          this.showToast(`Il te manque ${ship.cost - stats.availableDoublons} Doublon(s) d'or !`);
           return;
         }
         this.currentUser.spentDoublons = (this.currentUser.spentDoublons || 0) + ship.cost;
@@ -2090,6 +2103,7 @@
         localStorage.removeItem('archipel_remembered_user');
         this.currentUser = null;
         this.session = null;
+        this.profPreviewAll = false;
         this.clearPin();
         document.getElementById('playerPill').style.display = 'none';
         document.getElementById('btnLogout').style.display = 'none';
@@ -2192,7 +2206,7 @@
 
       /**
        * ====================================================================
-       * CARTE HYBRIDE & RÈGLE DE VAGUE GLISSANTE (T-1: 2/4, T-2: 3/4, <=T-3: 4/4)
+       * CARTE HYBRIDE, NAVIRE & VAGUE GLISSANTE (T-1: 2/4, T-2: 3/4, <=T-3: 4/4)
        * ====================================================================
        */
       showMap() {
@@ -2209,8 +2223,6 @@
         }
         return done;
       },
-
-profPreviewAll: false,
 
       toggleProfPreview() {
         this.profPreviewAll = !this.profPreviewAll;
@@ -2310,12 +2322,20 @@ profPreviewAll: false,
         }
         return `<g transform="translate(${x}, ${y})"><g class="svg-ship">${inner}</g></g>`;
       },
+
       renderMap() {
         const openIds = window.ISLANDS_META.filter(m => this.pilotage[m.id]).map(m => m.id);
         const doneOpen = openIds.filter(id => this.getIslandProgress(id) === 4).length;
         const next = this.findNextMission();
         const summaryEl = document.getElementById('missionSummaryText');
         const resumeBtn = document.getElementById('btnResumeMission');
+
+        const isProf = this.currentUser?.prenom?.trim().toLowerCase() === 'prof';
+        const profBtn = document.getElementById('btnProfPreview');
+        if (profBtn) {
+          profBtn.style.display = isProf ? 'inline-flex' : 'none';
+          profBtn.textContent = this.profPreviewAll ? '🔓 Aperçu Prof' : '🔒 Mode élève';
+        }
 
         if (next) {
           summaryEl.innerHTML = `${openIds.length} île(s) ouverte(s) · ${doneOpen} terminée(s) &nbsp;—&nbsp; Prochain objectif : <span style="color:var(--lagoon-deep);">Île ${next.island.id} (Ponton ${next.nextStage}/4)</span>`;
@@ -2448,8 +2468,11 @@ profPreviewAll: false,
             html += `<circle cx="17" cy="-19" r="4.5" fill="${isCompleted ? '#F59E0B' : '#94A3B8'}" stroke="#132A3E" stroke-width="1"/>`;
 
             if (pirateSolved) {
-              html += `<circle cx="31" cy="-18" r="11" fill="#132A3E" stroke="#F59E0B" stroke-width="2"/>`;
-              html += `<text x="31" y="-14" text-anchor="middle" font-size="11">🪙</text>`;
+              html += `<g transform="translate(31, -18)">
+                <circle cx="0" cy="0" r="11" fill="#F59E0B" stroke="#78350F" stroke-width="1.8"/>
+                <circle cx="0" cy="0" r="7.6" fill="#FBBF24" stroke="#FEF08A" stroke-width="1.2"/>
+                <polygon points="0,-5.2 1.5,-1.6 5.2,-1.3 2.3,1.1 3.1,4.8 0,2.8 -3.1,4.8 -2.3,1.1 -5.2,-1.3 -1.5,-1.6" fill="#FFFBEB"/>
+              </g>`;
             }
           }
 
@@ -2517,14 +2540,14 @@ profPreviewAll: false,
         document.getElementById('islandTitle').textContent = `Île ${id} — ${meta.title}`;
         document.getElementById('islandSubtitle').textContent = meta.desc;
         document.getElementById('islandStarsBadge').innerHTML = doneCount === 4
-          ? `⭐ 4 / 4 pontons · 🗼 Phare allumé (+2 🪙)`
-          : `⭐ ${doneCount} / 4 pontons (+2 🪙 à 4/4)`;
+          ? `⭐ 4 / 4 pontons · 🗼 Phare allumé (+2 ${coinSvg(16)})`
+          : `⭐ ${doneCount} / 4 pontons (+2 ${coinSvg(16)} à 4/4)`;
 
         const stagesDef = [
           { num: 1, name: 'Ponton 1 — Préparation de la coque', duration: '⏱ Minuteur souple 08:00 · 6 questions', desc: 'Automatismes et application directe des méthodes du chapitre.' },
           { num: 2, name: 'Ponton 2 — Réglage des voiles', duration: '⏱ Chrono libre · 8 questions', desc: 'Approfondissement, cas particuliers, pièges et figures.' },
           { num: 3, name: 'Ponton 3 — Tracé de la route', duration: '⏱ Chrono libre · 10 questions spiralaires', desc: '4 questions du chapitre + 6 questions de révision ciblées sur tes notions fragiles.' },
-          { num: 4, name: 'Ponton 4 — Le Voyage', duration: '⏱ Chrono libre · Mission en 5 paliers (🛟 Joker 3 🪙)', desc: data.voyageTitle || 'Tâche complexe maritime en 5 paliers enchaînés.' }
+          { num: 4, name: 'Ponton 4 — Le Voyage', duration: `⏱ Chrono libre · Mission en 5 paliers (🛟 Joker 3 ${coinSvg(14)})`, desc: data.voyageTitle || 'Tâche complexe maritime en 5 paliers enchaînés.' }
         ];
 
         const grid = document.getElementById('stagesGrid');
@@ -2564,19 +2587,19 @@ profPreviewAll: false,
           pirateCard.innerHTML = `
             <div>
               <img src="assets/coffre.jpg" alt="Coffre" class="pirate-chest-thumb" onerror="this.style.display='none'" />
-              <span class="stage-badge" style="background:#FFFDF8; color:#78350F; border:1px solid #D97706;">Bonus Facultatif · Jusqu'à 4 🪙</span>
-              <h3 style="margin:10px 0 6px; font-size:1.1rem; color:#78350F;">🏴‍☠️ Épreuve 5 — L'Énigme du Pirate</h3>
+              <span class="stage-badge" style="background:#FFFDF8; color:#78350F; border:1px solid #D97706;">Bonus Facultatif · Jusqu'à 4 ${coinSvg(14)}</span>
+              <h3 style="margin:10px 0 6px; font-size:1.1rem; color:#78350F;">${coinSvg(18)} Épreuve 5 — L'Énigme du Pirate</h3>
               <p style="margin:0 0 10px; font-size:0.92rem; color:#451A03;">
                 ${data.pirateTitle || 'Acte I : localise le coffre sur la carte. Acte II : déchiffre le code secret.'}
               </p>
               <div style="font-size:0.86rem; font-weight:800; color:${solved ? '#15803D' : '#78350F'};">
-                ${solved ? `✅ Trésor ouvert · 🪙 ${doub}/4 Doublons d'or gagnés` : 'Rapporte jusqu’à 4 🪙 Doublons d’or'}
+                ${solved ? `✅ Trésor ouvert · ${coinSvg(15)} ${doub}/4 Doublons d'or gagnés` : `Rapporte jusqu’à 4 ${coinSvg(15)} Doublons d’or`}
               </div>
             </div>
             <button type="button" class="${solved ? 'btn-outline' : 'btn-gold'}"
               ${!unlocked ? 'disabled' : ''}
               onclick="App.startStage(${id}, 5)">
-              ${!unlocked ? '🔒 Valide d’abord le ponton 2' : (solved ? 'Rejouer avec de nouveaux indices' : 'Tenter l’énigme 🪙')}
+              ${!unlocked ? '🔒 Valide d’abord le ponton 2' : (solved ? 'Rejouer avec de nouveaux indices' : `Tenter l’énigme ${coinSvg(16)}`)}
             </button>
           `;
           grid.appendChild(pirateCard);
@@ -2794,7 +2817,7 @@ profPreviewAll: false,
             2: 'Ponton 2 — Réglage des voiles',
             3: 'Ponton 3 — Tracé de la route (Spiralaire)',
             4: 'Ponton 4 — Le Voyage (Mission)',
-            5: '🏴‍☠️ L’Énigme du Pirate'
+            5: 'Épreuve 5 — L’Énigme du Pirate'
           };
 
           document.getElementById('quizStageTitle').textContent = `Île ${s.islandId} · ${stageNames[s.stageNum]}`;
@@ -3050,7 +3073,7 @@ profPreviewAll: false,
               const extraHint = (q.progressiveHints && q.progressiveHints[hintIdx]) || q.hint;
               const hintBox = document.getElementById('hintBox');
               hintBox.classList.add('visible');
-              hintBox.innerHTML = `${targetDiag ? `<div style="margin-bottom:6px;"><strong>🧭 Analyse de ta fouille :</strong> ${targetDiag}</div>` : ''}<strong>🏴‍☠️ Indice débloqué (${3 - q.attemptsLeft}/2) :</strong> ${extraHint}`;
+              hintBox.innerHTML = `${targetDiag ? `<div style="margin-bottom:6px;"><strong>🧭 Analyse de ta fouille :</strong> ${targetDiag}</div>` : ''}<strong>🧭 Indice débloqué (${3 - q.attemptsLeft}/2) :</strong> ${extraHint}`;
               this.showToast(`Coup de pelle dans le vide ! Il te reste ${q.attemptsLeft} essai(s).`);
               if (inp) { inp.value = ''; inp.focus(); }
               return;
@@ -3060,7 +3083,7 @@ profPreviewAll: false,
           return;
         }
 
-        // Joker "Bouée de sauvetage" (3 🪙) sur le Ponton 4 (Le Voyage) en cas d'erreur
+        // Joker "Bouée de sauvetage" (3 Doublons d'or) sur le Ponton 4 (Le Voyage) en cas d'erreur
         const stats = this.computeStats();
         if (s.stageNum === 4 && !verdict.isCorrect && !q.lifebuoyUsed && stats.availableDoublons >= 3) {
           this._pendingLifebuoyVerdict = verdict;
@@ -3072,10 +3095,10 @@ profPreviewAll: false,
           lbBox.innerHTML = `
             <div style="font-size:1.06rem; font-weight:800; margin-bottom:6px;">🛟 Voie d'eau détectée ! Utiliser une Bouée de sauvetage ?</div>
             <p style="margin:0 0 12px; font-size:0.94rem;">
-              Cette réponse est incorrecte. Tu possèdes <strong>🪙 ${stats.availableDoublons} Doublon(s) d'or</strong> : tu peux dépenser <strong>3 🪙</strong> pour annuler cette erreur, débloquer le coup de pouce et retenter ce palier !
+              Cette réponse est incorrecte. Tu possèdes <strong>${coinSvg(16)} ${stats.availableDoublons} Doublon(s) d'or</strong> : tu peux dépenser <strong>3 ${coinSvg(15)}</strong> pour annuler cette erreur, débloquer le coup de pouce et retenter ce palier !
             </p>
             <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <button type="button" class="btn-gold" onclick="App.useLifebuoy()">🛟 Utiliser ma Bouée (3 🪙)</button>
+              <button type="button" class="btn-gold" onclick="App.useLifebuoy()">🛟 Utiliser ma Bouée (3 ${coinSvg(15)})</button>
               <button type="button" class="btn-outline" onclick="App.declineLifebuoy()">Continuer sans bouée →</button>
             </div>
           `;
@@ -3103,7 +3126,7 @@ profPreviewAll: false,
 
         const hintBox = document.getElementById('hintBox');
         hintBox.classList.add('visible');
-        hintBox.innerHTML = `<strong>🛟 Bouée activée (−3 🪙) — Coup de pouce :</strong> ${q.hint || 'Vérifie ton calcul sur ton ardoise.'}`;
+        hintBox.innerHTML = `<strong>🛟 Bouée activée (−3 ${coinSvg(14)}) — Coup de pouce :</strong> ${q.hint || 'Vérifie ton calcul sur ton ardoise.'}`;
 
         if (q.inputType === 'choice' || q.inputType === 'symbol') {
           document.querySelectorAll('.choice-btn').forEach((btn, idx) => {
@@ -3258,7 +3281,7 @@ profPreviewAll: false,
         }
 
         const chestRewardHtml = (passed && s.stageNum === 5)
-          ? `<img src="assets/coffre.jpg" alt="Trésor" style="width:92px; height:92px; border-radius:18px; border:3px solid #D97706; object-fit:cover; margin-bottom:6px;" onerror="this.outerHTML='🏴‍☠️🪙'" />`
+          ? `<img src="assets/coffre.jpg" alt="Trésor" style="width:92px; height:92px; border-radius:18px; border:3px solid #D97706; object-fit:cover; margin-bottom:6px;" onerror="this.outerHTML='💰'" />`
           : (passed ? '🏆⛵' : '⚓🧭');
 
         document.getElementById('summaryEmoji').innerHTML = chestRewardHtml;
@@ -3278,10 +3301,10 @@ profPreviewAll: false,
           msg += ` &nbsp;·&nbsp; <span style="background:#FEF3C7; color:#92400E; padding:3px 10px; border-radius:999px; font-weight:800;">⚡ Badge Éclair obtenu !</span>`;
         }
         if (lighthouseJustLit) {
-          msg += `<br>🗼 <strong>Phare de l'Île ${s.islandId} allumé (4/4) :</strong> +2 🪙 Doublons d'or bonus !`;
+          msg += `<br>🗼 <strong>Phare de l'Île ${s.islandId} allumé (4/4) :</strong> +2 ${coinSvg(16)} Doublons d'or bonus !`;
         }
         if (s.stageNum === 5 && s.doublons > 0) {
-          msg += `<br>🪙 <strong>Butin du Pirate :</strong> ${s.doublons}/4 Doublons d'or`;
+          msg += `<br>${coinSvg(17)} <strong>Butin du Pirate :</strong> ${s.doublons}/4 Doublons d'or`;
         }
         msg += `</p>`;
 
