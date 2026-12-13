@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>L'Archipel des Savoirs — Cap sur la 6ème</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="core/styles.css" />
+</head>
+<body>
+
+  <!-- BARRE SUPÉRIEURE -->
+  <header class="topbar">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+        <circle cx="18" cy="18" r="16" fill="#FFFDF8" stroke="#F59E0B" stroke-width="2.5"/>
+        <polygon points="18,4 22,15 32,18 22,21 18,32 14,21 4,18 14,15" fill="#0E7490"/>
+        <polygon points="18,4 22,15 18,18" fill="#F59E0B"/>
+      </svg>
+      <span>L'Archipel des Savoirs</span>
+      <span class="brand-badge">6ème</span>
+    </div>
+    <div class="topbar-controls">
+      <button type="button" class="btn-topbar" id="btnToggleSound" onclick="AudioFX.toggle()">🔇 Son coupé</button>
+      <span class="pill-stat" id="syncStatusPill" style="display:none;">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncText">Synchronisé ✓</span>
+      </span>
+      <button type="button" class="pill-stat pill-captain" id="playerPill" style="display:none;" onclick="App.openLogbookModal()" title="Ouvrir mon Carnet de Bord et le Chantier Naval">
+        <span class="rank-tag" id="playerRankDisplay">Mousse</span>
+        <strong id="playerNameDisplay"></strong>
+        &nbsp;·&nbsp; ⭐ <strong id="playerStarsDisplay">0</strong>
+        &nbsp;·&nbsp; ⚡ <strong id="playerFastDisplay">0</strong>
+        &nbsp;·&nbsp; <svg width="17" height="17" viewBox="0 0 24 24" style="vertical-align:-3px;" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10.5" fill="#F59E0B" stroke="#78350F" stroke-width="1.8"/><circle cx="12" cy="12" r="7.5" fill="#FBBF24" stroke="#FEF08A" stroke-width="1.2"/><polygon points="12,6.8 13.5,10.2 17.2,10.5 14.4,12.9 15.2,16.5 12,14.6 8.8,16.5 9.6,12.9 6.8,10.5 10.5,10.2" fill="#FFFBEB"/></svg> <strong id="playerDoublonsDisplay">0</strong>
+        <span class="shipyard-chip">⚓ Chantier</span>
+      </button>
+      <button type="button" class="btn-topbar" id="btnLogout" style="display:none;" onclick="App.logout()">Quitter</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- VUE 1 : CONNEXION ÉLÈVE -->
+    <section id="viewLogin" class="view active">
+      <div class="login-card">
+        <div class="login-header">
+          <div id="loginAvatar" class="avatar-preview">
+            <img src="assets/capitaine.jpg" alt="Capitaine" onerror="this.parentNode.textContent='🧭'" />
+          </div>
+          <h1>Carnet d'Explorateur</h1>
+          <p style="color: var(--ink-muted); margin: 0;">Sélectionne ton prénom et déverrouille ton carnet avec ton code à 4 chiffres.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="studentSelect">1. Ton prénom dans l'équipage :</label>
+          <select id="studentSelect" class="student-select" onchange="App.onSelectStudent()">
+            <option value="">-- Chargement de l'équipage... --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label id="pinLabel">2. Ton code secret à 4 chiffres :</label>
+          <div class="pin-display" id="pinDisplay">
+            <div class="pin-dot">•</div>
+            <div class="pin-dot">•</div>
+            <div class="pin-dot">•</div>
+            <div class="pin-dot">•</div>
+          </div>
+          <div class="pin-pad">
+            <button type="button" onclick="App.pressPin('1')">1</button>
+            <button type="button" onclick="App.pressPin('2')">2</button>
+            <button type="button" onclick="App.pressPin('3')">3</button>
+            <button type="button" onclick="App.pressPin('4')">4</button>
+            <button type="button" onclick="App.pressPin('5')">5</button>
+            <button type="button" onclick="App.pressPin('6')">6</button>
+            <button type="button" onclick="App.pressPin('7')">7</button>
+            <button type="button" onclick="App.pressPin('8')">8</button>
+            <button type="button" onclick="App.pressPin('9')">9</button>
+            <button type="button" class="del" onclick="App.clearPin()">Effacer</button>
+            <button type="button" onclick="App.pressPin('0')">0</button>
+            <button type="button" class="btn-primary" onclick="App.submitLogin()">Ouvrir ✓</button>
+          </div>
+          <label class="remember-row">
+            <input type="checkbox" id="rememberMeCheck" checked />
+            <span>Rester connecté sur cet appareil (maison / tablette)</span>
+          </label>
+        </div>
+
+        <p id="loginMessage" style="text-align:center; font-weight:700; min-height:24px; color:#B45309; margin:0;"></p>
+      </div>
+    </section>
+
+    <!-- VUE 2 : CARTE DE L'ARCHIPEL -->
+    <section id="viewMap" class="view">
+      <div class="mission-banner" id="missionBanner">
+        <div>
+          <div style="font-size:0.82rem; font-weight:800; color:#B45309; text-transform:uppercase; letter-spacing:0.04em;">🧭 Cap fixé par ton professeur</div>
+          <div id="missionSummaryText" style="font-size:1.05rem; font-weight:700; color:var(--ink-dark);">Chargement de ta feuille de route...</div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn-gold" id="btnResumeMission" onclick="App.resumeNextMission()">Reprendre ma route →</button>
+          <button type="button" class="btn-outline" id="btnProfPreview" style="display:none;" onclick="App.toggleProfPreview()">🔒 Mode élève</button>
+          <button type="button" class="btn-outline" onclick="App.openLogbookModal()">⚓ Chantier Naval</button>
+          <button type="button" class="btn-outline" onclick="App.refreshPilotage(true)">🔄 Actualiser</button>
+        </div>
+      </div>
+
+      <div class="map-wrapper">
+        <svg id="archipelagoSvg" class="archipelago-svg" viewBox="0 0 1200 760" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <div class="map-legend">
+        <span class="legend-item">🔒 Île dans la brume (fermée)</span>
+        <span class="legend-item">⚓ Île en vue (termine les pontons précédents pour accoster)</span>
+        <span class="legend-item">🏮 4 lanternes sur le ponton (+2 <svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-3px;" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10.5" fill="#F59E0B" stroke="#78350F" stroke-width="1.8"/><circle cx="12" cy="12" r="7.5" fill="#FBBF24" stroke="#FEF08A" stroke-width="1.2"/><polygon points="12,6.8 13.5,10.2 17.2,10.5 14.4,12.9 15.2,16.5 12,14.6 8.8,16.5 9.6,12.9 6.8,10.5 10.5,10.2" fill="#FFFBEB"/></svg> bonus à 4/4)</span>
+        <span class="legend-item">🗼 Phare allumé (4/4) · <svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-3px;" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10.5" fill="#F59E0B" stroke="#78350F" stroke-width="1.8"/><circle cx="12" cy="12" r="7.5" fill="#FBBF24" stroke="#FEF08A" stroke-width="1.2"/><polygon points="12,6.8 13.5,10.2 17.2,10.5 14.4,12.9 15.2,16.5 12,14.6 8.8,16.5 9.6,12.9 6.8,10.5 10.5,10.2" fill="#FFFBEB"/></svg> Énigme du Pirate résolue</span>
+      </div>
+    </section>
+
+    <!-- VUE 3 : PONTONS D'UNE ÎLE -->
+    <section id="viewIsland" class="view">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-bottom:14px;">
+        <button type="button" class="btn-outline" onclick="App.showMap()">← Retour à la carte</button>
+        <button type="button" class="btn-method" onclick="App.openMethodModal()">📖 Fiche Méthode du chapitre</button>
+      </div>
+
+      <div class="island-header-card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+          <div>
+            <span class="stage-badge" id="islandPeriodBadge">Période 1</span>
+            <h2 id="islandTitle" style="margin:6px 0 4px; color:var(--lagoon-deep);">Île 1</h2>
+            <p id="islandSubtitle" style="margin:0; color:var(--ink-muted);"></p>
+          </div>
+          <div style="font-size:1.08rem; font-weight:800; color:var(--gold-accent);" id="islandStarsBadge">
+            ⭐ 0 / 4 pontons validés
+          </div>
+        </div>
+      </div>
+
+      <div class="stages-grid" id="stagesGrid"></div>
+    </section>
+
+    <!-- VUE 4 : QUESTIONNAIRE / TÂCHE COMPLEXE / ÉNIGME DU PIRATE -->
+    <section id="viewQuiz" class="view">
+      <div class="quiz-progress-bar">
+        <button type="button" class="btn-outline" style="min-height:42px; padding:6px 12px;" onclick="App.exitStage()">← Pontons</button>
+        <div style="font-weight:700;" id="quizStageTitle">Étape 1</div>
+        <div class="horizon-track">
+          <div class="horizon-fill" id="quizProgressFill" style="width:0%"></div>
+          <div class="horizon-boat" id="quizHorizonBoat" style="left:0%">⛵</div>
+          <div class="horizon-goal">🗼</div>
+        </div>
+        <div style="font-weight:700;" id="quizCounter">Question 1 / 6</div>
+        <div id="quizTimerBadge" style="font-weight:800; padding:4px 12px; border-radius:999px; background:#E0F2FE; color:#0C4A6E; border:2px solid #0284C7; font-size:0.94rem;">⏱ 08:00</div>
+        <button type="button" class="btn-method" style="min-height:42px; padding:6px 12px; font-size:0.88rem;" onclick="App.openMethodModal()">📖 Méthode</button>
+      </div>
+
+      <div class="question-card" id="questionCard">
+        <div id="timeUpBanner" style="display:none; background:#FEF3C7; border:2px solid #D97706; color:#78350F; padding:10px 14px; border-radius:10px; margin-bottom:12px; font-weight:600; font-size:0.94rem;">
+          ⏳ <strong>Temps de référence (8 min) écoulé :</strong> continue sereinement sur ton ardoise pour valider ce ponton !
+        </div>
+        <div id="storyBanner" class="story-banner" style="display:none;"></div>
+        <div style="font-size:0.84rem; font-weight:700; color:var(--lagoon-deep); margin-bottom:6px;" id="skillTagDisplay"></div>
+        <div class="question-prompt" id="questionPrompt"></div>
+        <div class="svg-stage-box" id="questionSvgBox" style="display:none;"></div>
+
+        <div id="answerArea" style="margin-top:14px;"></div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:18px; align-items:center;">
+          <button type="button" class="btn-primary" id="btnValidateAnswer" onclick="App.validateAnswer()">Valider ma réponse ✓</button>
+          <button type="button" class="btn-gold" id="btnShowHint" onclick="App.toggleHint()">💡 Coup de pouce</button>
+          <button type="button" class="btn-primary" id="btnNextQuestion" style="display:none;" onclick="App.nextQuestion()">Continuer →</button>
+        </div>
+
+        <div class="lifebuoy-box" id="lifebuoyOfferBox"></div>
+        <div class="hint-box" id="hintBox"></div>
+
+        <div class="logbook-feedback" id="logbookFeedback">
+          <div class="logbook-title" id="logbookTitle"></div>
+          <div id="logbookAnswerLine" style="font-weight:700; margin-bottom:6px;"></div>
+          <div class="method-box" id="logbookExplanation"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 5 : BILAN DE FIN D'ÉTAPE -->
+    <section id="viewSummary" class="view">
+      <div class="summary-card">
+        <div style="font-size:2.6rem;" id="summaryEmoji">⚓</div>
+        <h2 id="summaryHeading" style="color:var(--lagoon-deep); margin:8px 0;">Étape terminée !</h2>
+        <div class="score-circle" id="summaryScoreCircle">
+          <span id="summaryScoreText">5/6</span>
+          <span style="font-size:0.85rem;" id="summaryPercentText">83 %</span>
+        </div>
+        <div id="summaryMessage" style="font-size:1.02rem; margin:14px 0;"></div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-top:20px;">
+          <button type="button" class="btn-outline" onclick="App.retryStage()">🔄 Recommencer l'étape</button>
+          <button type="button" class="btn-primary" onclick="App.backToIsland()">Continuer sur l'île →</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALE FICHE MÉTHODE -->
+  <div class="modal-backdrop" id="methodModalBackdrop" onclick="if(event.target===this) App.closeMethodModal()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:2px solid var(--parchment-border); padding-bottom:10px; margin-bottom:14px;">
+        <h3 id="methodModalTitle" style="margin:0; color:var(--lagoon-deep);">📖 Fiche Méthode</h3>
+        <button type="button" class="btn-outline" style="min-height:40px; padding:4px 12px;" onclick="App.closeMethodModal()">Fermer ✕</button>
+      </div>
+      <div id="methodModalBody" style="font-size:0.98rem;"></div>
+    </div>
+  </div>
+
+  <!-- MODALE CARNET DU CAPITAINE & CHANTIER NAVAL -->
+  <div class="modal-backdrop" id="logbookModalBackdrop" onclick="if(event.target===this) App.closeLogbookModal()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:2px solid var(--parchment-border); padding-bottom:10px; margin-bottom:14px;">
+        <h3 style="margin:0; color:var(--lagoon-deep);">🎖️ Carnet de Bord & Chantier Naval</h3>
+        <button type="button" class="btn-outline" style="min-height:40px; padding:4px 12px;" onclick="App.closeLogbookModal()">Fermer ✕</button>
+      </div>
+      <div id="logbookModalBody" style="font-size:0.98rem;"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- 1. MOTEUR MODULAIRE (dossier core/) -->
+  <script src="core/config.js"></script>
+  <script src="core/utils.js"></script>
+  <script src="core/svg-tools.js"></script>
+  <script src="core/sync.js"></script>
+  <script src="core/map.js"></script>
+  <script src="core/quiz.js"></script>
+  <script src="core/modals.js"></script>
+
+  <!-- 2. CONTENU PÉDAGOGIQUE DES 19 ÎLES -->
+  <script src="ile1.js"></script>
+  <script src="ile2.js"></script>
+  <script src="ile3.js"></script>
+  <script src="ile4.js"></script>
+  <script src="ile5.js"></script>
+  <script src="ile6.js"></script>
+  <script src="ile7.js"></script>
+  <script src="ile8.js"></script>
+  <script src="ile9.js"></script>
+  <script src="ile10.js"></script>
+  <script src="ile11.js"></script>
+  <script src="ile12.js"></script>
+  <script src="ile13.js"></script>
+  <script src="ile14.js"></script>
+  <script src="ile15.js"></script>
+  <script src="ile16.js"></script>
+  <script src="ile17.js"></script>
+  <script src="ile18.js"></script>
+  <script src="ile19.js"></script>
+
+  <!-- 3. DÉMARRAGE -->
+  <script>
+    window.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+</body>
+</html>
