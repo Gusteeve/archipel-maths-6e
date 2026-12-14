@@ -18,7 +18,7 @@ window.App = {
   pollTimer: null,
   session: null,
   currentIslandId: null,
-  profPreviewAll: false,
+  godMode: false,
   _selectedChoice: null,
   _interactiveVal: null,
   _questionStartMs: 0,
