@@ -1,501 +1,451 @@
 /**
  * ============================================================================
  * ÎLE 3 — OPÉRATIONS (+, −, ×) ET ORDRES DE GRANDEUR
- * Programme 6ème (Cycle 3) — Standard V2 : Pioche stratifiée, Fiche Méthode,
- * Diagnostic d'erreurs et Énigme du Pirate en 2 actes (Carte 16 caisses -> Code).
+ * Programme 6ème (Cycle 3) — Standard V3 : Pioche stratifiée, Fiche Méthode,
+ * Coups de pouce progressifs (2 niveaux), Ponton 4 (Choisir / Écrire / Réaliser)
+ * et Énigme du Pirate en 2 actes (Carte Atoll Volcanique -> Cadenas 4 chiffres).
  * ============================================================================
  */
 window.ISLANDS_DATA[3] = {
   voyageTitle: "L'Expédition de Ravitaillement du Galion",
-  pirateTitle: "La Caisse du Capitaine Morgan : Acte I, localise la bonne caisse sur la carte (3 coups de pelle) ; Acte II, déchiffre le code à 4 chiffres (3 essais).",
+  pirateTitle: "Les Caisses de l'Atoll : Acte I, résous l'expression à priorités pour trouver la bonne caisse (3 essais) ; Acte II, déchiffre le code à 4 chiffres (3 essais).",
 
   methodSheet: `
     <div style="line-height:1.7;">
       <h4 style="color:#0E7490; margin:0 0 8px;">1. Vocabulaire des opérations</h4>
       <ul style="margin:0 0 10px; padding-left:20px;">
-        <li>Le résultat d’une <strong>addition</strong> est une <strong>somme</strong> (les nombres ajoutés sont les <strong>termes</strong>).</li>
-        <li>Le résultat d’une <strong>soustraction</strong> est une <strong>différence</strong> (les nombres sont les <strong>termes</strong>).</li>
-        <li>Le résultat d’une <strong>multiplication</strong> est un <strong>produit</strong> (les nombres multipliés sont les <strong>facteurs</strong>).</li>
+        <li><strong>Addition :</strong> le résultat d’une addition est une <strong>somme</strong> ; les nombres additionnés sont les <strong>termes</strong>.</li>
+        <li><strong>Soustraction :</strong> le résultat d’une soustraction est une <strong>différence</strong> ; les nombres sont les <strong>termes</strong>.</li>
+        <li><strong>Multiplication :</strong> le résultat d’une multiplication est un <strong>produit</strong> ; les nombres multipliés sont les <strong>facteurs</strong>.</li>
       </ul>
 
-      <h4 style="color:#0E7490; margin:12px 0 8px;">2. Priorités opératoires</h4>
+      <h4 style="color:#0E7490; margin:14px 0 8px;">2. Priorités opératoires (règle d’or)</h4>
       <ol style="margin:0 0 10px; padding-left:20px;">
-        <li>On effectue d’abord les calculs entre <strong>parenthèses</strong> (en commençant par les plus intérieures).</li>
-        <li>Ensuite, on effectue les <strong>multiplications</strong> avant les additions et les soustractions.</li>
-        <li>Lorsqu’il n’y a que des additions et des soustractions, on calcule <strong>de gauche à droite</strong>.</li>
+        <li>On commence toujours par les calculs entre <strong>parenthèses</strong> (en partant des plus intérieures).</li>
+        <li>Ensuite, on effectue les <strong>multiplications</strong> avant les additions et les soustractions :<br>
+        <span class="math-inline">4 + 5 × 3 = 4 + 15 = 19</span> (et non <span class="math-inline">9 × 3 = 27</span> !).</li>
+        <li>Quand il n’y a que des additions et des soustractions, on calcule de la <strong>gauche vers la droite</strong> :<br>
+        <span class="math-inline">20 − 7 + 3 = 13 + 3 = 16</span>.</li>
       </ol>
 
-      <h4 style="color:#0E7490; margin:12px 0 8px;">3. Multiplier deux décimaux & Ordre de grandeur</h4>
-      <p style="margin:0;">• <strong>Virgule dans un produit :</strong> On effectue le calcul sans les virgules, puis on place la virgule au résultat en comptant le <strong>nombre total de chiffres après la virgule</strong> des deux facteurs (ex. <span class="math-inline">2,4 × 1,35</span> → <span class="math-inline">1 + 2 = 3</span> chiffres après la virgule).<br>
-      • <strong>Ordre de grandeur :</strong> On remplace chaque nombre par un nombre proche facile à calculer mentalement pour vérifier si un résultat est cohérent.</p>
+      <h4 style="color:#0E7490; margin:14px 0 8px;">3. Multiplier par 0,1 ; 0,01 ou placer la virgule</h4>
+      <p style="margin:0;">• Multiplier par <span class="math-inline">0,1</span> revient à diviser par <span class="math-inline">10</span> ; multiplier par <span class="math-inline">0,01</span> revient à diviser par <span class="math-inline">100</span>.<br>
+      • Dans un produit de deux nombres décimaux, le résultat a autant de <strong>chiffres après la virgule</strong> que la somme des chiffres après la virgule des deux facteurs.</p>
     </div>
   `,
 
   generators: {
     // ========================================================================
-    // PONTON 1 — AUTOMATISMES DIRECTS (Minuteur souple 08:00)
+    // PONTON 1 — AUTOMATISMES DIRECTS (Minuteur souple 08:00, sans coup de pouce)
     // ========================================================================
 
-    // 1. Vocabulaire opératoire direct (somme, différence, produit, termes, facteurs)
     vocabulaireDirect() {
-      const a = MathFmt.randInt(7, 19);
+      const a = MathFmt.randInt(4, 15);
       const b = MathFmt.randInt(3, 12);
-      const mode = MathFmt.randInt(0, 3);
-
-      if (mode === 0) {
-        const right = 'Les facteurs';
-        return {
-          id: `I3_P1_VOC_FAC_${a}_${b}`,
-          skillId: 'I3_VOCABULAIRE_OP',
-          skillLabel: 'Identifier le vocabulaire de la multiplication (facteurs / produit)',
-          prompt: `Dans l’égalité <span class="math-inline">${a} × ${b} = ${a * b}</span>, comment appelle-t-on les nombres <strong>${a}</strong> et <strong>${b}</strong> ?`,
-          inputType: 'choice',
-          choices: MathFmt.shuffle([right, 'Les termes', 'Les sommes', 'Les quotients']),
-          answer: right,
-          displayAnswer: right,
-          hint: 'Dans une addition ou une soustraction on parle de termes ; dans une multiplication on parle de...',
-          explanation: `Dans un <strong>produit</strong> (<span class="math-inline">${a} × ${b}</span>), les nombres que l’on multiplie s’appellent <strong>les facteurs</strong>.`,
-          diagnose(raw) {
-            if (raw === 'Les termes') {
-              return 'Attention : les <em>termes</em> appartiennent à une addition ou une soustraction. Pour une multiplication, on utilise le mot <strong>facteurs</strong>.';
-            }
-            return null;
-          }
-        };
-      } else if (mode === 1) {
-        const right = 'Les termes';
-        return {
-          id: `I3_P1_VOC_TER_${a}_${b}`,
-          skillId: 'I3_VOCABULAIRE_OP',
-          skillLabel: 'Identifier le vocabulaire de l’addition et de la soustraction',
-          prompt: `Dans l’égalité <span class="math-inline">${a + b} − ${b} = ${a}</span>, comment appelle-t-on les nombres <strong>${a + b}</strong> et <strong>${b}</strong> ?`,
-          inputType: 'choice',
-          choices: MathFmt.shuffle([right, 'Les facteurs', 'Les produits', 'Les différences']),
-          answer: right,
-          displayAnswer: right,
-          hint: 'Le résultat s’appelle la différence, et les deux nombres utilisés s’appellent les...',
-          explanation: `Dans une addition ou une soustraction, les nombres engagés dans le calcul sont <strong>les termes</strong>.`
-        };
-      } else if (mode === 2) {
-        const right = 'La différence';
-        return {
-          id: `I3_P1_VOC_DIF_${a}_${b}`,
-          skillId: 'I3_VOCABULAIRE_OP',
-          skillLabel: 'Nommer le résultat d’une soustraction',
-          prompt: `Comment appelle-t-on le résultat d’une <strong>soustraction</strong> ?`,
-          inputType: 'choice',
-          choices: MathFmt.shuffle([right, 'La somme', 'Le produit', 'Le facteur']),
-          answer: right,
-          displayAnswer: right,
-          hint: 'Addition → somme ; Multiplication → produit ; Soustraction → ...',
-          explanation: `Le résultat d’une soustraction est <strong>la différence</strong>.`
-        };
-      } else {
-        const right = `${a} × ${b}`;
-        return {
-          id: `I3_P1_VOC_EXP_${a}_${b}`,
-          skillId: 'I3_VOCABULAIRE_OP',
-          skillLabel: 'Traduire « le produit de... par... »',
-          prompt: `Quelle expression mathématique traduit : <em>« Le produit de ${a} par ${b} »</em> ?`,
-          inputType: 'choice',
-          choices: MathFmt.shuffle([right, `${a} + ${b}`, `${a} − ${b}`, `${a} ÷ ${b}`]),
-          answer: right,
-          displayAnswer: right,
-          hint: 'Le mot « produit » correspond à la multiplication (×).',
-          explanation: `Le <strong>produit</strong> de ${a} par ${b} s’écrit <span class="math-inline">${a} × ${b}</span>.`
-        };
-      }
+      const bank = [
+        {
+          prompt: `Dans l’égalité <span class="math-inline">${a} × ${b} = ${a * b}</span>, comment appelle-t-on le nombre <strong>${a * b}</strong> ?`,
+          ans: 'Le produit',
+          distractors: ['La somme', 'La différence', 'Un terme'],
+          expl: `Le résultat d’une multiplication est un <strong>produit</strong> (et ${a} et ${b} sont les <em>facteurs</em>).`
+        },
+        {
+          prompt: `Dans l’égalité <span class="math-inline">${a} + ${b} = ${a + b}</span>, comment appelle-t-on les nombres <strong>${a}</strong> et <strong>${b}</strong> ?`,
+          ans: 'Les termes',
+          distractors: ['Les facteurs', 'Les produits', 'Les quotients'],
+          expl: `Dans une addition ou une soustraction, les nombres utilisés s’appellent les <strong>termes</strong>.`
+        },
+        {
+          prompt: `Quelle expression correspond à <em>« la <strong>somme</strong> de ${a} et de ${b} »</em> ?`,
+          ans: `${a} + ${b}`,
+          distractors: [`${a} × ${b}`, `${a} − ${b}`, `${b} − ${a}`],
+          expl: `Une <strong>somme</strong> est le résultat d’une addition : <span class="math-inline"><strong>${a} + ${b}</strong></span>.`
+        },
+        {
+          prompt: `Quelle expression correspond à <em>« le <strong>produit</strong> de ${a} par ${b} »</em> ?`,
+          ans: `${a} × ${b}`,
+          distractors: [`${a} + ${b}`, `${a} − ${b}`, `${a} ÷ ${b}`],
+          expl: `Un <strong>produit</strong> est le résultat d’une multiplication : <span class="math-inline"><strong>${a} × ${b}</strong></span>.`
+        }
+      ];
+      const item = MathFmt.pick(bank);
+      return {
+        id: `I3_P1_VOC_${a}_${b}_${item.ans}`,
+        skillId: 'I3_VOCABULAIRE',
+        skillLabel: 'Maîtriser le vocabulaire des opérations (somme, différence, produit)',
+        prompt: item.prompt,
+        inputType: 'choice',
+        choices: MathFmt.shuffle([item.ans, ...item.distractors]),
+        answer: item.ans,
+        displayAnswer: item.ans,
+        explanation: item.expl
+      };
     },
 
-    // 2. Automatismes × 10 / 100 et × 0,1 / 0,01
-    autoDixDirect() {
-      const u = MathFmt.randInt(12, 89);
-      const d = MathFmt.randInt(1, 9);
-      const baseVal = +(u + d * 0.1).toFixed(1);
-      const baseStr = MathFmt.formatDec(baseVal);
+    mulDixCentDirect() {
+      const d1 = MathFmt.randInt(2, 9);
+      const d2 = MathFmt.randInt(1, 9);
+      const d3 = MathFmt.randInt(1, 9);
+      const base = +(d1 + d2 * 0.1 + d3 * 0.01).toFixed(2);
+      const baseStr = MathFmt.formatDec(base);
       const factor = MathFmt.pick([10, 100, 0.1, 0.01]);
       const factorStr = MathFmt.formatDec(factor);
-      const resVal = Number((baseVal * factor).toFixed(4));
-      const ansStr = MathFmt.formatDec(resVal);
+      const res = Number((base * factor).toFixed(4));
+      const resStr = MathFmt.formatDec(res);
 
       return {
-        id: `I3_P1_D10_${baseStr}_${factorStr}`,
-        skillId: 'I3_AUTO_DIX',
-        skillLabel: 'Multiplier par 10 ; 100 ou par 0,1 ; 0,01',
+        id: `I3_P1_M10_${baseStr}_${factorStr}`,
+        skillId: 'I3_MUL_10_01',
+        skillLabel: 'Multiplier par 10 ; 100 ; 0,1 ou 0,01',
         prompt: `Calcule mentalement :<br><span class="math-inline">${baseStr} × ${factorStr} = ?</span>`,
         inputType: 'number',
         keypad: 'decimal',
-        answer: ansStr,
-        displayAnswer: ansStr,
-        hint: factor >= 1
-          ? `Multiplier par ${factorStr} décale la virgule de ${factor === 10 ? 1 : 2} rang(s) vers la droite.`
-          : `Multiplier par ${factorStr} revient à diviser par ${factor === 0.1 ? 10 : 100} (virgule décalée vers la gauche).`,
-        explanation: `<span class="math-inline">${baseStr} × ${factorStr} = <strong>${ansStr}</strong></span>.`,
-        diagnose(raw) {
-          const wrongDir = MathFmt.formatDec(Number((baseVal / factor).toFixed(4)));
-          if (MathFmt.normalize(raw) === MathFmt.normalize(wrongDir)) {
-            return factor >= 1
-              ? `Tu as décalé la virgule dans le mauvais sens ! Multiplier par ${factorStr} donne un nombre plus grand.`
-              : `Tu as rendu le nombre plus grand ! Multiplier par ${factorStr} (un dixième ou un centième) donne un nombre plus petit.`;
-          }
-          return null;
-        }
+        answer: resStr,
+        displayAnswer: resStr,
+        explanation: `<span class="math-inline">${baseStr} × ${factorStr} = <strong>${resStr}</strong></span>.`
       };
     },
 
-    // 3. Regroupements astucieux (addition et multiplication)
-    regroupementAstucieux() {
-      if (MathFmt.randInt(0, 1) === 0) {
-        const pair = MathFmt.pick([[25, 4, 100], [50, 2, 100], [125, 8, 1000], [20, 5, 100]]);
-        const mid = MathFmt.randInt(7, 29);
-        const ans = pair[2] * mid;
-        const ansFmt = MathFmt.formatInt(ans);
+    regroupementAstucieuxDirect() {
+      const isAdd = MathFmt.randInt(0, 1) === 0;
+      if (isAdd) {
+        const comp = MathFmt.pick([
+          [3.6, 6.4], [2.7, 7.3], [4.8, 5.2], [1.9, 8.1], [6.5, 3.5]
+        ]);
+        const mid = MathFmt.pick([4.3, 5.7, 6.2, 7.8, 8.4]);
+        const ans = MathFmt.formatDec(+(10 + mid).toFixed(1));
         return {
-          id: `I3_P1_REG_MUL_${pair[0]}_${mid}`,
-          skillId: 'I3_AUTO_DIX',
-          skillLabel: 'Regrouper astucieusement les facteurs d’un produit',
-          prompt: `Calcule astucieusement en regroupant les bons facteurs :<br><span class="math-inline">${pair[0]} × ${mid} × ${pair[1]} = ?</span>`,
-          inputType: 'number',
-          keypad: 'number',
-          answer: [ansFmt, String(ans)],
-          displayAnswer: ansFmt,
-          hint: `Change l'ordre des facteurs : commence par calculer ${pair[0]} × ${pair[1]}.`,
-          explanation: `<span class="math-inline">(${pair[0]} × ${pair[1]}) × ${mid} = ${MathFmt.formatInt(pair[2])} × ${mid} = <strong>${ansFmt}</strong></span>.`
-        };
-      } else {
-        const u1 = MathFmt.randInt(3, 14);
-        const d1 = MathFmt.randInt(2, 8);
-        const d2 = 10 - d1;
-        const u2 = MathFmt.randInt(4, 15);
-        const mid = MathFmt.randInt(6, 19);
-        const n1 = `${u1},${d1}`;
-        const n2 = `${u2},${d2}`;
-        const ans = u1 + u2 + 1 + mid;
-        return {
-          id: `I3_P1_REG_ADD_${u1}_${d1}_${mid}`,
-          skillId: 'I3_AUTO_DIX',
+          id: `I3_P1_REG_ADD_${comp[0]}_${mid}`,
+          skillId: 'I3_CALCUL_ASTUCIEUX',
           skillLabel: 'Regrouper astucieusement les termes d’une somme',
-          prompt: `Calcule astucieusement en regroupant les nombres décimaux qui s'assemblent bien :<br><span class="math-inline">${n1} + ${mid} + ${n2} = ?</span>`,
+          prompt: `Calcule astucieusement en regroupant les termes qui se complètent :<br><span class="math-inline">${MathFmt.formatDec(comp[0])} + ${MathFmt.formatDec(mid)} + ${MathFmt.formatDec(comp[1])} = ?</span>`,
           inputType: 'number',
           keypad: 'decimal',
-          answer: String(ans),
-          displayAnswer: String(ans),
-          hint: `Regroupe ${n1} et ${n2} : ${d1} dixièmes + ${d2} dixièmes forment une unité entière !`,
-          explanation: `<span class="math-inline">(${n1} + ${n2}) + ${mid} = ${u1 + u2 + 1} + ${mid} = <strong>${ans}</strong></span>.`
-        };
-      }
-    },
-
-    // 4. Priorités sans parenthèses : multiplication prioritaire sur + et −
-    prioriteMultiplication() {
-      const a = MathFmt.randInt(6, 25);
-      const b = MathFmt.randInt(3, 9);
-      const c = MathFmt.randInt(4, 9);
-      const isAdd = MathFmt.randInt(0, 1) === 0;
-      const base = isAdd ? a : (b * c + MathFmt.randInt(4, 18));
-      const op = isAdd ? '+' : '−';
-      const ans = isAdd ? (base + b * c) : (base - b * c);
-      const trapLeftToRight = isAdd ? ((base + b) * c) : ((base - b) * c);
-
-      return {
-        id: `I3_P1_PRIO_M_${base}_${op}_${b}_${c}`,
-        skillId: 'I3_PRIORITES',
-        skillLabel: 'Appliquer la priorité de la multiplication sur l’addition/soustraction',
-        prompt: `Calcule en respectant les priorités opératoires :<br><span class="math-inline">${base} ${op} ${b} × ${c} = ?</span>`,
-        inputType: 'number',
-        keypad: 'number',
-        answer: String(ans),
-        displayAnswer: String(ans),
-        hint: `La multiplication (${b} × ${c}) est prioritaire sur ${isAdd ? 'l’addition' : 'la soustraction'}.`,
-        explanation: `On commence par la multiplication :<br><span class="math-inline">${base} ${op} <strong>${b * c}</strong> = <strong>${ans}</strong></span>.`,
-        diagnose(raw) {
-          if (Number(raw) === trapLeftToRight) {
-            return `Tu as calculé de gauche à droite (<span class="math-inline">${base} ${op} ${b}</span> d'abord) ! Or la <strong>multiplication est toujours prioritaire</strong> sur l'addition et la soustraction.`;
-          }
-          return null;
-        }
-      };
-    },
-
-    // 5. Priorités gauche -> droite (enchaînement de soustractions et additions)
-    prioriteGaucheDroite() {
-      const a = MathFmt.randInt(28, 65);
-      const b = MathFmt.randInt(8, 19);
-      const c = MathFmt.randInt(4, 14);
-      const ans = a - b + c;
-      const trapRightFirst = a - (b + c);
-
-      return {
-        id: `I3_P1_PRIO_GD_${a}_${b}_${c}`,
-        skillId: 'I3_PRIORITES',
-        skillLabel: 'Calculer de gauche à droite une suite d’additions et soustractions',
-        prompt: `Calcule en respectant le sens de lecture :<br><span class="math-inline">${a} − ${b} + ${c} = ?</span>`,
-        inputType: 'number',
-        keypad: 'number',
-        answer: String(ans),
-        displayAnswer: String(ans),
-        hint: 'Il n’y a que des soustractions et des additions : calcule de gauche à droite !',
-        explanation: `De gauche à droite :<br><span class="math-inline">(<strong>${a} − ${b}</strong>) + ${c} = ${a - b} + ${c} = <strong>${ans}</strong></span>.`,
-        diagnose(raw) {
-          if (Number(raw) === trapRightFirst) {
-            return `Piège classique ! Tu as fait <span class="math-inline">${b} + ${c}</span> en premier, ce qui revient à soustraire ${b + c}. Sans parenthèses, on calcule <strong>de gauche à droite</strong>.`;
-          }
-          return null;
-        }
-      };
-    },
-
-    // 6. Ordre de grandeur direct
-    ordreGrandeurDirect() {
-      const a = MathFmt.pick([19, 21, 29, 31, 39, 41, 49]);
-      const aRound = Math.round(a / 10) * 10;
-      const b = MathFmt.pick([4.9, 5.1, 9.8, 10.2, 19.9]);
-      const bRound = Math.round(b);
-      const right = MathFmt.formatInt(aRound * bRound);
-      const d1 = MathFmt.formatInt(aRound * bRound * 10);
-      const d2 = MathFmt.formatInt(Math.round((aRound * bRound) / 10));
-      const d3 = MathFmt.formatInt(aRound + bRound);
-
-      return {
-        id: `I3_P1_OG_${a}_${b}`,
-        skillId: 'I3_ALGORITHMES_DEC',
-        skillLabel: 'Donner un ordre de grandeur d’un produit',
-        prompt: `Quel est le meilleur <strong>ordre de grandeur</strong> du produit :<br><span class="math-inline">${a} × ${MathFmt.formatDec(b)}</span> ?`,
-        inputType: 'choice',
-        choices: MathFmt.shuffle([right, d1, d2, d3]),
-        answer: right,
-        displayAnswer: right,
-        hint: `Remplace ${a} par ${aRound} et ${MathFmt.formatDec(b)} par ${bRound}.`,
-        explanation: `<span class="math-inline">${a} ≈ ${aRound}</span> et <span class="math-inline">${MathFmt.formatDec(b)} ≈ ${bRound}</span>, donc <span class="math-inline">${aRound} × ${bRound} = <strong>${right}</strong></span>.`
-      };
-    },
-
-    // ========================================================================
-    // PONTON 2 — APPROFONDISSEMENT, PARENTHÈSES EMBOÎTÉES & DÉCIMAUX (Chrono libre)
-    // ========================================================================
-
-    // 1. Traduire une phrase complexe en expression avec parenthèses
-    traduirePhraseComplexe() {
-      const a = MathFmt.randInt(4, 9);
-      const b = MathFmt.randInt(14, 28);
-      const c = MathFmt.randInt(3, 11);
-
-      if (MathFmt.randInt(0, 1) === 0) {
-        const right = `${a} × (${b} − ${c})`;
-        return {
-          id: `I3_P2_TRAD1_${a}_${b}_${c}`,
-          skillId: 'I3_VOCABULAIRE_OP',
-          skillLabel: 'Traduire une phrase complexe par une expression avec parenthèses',
-          prompt: `Quelle expression mathématique traduit la phrase :<br><em>« Le produit de ${a} par la différence entre ${b} et ${c} »</em> ?`,
-          inputType: 'choice',
-          choices: MathFmt.shuffle([
-            right,
-            `${a} × ${b} − ${c}`,
-            `(${a} × ${b}) − ${c}`,
-            `${a} − (${b} × ${c})`
-          ]),
-          answer: right,
-          displayAnswer: right,
-          hint: 'On multiplie a par TOUTE la différence (b − c) : les parenthèses sont indispensables !',
-          explanation: `La différence entre ${b} et ${c} s’écrit <span class="math-inline">(${b} − ${c})</span>. Le produit de ${a} par cette différence est donc <span class="math-inline"><strong>${right}</strong></span>.`
+          answer: ans,
+          displayAnswer: ans,
+          explanation: `On regroupe <span class="math-inline">${MathFmt.formatDec(comp[0])} + ${MathFmt.formatDec(comp[1])} = 10</span>, puis <span class="math-inline">10 + ${MathFmt.formatDec(mid)} = <strong>${ans}</strong></span>.`
         };
       } else {
-        const right = `(${b} + ${c}) × ${a}`;
+        const mid = MathFmt.randInt(7, 29);
+        const ans = 100 * mid;
         return {
-          id: `I3_P2_TRAD2_${a}_${b}_${c}`,
-          skillId: 'I3_VOCABULAIRE_OP',
-          skillLabel: 'Traduire « le produit de la somme de... par... »',
-          prompt: `Quelle expression mathématique traduit la phrase :<br><em>« Le produit de la somme de ${b} et ${c} par ${a} »</em> ?`,
-          inputType: 'choice',
-          choices: MathFmt.shuffle([
-            right,
-            `${b} + ${c} × ${a}`,
-            `${b} × (${c} + ${a})`,
-            `(${b} × ${c}) + ${a}`
-          ]),
-          answer: right,
-          displayAnswer: right,
-          hint: 'Sans parenthèses autour de (b + c), la multiplication se ferait avant l’addition !',
-          explanation: `La somme de ${b} et ${c} doit être calculée en premier grâce aux parenthèses : <span class="math-inline"><strong>${right}</strong></span>.`
+          id: `I3_P1_REG_MUL_${mid}`,
+          skillId: 'I3_CALCUL_ASTUCIEUX',
+          skillLabel: 'Regrouper astucieusement les facteurs d’un produit',
+          prompt: `Calcule astucieusement en regroupant les facteurs :<br><span class="math-inline">4 × ${mid} × 25 = ?</span>`,
+          inputType: 'number',
+          keypad: 'number',
+          answer: [String(ans), MathFmt.formatInt(ans)],
+          displayAnswer: MathFmt.formatInt(ans),
+          explanation: `On regroupe <span class="math-inline">4 × 25 = 100</span>, puis <span class="math-inline">100 × ${mid} = <strong>${MathFmt.formatInt(ans)}</strong></span>.`
         };
       }
     },
 
-    // 2. Parenthèses emboîtées (Règle des parenthèses intérieures)
-    parenthesesEmboitees() {
-      const d = MathFmt.randInt(2, 6);
-      const e = MathFmt.randInt(3, 7);
-      const c = MathFmt.randInt(2, 5);
-      const b = MathFmt.randInt(2, 4);
-      const inner = d + e;
-      const bracket = c * inner;
-      const a = b * bracket + MathFmt.randInt(7, 25);
-      const ans = a - b * bracket;
+    prioritesSansParenthesesDirect() {
+      const a = MathFmt.randInt(3, 14);
+      const b = MathFmt.randInt(2, 8);
+      const c = MathFmt.randInt(3, 9);
+      const ans = a + b * c;
+      const trap = (a + b) * c;
 
       return {
-        id: `I3_P2_EMB_${a}_${b}_${c}_${d}_${e}`,
+        id: `I3_P1_PRIO_${a}_${b}_${c}`,
         skillId: 'I3_PRIORITES',
-        skillLabel: 'Calculer une expression avec parenthèses emboîtées',
-        prompt: `Calcule étape par étape sur ton ardoise :<br><span class="math-inline">A = ${a} − ${b} × [${c} × (${d} + ${e})]</span>`,
+        skillLabel: 'Appliquer la priorité de la multiplication sur l’addition',
+        prompt: `Calcule en respectant les priorités opératoires :<br><span class="math-inline">${a} + ${b} × ${c} = ?</span>`,
         inputType: 'number',
         keypad: 'number',
         answer: String(ans),
         displayAnswer: String(ans),
-        hint: `Commence par les parenthèses les plus intérieures (${d} + ${e}), puis les crochets [${c} × ...], puis la multiplication par ${b}.`,
-        explanation: `• <span class="math-inline">(${d} + ${e}) = ${inner}</span><br>
-          • <span class="math-inline">[${c} × ${inner}] = ${bracket}</span><br>
-          • <span class="math-inline">A = ${a} − ${b} × ${bracket} = ${a} − ${b * bracket} = <strong>${ans}</strong></span>.`
-      };
-    },
-
-    // 3. Soustraction décimale à zéros utiles (piège classique de retenue)
-    soustractionDecimalZero() {
-      const whole = MathFmt.randInt(25, 68);
-      const subInt = MathFmt.randInt(6, 18);
-      const subDec = MathFmt.randInt(14, 89);
-      if (subDec % 10 === 0) return this.soustractionDecimalZero();
-      const subVal = Number(`${subInt}.${subDec}`);
-      const resVal = Number((whole - subVal).toFixed(2));
-      const ansStr = MathFmt.formatDec(resVal, 2);
-      const trapNoZeroBorrow = `${whole - subInt},${subDec}`;
-
-      return {
-        id: `I3_P2_SUBZ_${whole}_${subInt}_${subDec}`,
-        skillId: 'I3_ALGORITHMES_DEC',
-        skillLabel: 'Poser une soustraction décimale avec zéros utiles',
-        prompt: `Pose et effectue cette soustraction sur ton ardoise :<br><span class="math-inline">${whole} − ${MathFmt.formatDec(subVal, 2)} = ?</span>`,
-        inputType: 'number',
-        keypad: 'decimal',
-        answer: ansStr,
-        displayAnswer: ansStr,
-        hint: `Écris ${whole} sous la forme ${whole},00 pour bien aligner les virgules et poser les retenues !`,
-        explanation: `En écrivant <span class="math-inline">${whole},00 − ${MathFmt.formatDec(subVal, 2)}</span>, on obtient <strong>${ansStr}</strong>.`,
+        explanation: `La multiplication est prioritaire sur l'addition : <span class="math-inline">${a} + (${b} × ${c}) = ${a} + ${b * c} = <strong>${ans}</strong></span>.`,
         diagnose(raw) {
-          if (MathFmt.normalize(raw) === MathFmt.normalize(trapNoZeroBorrow)) {
-            return `Piège classique ! Tu as soustrait les parties entières (${whole} − ${subInt}) et recopié ,${subDec} tel quel. Il faut écrire <strong>${whole},00</strong> et soustraire aussi les centièmes !`;
+          if (Number(raw) === trap) {
+            return `Tu as calculé de gauche à droite (<span class="math-inline">${a} + ${b} = ${a + b}</span>, puis <span class="math-inline">× ${c}</span>) ! Or la <strong>multiplication est toujours prioritaire</strong> sur l'addition.`;
           }
           return null;
         }
       };
     },
 
-    // 4. Placement de la virgule dans un produit de décimaux
-    placementVirguleProduit() {
-      const f1 = MathFmt.randInt(124, 486);
-      const f2 = MathFmt.randInt(13, 47);
-      if (f1 % 10 === 0 || f2 % 10 === 0) return this.placementVirguleProduit();
-      const exactInt = f1 * f2;
-      const exactIntFmt = MathFmt.formatInt(exactInt);
-
-      const d1 = f1 / 100; // 2 décimales
-      const d2 = f2 / 10;  // 1 décimale -> total 3 décimales
-      const ansVal = Number((d1 * d2).toFixed(3));
-      const ansStr = MathFmt.formatDec(ansVal, 3);
+    gaucheDroiteDirect() {
+      const a = MathFmt.randInt(22, 45);
+      const b = MathFmt.randInt(6, 14);
+      const c = MathFmt.randInt(3, 9);
+      const ans = a - b + c;
+      const trap = a - (b + c);
 
       return {
-        id: `I3_P2_VIRG_${f1}_${f2}`,
-        skillId: 'I3_ALGORITHMES_DEC',
-        skillLabel: 'Placer la virgule dans le produit de deux nombres décimaux',
-        prompt: `On sait que <span class="math-inline">${f1} × ${f2} = ${exactIntFmt}</span>.<br>Sans poser l’opération, déduis-en la valeur exacte de :<br><span class="math-inline">${MathFmt.formatDec(d1, 2)} × ${MathFmt.formatDec(d2, 1)} = ?</span>`,
+        id: `I3_P1_GD_${a}_${b}_${c}`,
+        skillId: 'I3_PRIORITES',
+        skillLabel: 'Calculer de gauche à droite une suite d’additions et soustractions',
+        prompt: `Calcule de la gauche vers la droite :<br><span class="math-inline">${a} − ${b} + ${c} = ?</span>`,
+        inputType: 'number',
+        keypad: 'number',
+        answer: String(ans),
+        displayAnswer: String(ans),
+        explanation: `Sans parenthèses, avec uniquement − et +, on calcule de la gauche vers la droite : <span class="math-inline">(${a} − ${b}) + ${c} = ${a - b} + ${c} = <strong>${ans}</strong></span>.`,
+        diagnose(raw) {
+          if (Number(raw) === trap) {
+            return `Attention : tu as commencé par additionner ${b} + ${c} à droite ! Quand il n'y a que des + et des − sans parenthèses, on calcule toujours de la <strong>gauche vers la droite</strong>.`;
+          }
+          return null;
+        }
+      };
+    },
+
+    ordreGrandeurDirect() {
+      const n1 = MathFmt.randInt(385, 418); // ~ 400
+      const n2 = MathFmt.randInt(288, 315); // ~ 300
+      const og = 700;
+
+      return {
+        id: `I3_P1_OG_${n1}_${n2}`,
+        skillId: 'I3_ORDRE_GRANDEUR',
+        skillLabel: 'Déterminer un ordre de grandeur d’une somme',
+        prompt: `Quel est le meilleur <strong>ordre de grandeur</strong> de la somme <span class="math-inline">${n1} + ${n2}</span> ?`,
+        inputType: 'choice',
+        choices: MathFmt.shuffle(['700', '500', '900', '1 200']),
+        answer: String(og),
+        displayAnswer: String(og),
+        explanation: `<span class="math-inline">${n1}</span> est proche de <strong>400</strong> et <span class="math-inline">${n2}</span> est proche de <strong>300</strong> : <span class="math-inline">400 + 300 = <strong>700</strong></span>.`
+      };
+    },
+
+    // ========================================================================
+    // PONTON 2 — APPROFONDISSEMENT & PIÈGES (2 coups de pouce progressifs)
+    // ========================================================================
+
+    traduirePhraseComplexe() {
+      const a = MathFmt.randInt(4, 9);
+      const b = MathFmt.randInt(3, 8);
+      const c = MathFmt.randInt(2, 6);
+      const ans = `(${a} + ${b}) × ${c}`;
+
+      return {
+        id: `I3_P2_TRAD_${a}_${b}_${c}`,
+        skillId: 'I3_VOCABULAIRE',
+        skillLabel: 'Traduire une phrase complexe par une expression avec parenthèses',
+        prompt: `Quelle expression traduit la phrase :<br><em>« Le <strong>produit</strong> de la <strong>somme de ${a} et ${b}</strong> par <strong>${c}</strong> »</em> ?`,
+        inputType: 'choice',
+        choices: MathFmt.shuffle([
+          `(${a} + ${b}) × ${c}`,
+          `${a} + ${b} × ${c}`,
+          `${a} × (${b} + ${c})`,
+          `(${a} × ${b}) + ${c}`
+        ]),
+        answer: ans,
+        displayAnswer: ans,
+        hints: [
+          'L’opération principale annoncée en premier est le <strong>produit</strong> (une multiplication ×).',
+          `Le premier facteur est <em>« la somme de ${a} et ${b} »</em> : il faut mettre <span class="math-inline">(${a} + ${b})</span> entre parenthèses pour qu’elle soit calculée avant la multiplication par ${c}.`
+        ],
+        explanation: `Pour multiplier toute la somme <span class="math-inline">${a} + ${b}</span> par ${c}, les parenthèses sont indispensables : <span class="math-inline"><strong>(${a} + ${b}) × ${c}</strong></span>.`
+      };
+    },
+
+    parenthesesEmboitees() {
+      const total = MathFmt.randInt(45, 70);
+      const k = MathFmt.randInt(2, 4);
+      const x = MathFmt.randInt(4, 9);
+      const y = MathFmt.randInt(2, 6);
+      const inner = x + y;
+      const prod = k * inner;
+      const ans = total - prod;
+
+      return {
+        id: `I3_P2_EMB_${total}_${k}_${x}_${y}`,
+        skillId: 'I3_PRIORITES',
+        skillLabel: 'Calculer une expression avec parenthèses emboîtées',
+        prompt: `Calcule en détaillant les étapes sur ton ardoise :<br><span class="math-inline">${total} − [${k} × (${x} + ${y})] = ?</span>`,
+        inputType: 'number',
+        keypad: 'number',
+        answer: String(ans),
+        displayAnswer: String(ans),
+        hints: [
+          `Commence par la parenthèse la plus intérieure : <span class="math-inline">(${x} + ${y})</span>.`,
+          `Tu obtiens <span class="math-inline">${total} − [${k} × ${inner}]</span>. Calcule ensuite la multiplication entre crochets avant de soustraire à ${total}.`
+        ],
+        explanation: `<span class="math-inline">${total} − [${k} × (${x} + ${y})] = ${total} − [${k} × ${inner}] = ${total} − ${prod} = <strong>${ans}</strong></span>.`
+      };
+    },
+
+    soustractionZerosUtiles() {
+      const ent = MathFmt.randInt(14, 32);
+      const dec1 = MathFmt.randInt(4, 11);
+      const c1 = MathFmt.randInt(2, 8);
+      const c2 = MathFmt.randInt(2, 9);
+      const subVal = +(dec1 + c1 * 0.1 + c2 * 0.01).toFixed(2);
+      const ans = +(ent - subVal).toFixed(2);
+      const ansStr = MathFmt.formatDec(ans);
+      const subStr = MathFmt.formatDec(subVal);
+      const trapStr = MathFmt.formatDec(+(ent - dec1 + c1 * 0.1 + c2 * 0.01).toFixed(2));
+
+      return {
+        id: `I3_P2_SUBZ_${ent}_${subStr}`,
+        skillId: 'I3_OPERATIONS_DEC',
+        skillLabel: 'Poser une soustraction d’un entier et d’un décimal (zéros utiles)',
+        prompt: `Pose sur ton ardoise et calcule :<br><span class="math-inline">${ent} − ${subStr} = ?</span>`,
         inputType: 'number',
         keypad: 'decimal',
         answer: ansStr,
         displayAnswer: ansStr,
-        hint: `Compte le nombre total de chiffres après la virgule dans ${MathFmt.formatDec(d1, 2)} (2 chiffres) et ${MathFmt.formatDec(d2, 1)} (1 chiffre).`,
-        explanation: `Il y a <span class="math-inline">2 + 1 = <strong>3 chiffres</strong></span> après la virgule au total : on place donc la virgule 3 rangs avant la fin de ${exactIntFmt}, soit <strong>${ansStr}</strong>.`
+        hints: [
+          `Écris ${ent} avec deux zéros utiles après la virgule (<span class="math-inline">${ent},00</span>) pour bien aligner les virgules.`,
+          `N’oublie pas les retenues : tu soustrais ${c2} centièmes à 0 centième (10 − ${c2}), puis avance colonne par colonne.`
+        ],
+        explanation: `En posant <span class="math-inline">${ent},00 − ${subStr}</span> avec les retenues, on obtient <strong>${ansStr}</strong>.`,
+        diagnose(raw) {
+          if (MathFmt.normalize(raw) === MathFmt.normalize(trapStr)) {
+            return `Piège classique ! Tu as soustrait les parties entières (${ent} − ${dec1}) et recopié directement <strong>,${c1}${c2}</strong> derrière sans le soustraire à ,00 !`;
+          }
+          return null;
+        }
       };
     },
 
-    // 5. Contrôle d'erreur par ordre de grandeur
-    diagnosticOrdreGrandeur() {
-      const a = MathFmt.pick([19.8, 29.7, 39.6, 49.5]);
-      const b = MathFmt.pick([4.9, 5.1, 3.9, 6.1]);
-      const trueProd = Number((a * b).toFixed(2));
-      const wrongProd = MathFmt.formatDec(Number((trueProd * 10).toFixed(1)));
-      const aRound = Math.round(a);
-      const bRound = Math.round(b);
-      const og = aRound * bRound;
+    placementVirguleProduit() {
+      const a = MathFmt.randInt(23, 47);
+      const b = MathFmt.randInt(14, 36);
+      const prodInt = a * b;
+      const prodFmt = MathFmt.formatInt(prodInt);
+      const aDec = +(a / 10).toFixed(1);
+      const bDec = +(b / 100).toFixed(2);
+      const ans = +(prodInt / 1000).toFixed(3);
+      const ansStr = MathFmt.formatDec(ans);
 
-      const right = `Faux, car l’ordre de grandeur vaut ${aRound} × ${bRound} = ${og} (soit 10 fois moins)`;
       return {
-        id: `I3_P2_DIAGOG_${a}_${b}`,
-        skillId: 'I3_ALGORITHMES_DEC',
-        skillLabel: 'Critiquer un résultat à l’aide d’un ordre de grandeur',
-        prompt: `Un élève écrit sur sa copie : <span class="math-inline">${MathFmt.formatDec(a)} × ${MathFmt.formatDec(b)} = ${wrongProd}</span>.<br>Grâce à un <strong>ordre de grandeur</strong>, que peux-tu affirmer sans poser le calcul ?`,
+        id: `I3_P2_VIRG_${a}_${b}`,
+        skillId: 'I3_OPERATIONS_DEC',
+        skillLabel: 'Placer la virgule dans un produit de nombres décimaux',
+        prompt: `Sachant que <span class="math-inline">${a} × ${b} = ${prodFmt}</span>, déduis sans poser l'opération la valeur exacte de :<br><span class="math-inline">${MathFmt.formatDec(aDec)} × ${MathFmt.formatDec(bDec)} = ?</span>`,
+        inputType: 'number',
+        keypad: 'decimal',
+        answer: ansStr,
+        displayAnswer: ansStr,
+        hints: [
+          `Compte le nombre de chiffres après la virgule dans chaque facteur : <strong>1</strong> dans ${MathFmt.formatDec(aDec)} et <strong>2</strong> dans ${MathFmt.formatDec(bDec)}.`,
+          `Il y a au total <span class="math-inline">1 + 2 = <strong>3 chiffres</strong></span> après la virgule dans le résultat ${prodFmt}.`
+        ],
+        explanation: `${MathFmt.formatDec(aDec)} a 1 décimale et ${MathFmt.formatDec(bDec)} en a 2 : le produit a donc <span class="math-inline">1 + 2 = 3</span> chiffres après la virgule → <strong>${ansStr}</strong>.`
+      };
+    },
+
+    detectionErreurOrdreGrandeur() {
+      const a = 19.8;
+      const b = 4.9;
+      const right = '97,02 (car 20 × 5 = 100)';
+      return {
+        id: 'I3_P2_OG_ERR',
+        skillId: 'I3_ORDRE_GRANDEUR',
+        skillLabel: 'Contrôler la vraisemblance d’un produit par ordre de grandeur',
+        prompt: `Un élève a calculé <span class="math-inline">19,8 × 4,9</span> et hésite entre plusieurs résultats. Grâce à un <strong>ordre de grandeur</strong>, lequel est le seul plausible ?`,
         inputType: 'choice',
         choices: MathFmt.shuffle([
           right,
-          `Juste, car ${wrongProd} se termine par le bon chiffre`,
-          `Faux, car l’ordre de grandeur vaut ${aRound} + ${bRound} = ${aRound + bRound}`,
-          `Faux, car le résultat devrait être autour de ${og * 100}`
+          '9,702 (car 20 × 5 = 10)',
+          '970,2 (car 20 × 50 = 1 000)',
+          '24,7 (car 20 + 5 = 25)'
         ]),
         answer: right,
         displayAnswer: right,
-        hint: `Arrondis ${MathFmt.formatDec(a)} à ${aRound} et ${MathFmt.formatDec(b)} à ${bRound} pour estimer le produit.`,
-        explanation: `<span class="math-inline">${MathFmt.formatDec(a)} ≈ ${aRound}</span> et <span class="math-inline">${MathFmt.formatDec(b)} ≈ ${bRound}</span>. Leur produit est proche de <span class="math-inline">${aRound} × ${bRound} = <strong>${og}</strong></span> : ${wrongProd} est donc 10 fois trop grand !`
+        hints: [
+          'Remplace 19,8 par 20 et 4,9 par 5 pour obtenir un ordre de grandeur mental.',
+          '20 × 5 = 100 : le résultat exact doit être proche de 100.'
+        ],
+        explanation: `<span class="math-inline">19,8 ≈ 20</span> et <span class="math-inline">4,9 ≈ 5</span>. Comme <span class="math-inline">20 × 5 = 100</span>, seul <strong>97,02</strong> est cohérent.`
       };
     },
 
-    // 6. Multiplication astucieuse avec 0,5 ou 2,5 × 4
-    produitAstucieuxDecimal() {
-      if (MathFmt.randInt(0, 1) === 0) {
-        const evenN = MathFmt.randInt(14, 48) * 2;
-        const ans = evenN / 2;
+    multiplicationAstucieuseDecimaux() {
+      const k = MathFmt.randInt(13, 37);
+      const isHalf = MathFmt.randInt(0, 1) === 0;
+      if (isHalf) {
+        const even = k * 2;
         return {
-          id: `I3_P2_HALF_${evenN}`,
-          skillId: 'I3_AUTO_DIX',
-          skillLabel: 'Multiplier astucieusement par 0,5 (prendre la moitié)',
-          prompt: `Calcule mentalement :<br><span class="math-inline">${evenN} × 0,5 = ?</span>`,
+          id: `I3_P2_AST05_${even}`,
+          skillId: 'I3_CALCUL_ASTUCIEUX',
+          skillLabel: 'Calculer astucieusement un produit avec 0,5 ou 2,5',
+          prompt: `Calcule astucieusement (sans poser) :<br><span class="math-inline">${even} × 0,5 = ?</span>`,
           inputType: 'number',
           keypad: 'number',
-          answer: String(ans),
-          displayAnswer: String(ans),
-          hint: '0,5 = 1/2 : multiplier un nombre par 0,5 revient à prendre sa moitié (÷ 2) !',
-          explanation: `Multiplier par <strong>0,5</strong> revient à diviser par 2 : <span class="math-inline">${evenN} ÷ 2 = <strong>${ans}</strong></span>.`
+          answer: String(k),
+          displayAnswer: String(k),
+          hints: [
+            'Multiplier un nombre par 0,5 revient à en prendre la moitié (÷ 2).',
+            `La moitié de ${even} est <span class="math-inline">${even} ÷ 2 = <strong>${k}</strong></span>.`
+          ],
+          explanation: `Multiplier par <span class="math-inline">0,5</span> revient à diviser par 2 : <span class="math-inline">${even} ÷ 2 = <strong>${k}</strong></span>.`
         };
       } else {
-        const mid = MathFmt.randInt(7, 24);
-        const ans = 10 * mid;
+        const ans = k * 10;
         return {
-          id: `I3_P2_25X4_${mid}`,
-          skillId: 'I3_AUTO_DIX',
-          skillLabel: 'Regroupement décimal astucieux (2,5 × 4 = 10)',
-          prompt: `Calcule astucieusement en regroupant deux facteurs :<br><span class="math-inline">2,5 × ${mid} × 4 = ?</span>`,
+          id: `I3_P2_AST25_${k}`,
+          skillId: 'I3_CALCUL_ASTUCIEUX',
+          skillLabel: 'Calculer astucieusement un produit avec 0,5 ou 2,5',
+          prompt: `Calcule astucieusement en regroupant deux facteurs :<br><span class="math-inline">2,5 × ${k} × 4 = ?</span>`,
           inputType: 'number',
           keypad: 'number',
           answer: String(ans),
           displayAnswer: String(ans),
-          hint: 'Commence par calculer 2,5 × 4 !',
-          explanation: `<span class="math-inline">(2,5 × 4) × ${mid} = 10 × ${mid} = <strong>${ans}</strong></span>.`
+          hints: [
+            'Regroupe d’abord les deux facteurs décimal et entier qui donnent 10.',
+            `<span class="math-inline">2,5 × 4 = 10</span>, puis multiplie par ${k}.`
+          ],
+          explanation: `<span class="math-inline">(2,5 × 4) × ${k} = 10 × ${k} = <strong>${ans}</strong></span>.`
         };
       }
     },
 
-    // 7. Programme de calcul -> écriture en ligne avec parenthèses
-    programmeCalcul() {
-      const start = MathFmt.randInt(5, 14);
-      const addV = MathFmt.randInt(3, 9);
-      const mulV = MathFmt.randInt(3, 7);
-      const subV = MathFmt.randInt(4, 15);
-      const ans = (start + addV) * mulV - subV;
+    programmeCalculExpression() {
+      const start = MathFmt.randInt(5, 12);
+      const add = MathFmt.randInt(3, 8);
+      const mul = MathFmt.randInt(3, 6);
+      const sub = MathFmt.randInt(4, 15);
+      const ans = (start + add) * mul - sub;
 
       return {
-        id: `I3_P2_PROG_${start}_${addV}_${mulV}_${subV}`,
+        id: `I3_P2_PROG_${start}_${add}_${mul}_${sub}`,
         skillId: 'I3_PRIORITES',
         skillLabel: 'Exécuter un programme de calcul à plusieurs étapes',
-        prompt: `Applique ce programme de calcul en partant du nombre <strong>${start}</strong> :<br>
-          • <em>Étape 1 :</em> Choisis <strong>${start}</strong> et ajoute <strong>${addV}</strong>.<br>
-          • <em>Étape 2 :</em> Multiplie le résultat obtenu par <strong>${mulV}</strong>.<br>
-          • <em>Étape 3 :</em> Soustrais <strong>${subV}</strong>.<br>
-          Quel nombre obtiens-tu à la fin ?`,
+        prompt: `Applique ce programme de calcul au nombre de départ <strong>${start}</strong> :<br>
+          <em>• Choisir un nombre ;<br>
+          • Ajouter ${add} ;<br>
+          • Multiplier le résultat obtenu par ${mul} ;<br>
+          • Soustraire ${sub}.</em><br>
+          Quel nombre final obtient-on ?`,
         inputType: 'number',
         keypad: 'number',
         answer: String(ans),
         displayAnswer: String(ans),
-        hint: `Ce programme correspond à l'expression : (${start} + ${addV}) × ${mulV} − ${subV}.`,
-        explanation: `• Étape 1 : <span class="math-inline">${start} + ${addV} = ${start + addV}</span><br>
-          • Étape 2 : <span class="math-inline">${start + addV} × ${mulV} = ${(start + addV) * mulV}</span><br>
-          • Étape 3 : <span class="math-inline">${(start + addV) * mulV} − ${subV} = <strong>${ans}</strong></span>.`
+        hints: [
+          `Étape 1 : ajoute ${add} à ${start} (<span class="math-inline">${start} + ${add} = ${start + add}</span>).`,
+          `Étape 2 : multiplie ce résultat (${start + add}) par ${mul}, puis soustrais ${sub}.`
+        ],
+        explanation: `<span class="math-inline">(${start} + ${add}) × ${mul} − ${sub} = ${start + add} × ${mul} − ${sub} = ${(start + add) * mul} − ${sub} = <strong>${ans}</strong></span>.`
+      };
+    },
+
+    piegePrioriteParentheses() {
+      const a = MathFmt.randInt(6, 15);
+      const b = MathFmt.randInt(2, 7);
+      const c = MathFmt.randInt(3, 6);
+      const ans = (a - b) * c;
+
+      return {
+        id: `I3_P2_PAR_${a}_${b}_${c}`,
+        skillId: 'I3_PRIORITES',
+        skillLabel: 'Respecter la priorité des parenthèses sur la multiplication',
+        prompt: `Calcule :<br><span class="math-inline">(${a} − ${b}) × ${c} = ?</span>`,
+        inputType: 'number',
+        keypad: 'number',
+        answer: String(ans),
+        displayAnswer: String(ans),
+        hints: [
+          'Les parenthèses rendent la soustraction prioritaire sur la multiplication.',
+          `Calcule d’abord <span class="math-inline">${a} − ${b} = ${a - b}</span>, puis multiplie par ${c}.`
+        ],
+        explanation: `<span class="math-inline">(${a} − ${b}) × ${c} = ${a - b} × ${c} = <strong>${ans}</strong></span>.`
       };
     }
   },
@@ -504,10 +454,10 @@ window.ISLANDS_DATA[3] = {
     const g = this.generators;
     return [
       g.vocabulaireDirect.bind(g),
-      g.autoDixDirect.bind(g),
-      g.regroupementAstucieux.bind(g),
-      g.prioriteMultiplication.bind(g),
-      g.prioriteGaucheDroite.bind(g),
+      g.mulDixCentDirect.bind(g),
+      g.regroupementAstucieuxDirect.bind(g),
+      g.prioritesSansParenthesesDirect.bind(g),
+      g.gaucheDroiteDirect.bind(g),
       g.ordreGrandeurDirect.bind(g)
     ];
   },
@@ -517,177 +467,228 @@ window.ISLANDS_DATA[3] = {
     return [
       g.traduirePhraseComplexe.bind(g),
       g.parenthesesEmboitees.bind(g),
-      g.soustractionDecimalZero.bind(g),
+      g.soustractionZerosUtiles.bind(g),
       g.placementVirguleProduit.bind(g),
-      g.diagnosticOrdreGrandeur.bind(g),
-      g.produitAstucieuxDecimal.bind(g),
-      g.programmeCalcul.bind(g),
-      g.soustractionDecimalZero.bind(g)
+      g.detectionErreurOrdreGrandeur.bind(g),
+      g.multiplicationAstucieuseDecimaux.bind(g),
+      g.programmeCalculExpression.bind(g),
+      g.piegePrioriteParentheses.bind(g)
     ];
   },
 
   generateSpiralPool(count) {
     const g = this.generators;
     const fns = [
-      g.vocabulaireDirect, g.autoDixDirect, g.regroupementAstucieux,
-      g.prioriteMultiplication, g.parenthesesEmboitees,
-      g.soustractionDecimalZero, g.placementVirguleProduit
+      g.vocabulaireDirect, g.mulDixCentDirect, g.prioritesSansParenthesesDirect,
+      g.traduirePhraseComplexe, g.soustractionZerosUtiles, g.placementVirguleProduit,
+      g.multiplicationAstucieuseDecimaux
     ];
     return App.buildStratifiedDeck(fns.map(fn => fn.bind(g)), count);
   },
 
   // ==========================================================================
-  // PONTON 4 — LE VOYAGE : L'EXPÉDITION DE RAVITAILLEMENT DU GALION (5 paliers)
+  // PONTON 4 — LE VOYAGE : RAVITAILLEMENT DU GALION & COFFRE 3D FICELÉ
+  // (Choisir le calcul / Réaliser le calcul affiché / Écrire le calcul)
   // ==========================================================================
   generateStage4() {
-    const nbCaisses = MathFmt.pick([19, 21, 29, 31]);
-    const prixCaisse = MathFmt.pick([14.8, 15.2, 19.9]);
-    const nbRound = Math.round(nbCaisses / 10) * 10;
-    const prixRound = Math.round(prixCaisse);
-    const ogEst = nbRound * prixRound;
+    // Données de la commande
+    const nbCaisses = MathFmt.pick([5, 6, 8]);
+    const prixCaisse = MathFmt.pick([19.8, 29.9, 39.8]); // proche de 20, 30 ou 40
+    const prixCaisseRound = Math.round(prixCaisse);
+    const prixCaisseStr = MathFmt.formatDec(prixCaisse, 2);
 
-    // 4 barils dont les décimaux s'assemblent par paires entières
-    const m1 = 14.3, m2 = 22.8, m3 = 15.7, m4 = 17.2; // 30 + 40 = 70 kg
-    const shift = MathFmt.randInt(0, 6);
-    const b1 = MathFmt.formatDec(m1 + shift);
-    const b2 = MathFmt.formatDec(m2 + shift);
-    const b3 = MathFmt.formatDec(m3);
-    const b4 = MathFmt.formatDec(m4);
-    const totalBarils = 70 + 2 * shift;
+    const nbBarils = MathFmt.pick([10, 12, 15]);
+    const prixBaril = MathFmt.pick([9.9, 14.8, 19.9]); // proche de 10, 15 ou 20
+    const prixBarilRound = Math.round(prixBaril);
+    const prixBarilStr = MathFmt.formatDec(prixBaril, 2);
 
-    // Facture avec parenthèses et remise
-    const qVoiles = MathFmt.randInt(3, 5);
-    const pVoile = MathFmt.randInt(24, 32);
-    const qCordes = MathFmt.randInt(4, 7);
-    const pCorde = MathFmt.randInt(8, 12);
-    const remise = MathFmt.randInt(12, 20);
-    const facture = (qVoiles * pVoile + qCordes * pCorde) - remise;
+    const estTotal = nbCaisses * prixCaisseRound + nbBarils * prixBarilRound;
+    const exactTotal = +(nbCaisses * prixCaisse + nbBarils * prixBaril).toFixed(2);
+    const exactTotalStr = MathFmt.formatDec(exactTotal);
 
-    // Cordage 3D d'un coffre parallélépipédique (2L + 2l + 4h + nœud)
-    const L = MathFmt.randInt(45, 65);
-    const l = MathFmt.randInt(25, 38);
-    const h = MathFmt.randInt(20, 32);
-    const noeud = MathFmt.pick([25, 30, 35]);
-    const cordageTotal = 2 * L + 2 * l + 4 * h + noeud;
+    // Données parasites du bon de commande
+    const quaiNum = MathFmt.randInt(4, 14);
+    const tonnageGalion = MathFmt.randInt(240, 380);
 
-    // Bourse initiale
-    const bourse = facture + MathFmt.randInt(45, 95) + 0.65;
-    const bourseInt = Math.ceil(bourse + 20);
-    const resteBourse = Number((bourseInt - (facture + 14.35)).toFixed(2));
-    const resteBourseStr = MathFmt.formatDec(resteBourse, 2);
+    // Dimensions distinctes du coffre aux épices ficelé en croix (en cm)
+    const L = MathFmt.randInt(55, 75);
+    const l = MathFmt.randInt(35, 48);
+    const h = MathFmt.randInt(22, 32);
+    const noeud = MathFmt.randInt(14, 20);
+    const cordeTotal = 2 * L + 2 * l + 4 * h + noeud;
+
+    const orderBox = `
+      <div style="background:#FFFBEB; border:1.5px solid #D97706; border-radius:10px; padding:10px 12px; margin:8px 0; font-size:0.9rem; color:#132A3E;">
+        <strong>📜 Bon de commande — Galion <em>Le Neptune</em> (Quai n°${quaiNum} · Jauge ${tonnageGalion} tx) :</strong><br>
+        • <strong>${nbCaisses} caisses</strong> de biscuits de mer à <strong>${prixCaisseStr} €</strong> la caisse<br>
+        • <strong>${nbBarils} barils</strong> d'eau douce à <strong>${prixBarilStr} €</strong> le baril
+      </div>
+    `;
+
+    // Schéma isométrique SVG du coffre aux épices ficelé en croix
+    const chestSvg = `
+      <svg viewBox="0 0 460 225" width="100%" style="max-width:460px;" xmlns="http://www.w3.org/2000/svg">
+        <!-- Face gauche (largeur l) -->
+        <polygon points="85,95 165,140 165,198 85,153" fill="#B45309" stroke="#451A03" stroke-width="2"/>
+        <!-- Face avant (longueur L) -->
+        <polygon points="165,140 345,105 345,163 165,198" fill="#D97706" stroke="#451A03" stroke-width="2"/>
+        <!-- Couvercle (dessus) -->
+        <polygon points="85,95 265,60 345,105 165,140" fill="#FBBF24" stroke="#451A03" stroke-width="2"/>
+        <!-- Ruban rouge sens longueur (passe devant h, dessus L, derrière h, dessous L) -->
+        <line x1="125" y1="117.5" x2="305" y2="82.5" stroke="#DC2626" stroke-width="5"/>
+        <line x1="125" y1="117.5" x2="125" y2="175.5" stroke="#DC2626" stroke-width="5"/>
+        <line x1="305" y1="82.5" x2="305" y2="140.5" stroke="#DC2626" stroke-width="3" stroke-dasharray="5,4" opacity="0.65"/>
+        <!-- Ruban rouge sens largeur (passe gauche h, dessus l, droite h, dessous l) -->
+        <line x1="175" y1="77.5" x2="255" y2="122.5" stroke="#DC2626" stroke-width="5"/>
+        <line x1="255" y1="122.5" x2="255" y2="180.5" stroke="#DC2626" stroke-width="5"/>
+        <line x1="175" y1="77.5" x2="175" y2="135.5" stroke="#DC2626" stroke-width="3" stroke-dasharray="5,4" opacity="0.65"/>
+        <!-- Nœud sur le dessus -->
+        <circle cx="215" cy="100" r="8" fill="#B91C1C" stroke="#FFFFFF" stroke-width="2"/>
+        <ellipse cx="204" cy="94" rx="9" ry="5" transform="rotate(-25 204 94)" fill="none" stroke="#DC2626" stroke-width="3"/>
+        <ellipse cx="226" cy="95" rx="9" ry="5" transform="rotate(25 226 95)" fill="none" stroke="#DC2626" stroke-width="3"/>
+        <!-- Cotations -->
+        <text x="268" y="196" text-anchor="middle" font-family="Lexend, sans-serif" font-size="13" font-weight="800" fill="#132A3E">L = ${L} cm</text>
+        <text x="108" y="188" text-anchor="middle" font-family="Lexend, sans-serif" font-size="13" font-weight="800" fill="#132A3E">l = ${l} cm</text>
+        <text x="385" y="138" text-anchor="middle" font-family="Lexend, sans-serif" font-size="13" font-weight="800" fill="#0E7490">h = ${h} cm</text>
+        <rect x="148" y="16" width="134" height="22" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+        <text x="215" y="31" text-anchor="middle" font-family="Lexend, sans-serif" font-size="12" font-weight="800" fill="#991B1B">Nœud : ${noeud} cm</text>
+      </svg>
+    `;
+
+    const rightChoiceP2 = `${nbCaisses} × ${prixCaisseStr} + ${nbBarils} × ${prixBarilStr}`;
 
     return [
+      // PALIER 1 : Ordre de grandeur de la commande
       {
-        id: `I3_VOY_1_${nbCaisses}_${prixCaisse}`,
-        skillId: 'I3_ALGORITHMES_DEC',
-        skillLabel: 'Palier 1/5 — Estimation du budget au port',
-        storyContext: `⚓ <strong>Le Voyage — L’Expédition de Ravitaillement (Palier 1/5) :</strong> Avant de signer le bon de commande, l’intendant veut estimer le prix de <strong>${nbCaisses} caisses</strong> de biscuits à <strong>${MathFmt.formatDec(prixCaisse)} €</strong> l’unité.`,
-        prompt: 'Donne un <strong>ordre de grandeur</strong> (en €) de cette dépense en arrondissant chaque nombre à l’unité ou à la dizaine la plus proche :',
+        id: `I3_VOY_1_${estTotal}`,
+        skillId: 'I3_ORDRE_GRANDEUR',
+        skillLabel: 'Palier 1/5 — Estimer le montant par ordre de grandeur',
+        storyContext: '⛵ <strong>Le Voyage — Ravitaillement du Galion (Palier 1/5) :</strong> Avant de sortir sa bourse, le capitaine veut une estimation rapide du coût total.',
+        prompt: `${orderBox}Donne un <strong>ordre de grandeur</strong> (en €) du montant total de cette commande en arrondissant chaque prix à l'entier le plus proche :`,
         inputType: 'number',
         keypad: 'number',
         unitSuffix: '€',
-        answer: [String(ogEst), MathFmt.formatInt(ogEst)],
-        displayAnswer: `${MathFmt.formatInt(ogEst)} €`,
-        hint: `Arrondis ${nbCaisses} à ${nbRound} et ${MathFmt.formatDec(prixCaisse)} à ${prixRound}.`,
-        explanation: `<span class="math-inline">${nbCaisses} ≈ ${nbRound}</span> et <span class="math-inline">${MathFmt.formatDec(prixCaisse)} ≈ ${prixRound}</span> → <span class="math-inline">${nbRound} × ${prixRound} = <strong>${MathFmt.formatInt(ogEst)} €</strong></span>.`
+        answer: String(estTotal),
+        displayAnswer: `${estTotal} € (${nbCaisses} × ${prixCaisseRound} + ${nbBarils} × ${prixBarilRound})`,
+        hints: [
+          `Ignore le numéro de quai (${quaiNum}) et la jauge (${tonnageGalion} tx). Arrondis ${prixCaisseStr} € à <strong>${prixCaisseRound} €</strong> et ${prixBarilStr} € à <strong>${prixBarilRound} €</strong>.`,
+          `Calcule <span class="math-inline">${nbCaisses} × ${prixCaisseRound} + ${nbBarils} × ${prixBarilRound}</span>.`
+        ],
+        explanation: `<span class="math-inline">${nbCaisses} × ${prixCaisseRound} + ${nbBarils} × ${prixBarilRound} = ${nbCaisses * prixCaisseRound} + ${nbBarils * prixBarilRound} = <strong>${estTotal} €</strong></span>.`
       },
+
+      // PALIER 2 : Modalité A — CHOISIR LE BON CALCUL
       {
-        id: `I3_VOY_2_${totalBarils}`,
-        skillId: 'I3_AUTO_DIX',
-        skillLabel: 'Palier 2/5 — Pesée astucieuse des barils d’eau douce',
-        storyContext: '🛢️ <strong>L’Expédition de Ravitaillement (Palier 2/5) :</strong> Quatre barils d’eau douce sont chargés à bord.',
-        prompt: `Calcule astucieusement (sans poser l’opération) la masse totale (en kg) des quatre barils :<br><span class="math-inline">${b1} kg + ${b2} kg + ${b3} kg + ${b4} kg = ?</span>`,
+        id: `I3_VOY_2_${exactTotalStr}`,
+        skillId: 'I3_PRIORITES',
+        skillLabel: 'Palier 2/5 — Choisir le bon calcul du montant exact',
+        storyContext: '🧾 <strong>Ravitaillement du Galion (Palier 2/5) :</strong> L’intendant doit établir la facture exacte avant remise.',
+        prompt: `${orderBox}Parmi ces quatre expressions, <strong>choisis le bon calcul</strong> qui donne le montant exact total de la commande :`,
+        inputType: 'choice',
+        choices: MathFmt.shuffle([
+          rightChoiceP2,
+          `(${nbCaisses} + ${nbBarils}) × (${prixCaisseStr} + ${prixBarilStr})`,
+          `${nbCaisses} + ${prixCaisseStr} × ${nbBarils} + ${prixBarilStr}`,
+          `${nbCaisses} × ${prixCaisseStr} + ${nbBarils} × ${quaiNum}`
+        ]),
+        answer: rightChoiceP2,
+        displayAnswer: rightChoiceP2,
+        hints: [
+          'Calcule séparément le prix des caisses (quantité × prix unitaire) et celui des barils, puis additionne les deux.',
+          `Les ${nbCaisses} caisses coûtent <span class="math-inline">${nbCaisses} × ${prixCaisseStr}</span> et les ${nbBarils} barils coûtent <span class="math-inline">${nbBarils} × ${prixBarilStr}</span>.`
+        ],
+        explanation: `On multiplie chaque quantité par son prix unitaire puis on additionne : <span class="math-inline"><strong>${rightChoiceP2}</strong></span>.`
+      },
+
+      // PALIER 3 : Modalité C — RÉALISER LE CALCUL AFFICHÉ
+      {
+        id: `I3_VOY_3_${exactTotalStr}_CALC`,
+        skillId: 'I3_OPERATIONS_DEC',
+        skillLabel: 'Palier 3/5 — Réaliser le calcul affiché',
+        storyContext: '💰 <strong>Ravitaillement du Galion (Palier 3/5) :</strong> L’expression validée s’affiche ci-dessous.',
+        prompt: `Réalise le calcul affiché sur ton ardoise pour trouver le montant exact de la facture (en €) :<br><span class="math-inline">${rightChoiceP2} = ?</span>`,
         inputType: 'number',
         keypad: 'decimal',
-        unitSuffix: 'kg',
-        answer: String(totalBarils),
-        displayAnswer: `${totalBarils} kg`,
-        hint: `Regroupe ${b1} avec ${b3} (,3 + ,7 = 1) et ${b2} avec ${b4} (,8 + ,2 = 1) !`,
-        explanation: `<span class="math-inline">(${b1} + ${b3}) + (${b2} + ${b4}) = ${m1 + shift + m3} + ${m2 + shift + m4} = <strong>${totalBarils} kg</strong></span>.`
-      },
-      {
-        id: `I3_VOY_3_${facture}`,
-        skillId: 'I3_PRIORITES',
-        skillLabel: 'Palier 3/5 — Calcul de la facture d’accastillage avec remise',
-        storyContext: `⛵ <strong>L’Expédition de Ravitaillement (Palier 3/5) :</strong> Le capitaine achète <strong>${qVoiles} voiles</strong> à <strong>${pVoile} €</strong> l’une et <strong>${qCordes} rouleaux de cordage</strong> à <strong>${pCorde} €</strong> l’un. Le marchand accorde une remise globale de <strong>${remise} €</strong>.`,
-        prompt: `Calcule le montant final de la facture :<br><span class="math-inline">(${qVoiles} × ${pVoile} + ${qCordes} × ${pCorde}) − ${remise} = ?</span>`,
-        inputType: 'number',
-        keypad: 'number',
         unitSuffix: '€',
-        answer: String(facture),
-        displayAnswer: `${facture} €`,
-        hint: 'Dans la parenthèse, effectue d’abord les deux multiplications avant de les additionner, puis retire la remise.',
-        explanation: `<span class="math-inline">(${qVoiles * pVoile} + ${qCordes * pCorde}) − ${remise} = ${qVoiles * pVoile + qCordes * pCorde} − ${remise} = <strong>${facture} €</strong></span>.`
+        answer: exactTotalStr,
+        displayAnswer: `${exactTotalStr} €`,
+        hints: [
+          `Calcule d'abord les deux produits prioritaires : <span class="math-inline">${nbCaisses} × ${prixCaisseStr}</span> et <span class="math-inline">${nbBarils} × ${prixBarilStr}</span>.`,
+          `<span class="math-inline">${MathFmt.formatDec(+(nbCaisses * prixCaisse).toFixed(2))} + ${MathFmt.formatDec(+(nbBarils * prixBaril).toFixed(2))} = <strong>${exactTotalStr} €</strong></span>.`
+        ],
+        explanation: `<span class="math-inline">${MathFmt.formatDec(+(nbCaisses * prixCaisse).toFixed(2))} + ${MathFmt.formatDec(+(nbBarils * prixBaril).toFixed(2))} = <strong>${exactTotalStr} €</strong></span>.`
       },
+
+      // PALIER 4 : Modalité B — ÉCRIRE LE CALCUL À FAIRE (Coffre 3D ficelé)
       {
-        id: `I3_VOY_4_${cordageTotal}`,
+        id: `I3_VOY_4_${L}_${l}_${h}_${noeud}`,
+        skillId: 'I3_VOCABULAIRE',
+        skillLabel: 'Palier 4/5 — Écrire le calcul de la longueur de corde (coffre 3D)',
+        storyContext: '📦 <strong>Ravitaillement du Galion (Palier 4/5) :</strong> On arrime le coffre aux épices en faisant le tour complet dans le sens de la longueur <strong>et</strong> dans le sens de la largeur, plus le nœud.',
+        prompt: `Observe le schéma ci-dessous (attention au nombre de morceaux verticaux de hauteur <strong>h</strong> !).<br><strong>Écris le calcul à faire</strong> (avec les signes opératoires, sans le calculer) pour obtenir la longueur totale de corde (en cm) :`,
+        svgHtml: chestSvg,
+        inputType: 'expression',
+        keypad: 'expression',
+        mustContain: [String(L), String(l), String(h), String(noeud)],
+        answer: `2 × ${L} + 2 × ${l} + 4 × ${h} + ${noeud}`,
+        displayAnswer: `2 × ${L} + 2 × ${l} + 4 × ${h} + ${noeud}`,
+        hints: [
+          'Compte chaque morceau de ruban rouge : dessus + dessous dans la longueur (2 × L), dessus + dessous dans la largeur (2 × l), et les arêtes verticales !',
+          `Il y a <strong>4 hauteurs</strong> verticales (2 pour le tour en longueur et 2 pour le tour en largeur) : écris <span class="math-inline">2 × ${L} + 2 × ${l} + 4 × ${h} + ${noeud}</span>.`
+        ],
+        explanation: `Le ruban passe <strong>2 fois</strong> sur la longueur (${L} cm), <strong>2 fois</strong> sur la largeur (${l} cm) et <strong>4 fois</strong> sur la hauteur (${h} cm), plus le nœud (${noeud} cm) : <span class="math-inline"><strong>2 × ${L} + 2 × ${l} + 4 × ${h} + ${noeud}</strong></span>.`
+      },
+
+      // PALIER 5 : Modalité C — RÉALISER LE CALCUL AFFICHÉ
+      {
+        id: `I3_VOY_5_${cordeTotal}`,
         skillId: 'I3_PRIORITES',
-        skillLabel: 'Palier 4/5 — Cordage du coffre aux épices (modélisation 3D)',
-        storyContext: `📦 <strong>L’Expédition de Ravitaillement (Palier 4/5) :</strong> Pour arrimer un coffre rectangulaire de longueur <span class="math-inline">L = ${L} cm</span>, largeur <span class="math-inline">l = ${l} cm</span> et hauteur <span class="math-inline">h = ${h} cm</span>, on l’entoure dans les deux sens (2 longueurs, 2 largeurs et 4 hauteurs) en prévoyant <strong>${noeud} cm</strong> pour le nœud.`,
-        prompt: `Calcule la longueur totale de corde nécessaire (en cm) :<br><span class="math-inline">2 × ${L} + 2 × ${l} + 4 × ${h} + ${noeud} = ?</span>`,
+        skillLabel: 'Palier 5/5 — Réaliser le calcul final de cordage',
+        storyContext: '🪢 <strong>Ravitaillement du Galion (Palier 5/5) :</strong> Effectue maintenant le calcul de longueur de corde affiché.',
+        prompt: `Réalise le calcul affiché en respectant les priorités opératoires (en cm) :<br><span class="math-inline">2 × ${L} + 2 × ${l} + 4 × ${h} + ${noeud} = ?</span>`,
+        svgHtml: chestSvg,
         inputType: 'number',
         keypad: 'number',
         unitSuffix: 'cm',
-        answer: String(cordageTotal),
-        displayAnswer: `${cordageTotal} cm`,
-        hint: 'Effectue d’abord les trois multiplications (2×L, 2×l et 4×h), puis additionne tous les morceaux.',
-        explanation: `<span class="math-inline">${2 * L} + ${2 * l} + ${4 * h} + ${noeud} = <strong>${cordageTotal} cm</strong></span>.`
-      },
-      {
-        id: `I3_VOY_5_${resteBourseStr}`,
-        skillId: 'I3_ALGORITHMES_DEC',
-        skillLabel: 'Palier 5/5 — Solde de la bourse du capitaine',
-        storyContext: `💰 <strong>L’Expédition de Ravitaillement (Palier 5/5) :</strong> Le capitaine disposait d’une bourse de <strong>${bourseInt} €</strong>. Il règle la facture de <strong>${facture} €</strong> plus <strong>14,35 €</strong> de taxe portuaire (soit <strong>${facture + 14},35 €</strong> au total).`,
-        prompt: `Pose la soustraction sur ton ardoise pour trouver combien d’argent il reste dans sa bourse :<br><span class="math-inline">${bourseInt} − ${facture + 14},35 = ?</span>`,
-        inputType: 'number',
-        keypad: 'decimal',
-        unitSuffix: '€',
-        answer: resteBourseStr,
-        displayAnswer: `${resteBourseStr} €`,
-        hint: `Écris ${bourseInt},00 − ${facture + 14},35 en alignant bien les virgules.`,
-        explanation: `<span class="math-inline">${bourseInt},00 − ${facture + 14},35 = <strong>${resteBourseStr} €</strong></span>.`
+        answer: String(cordeTotal),
+        displayAnswer: `${cordeTotal} cm`,
+        hints: [
+          `Effectue d'abord les trois multiplications : <span class="math-inline">2 × ${L} = ${2 * L}</span>, <span class="math-inline">2 × ${l} = ${2 * l}</span> et <span class="math-inline">4 × ${h} = ${4 * h}</span>.`,
+          `Additionne ensuite : <span class="math-inline">${2 * L} + ${2 * l} + ${4 * h} + ${noeud} = <strong>${cordeTotal}</strong></span>.`
+        ],
+        explanation: `<span class="math-inline">${2 * L} + ${2 * l} + ${4 * h} + ${noeud} = <strong>${cordeTotal} cm</strong></span> de corde sont nécessaires.`
       }
     ];
   },
 
   // ==========================================================================
-  // ÉPREUVE 5 (BONUS) — L'ÉNIGME DU PIRATE EN 2 ACTES (Carte 16 caisses -> Code)
+  // ÉPREUVE 5 (BONUS) — L'ÉNIGME DU PIRATE EN 2 ACTES (Atoll Volcanique)
   // ==========================================================================
   generateStage5() {
-    // Expression à priorités : N = A - B * (C + D) + E
-    const C = MathFmt.randInt(3, 6);
-    const D = MathFmt.randInt(2, 5);
+    const A = MathFmt.randInt(12, 24);
     const B = MathFmt.randInt(3, 6);
-    const E = MathFmt.randInt(4, 9);
-    const A = B * (C + D) + MathFmt.randInt(18, 42);
-    const targetN = A - B * (C + D) + E; // Valeur cible entre 22 et 51
-    const targetStr = String(targetN);
+    const C = MathFmt.randInt(9, 14);
+    const D = MathFmt.randInt(3, 6);
+    const targetNum = A + B * (C - D); // ex: 18 + 4 * (11 - 5) = 42
 
-    // 15 valeurs pièges calibrées sur les erreurs classiques de priorités
-    const trapDiagMap = {};
-    const addTrap = (val, diagMsg) => {
-      const s = String(val);
-      if (s !== targetStr && val > 0 && !trapDiagMap[s]) {
-        trapDiagMap[s] = diagMsg;
-      }
+    // Génération des 15 valeurs pièges avec diagnostics précis
+    const trapMap = {};
+    const addTrap = (val, msg) => {
+      if (val > 0 && val !== targetNum && !trapMap[val]) trapMap[val] = msg;
     };
 
-    // Erreurs de priorité spécifiques aux nombres de l'énoncé
-    addTrap((A - B) * (C + D) + E, `Piège classique ! Tu as fait la soustraction (${A} − ${B}) avant la multiplication. La multiplication est prioritaire !`);
-    addTrap(A - B * C + D + E, `Attention aux parenthèses ! Tu as calculé ${B} × ${C} sans ajouter ${D} à l'intérieur des parenthèses.`);
-    addTrap(A - (B * (C + D) + E), `Attention : la soustraction ne porte que sur le produit ${B} × (${C} + ${D}). Il faut ensuite ajouter ${E} (de gauche à droite) !`);
-    addTrap(A + B * (C + D) + E, `Tu as additionné ${B} × (${C} + ${D}) au lieu de le soustraire à ${A} !`);
-    addTrap(A - B * (C + D) - E, `Tu as soustrait ${E} à la fin au lieu de l'ajouter (+ ${E}).`);
-    addTrap(A - (B + C + D) + E, `Tu as additionné ${B} + ${C} + ${D} au lieu de multiplier ${B} par (${C} + ${D}) !`);
-    addTrap(targetN + 10, `Erreur de dizaine (+10) dans ton calcul mental. Vérifie ${A} − ${B * (C + D)} + ${E} sur ton ardoise.`);
-    addTrap(Math.max(1, targetN - 10), `Erreur de dizaine (−10) dans ton calcul mental. Vérifie ${A} − ${B * (C + D)} + ${E} sur ton ardoise.`);
+    addTrap((A + B) * (C - D), `Tu as additionné ${A} + ${B} avant de multiplier ! La multiplication par ${B} est prioritaire sur l'addition.`);
+    addTrap(A + B * C - D, `Tu as ignoré les parenthèses autour de (${C} − ${D}) : il faut soustraire ${D} à ${C} avant de multiplier par ${B} !`);
+    addTrap((A + B) * C - D, `Tu as calculé de gauche à droite en ignorant les parenthèses et la priorité de la multiplication.`);
+    addTrap(A + B + (C - D), `Attention au signe × devant la parenthèse : on multiplie ${B} par (${C} − ${D}), on ne les additionne pas !`);
+    addTrap(A + B * (C + D), `Dans la parenthèse, c'est une soustraction (${C} − ${D}) et non une addition !`);
 
-    while (Object.keys(trapDiagMap).length < 15) {
-      const cand = targetN + MathFmt.pick([-14, -8, -6, -4, -2, 2, 4, 6, 8, 12, 15, 18]);
-      addTrap(cand, `Ce numéro ne correspond pas au résultat de l'expression E = ${A} − ${B} × (${C} + ${D}) + ${E}. Recalcule étape par étape !`);
+    while (Object.keys(trapMap).length < 15) {
+      const r = targetNum + MathFmt.pick([-15, -12, -9, -7, -4, -3, 3, 4, 6, 8, 11, 14, 17, 21]);
+      addTrap(r, `Vérifie chaque étape sur ton ardoise : d'abord la parenthèse (${C} − ${D} = ${C - D}), puis le produit ${B} × ${C - D}, enfin + ${A}.`);
     }
 
-    const allLabels = MathFmt.shuffle([targetStr, ...Object.keys(trapDiagMap).slice(0, 15)]);
+    const allNums = MathFmt.shuffle([targetNum, ...Object.keys(trapMap).map(Number).slice(0, 15)]);
     const coords = [
       [78, 56],  [215, 48], [365, 54], [510, 62],
       [68, 134], [202, 126],[345, 136],[492, 130],
@@ -695,73 +696,68 @@ window.ISLANDS_DATA[3] = {
       [74, 286], [210, 282],[358, 288],[498, 284]
     ];
 
-    const targets = allLabels.map((lbl, idx) => ({
-      id: lbl,
-      label: `N° ${lbl}`,
-      display: `Caisse N° ${lbl}`,
+    const targets = allNums.map((num, idx) => ({
+      id: String(num),
+      label: `N°${num}`,
+      display: `Caisse N°${num}`,
       x: coords[idx][0],
       y: coords[idx][1]
     }));
 
-    const mapSvg = SVGTools.treasureMap({ width: 600, height: 340, targets });
+    const mapSvg = SVGTools.treasureMap({ theme: 3, width: 600, height: 340, targets });
 
-    // Acte II : Code à 4 chiffres dépendant directement de targetN
-    const mulTwo = targetN * 2; // 2 chiffres (44 à 102 -> garantissons < 100)
-    const safeTargetN = targetN <= 49 ? targetN : targetN;
-    const part1 = safeTargetN * 2;
-    const subConst = MathFmt.randInt(11, 29);
-    const part2 = 100 - subConst; // 2 chiffres (71 à 89)
-    const part1Str = String(part1).padStart(2, '0');
-    const code = `${part1Str}${part2}`;
+    const doublePart = String(targetNum * 2).padStart(2, '0');
+    const compPart = String(100 - targetNum).padStart(2, '0');
+    const code = `${doublePart}${compPart}`;
 
     return [
-      // ACTE I — LA CARTE (3 coups de pelle parmi 16 caisses)
+      // ACTE I : Identifier la caisse sur la carte (3 coups de pelle)
       {
-        id: `I3_PIR_ACT1_${targetStr}`,
+        id: `I3_PIR_ACT1_${targetNum}`,
         skillId: 'I3_PRIORITES',
-        skillLabel: 'Énigme du Pirate · Acte I : Identifier la caisse par priorités opératoires',
-        storyContext: '🏴‍☠️ <strong>La Caisse du Capitaine Morgan — Acte I : La Carte (3 coups de pelle) :</strong> Seize caisses numérotées sont dissimulées dans la crique. Calcule le numéro exact sur ton <strong>ardoise</strong> avant de cliquer !',
+        skillLabel: 'Énigme du Pirate · Acte I : Résoudre une expression à priorités',
+        storyContext: '🏴‍☠️ <strong>Les Caisses de l’Atoll — Acte I : La Carte (3 coups de pelle) :</strong> Seize caisses numérotées sont échouées sur le lagon volcanique. Calcule l’expression sur ton <strong>ardoise</strong> avant de cliquer !',
         prompt: `Le numéro de la caisse contenant le coffre est égal au résultat de l'expression suivante :<br>
-          <div style="text-align:center; margin:10px 0;"><span class="math-inline" style="font-size:1.15rem;">E = ${A} − ${B} × (${C} + ${D}) + ${E}</span></div>
-          Calcule <strong>E</strong> en respectant les priorités, puis <strong>clique sur la bonne caisse</strong> :`,
+          <span class="math-inline">${A} + ${B} × (${C} − ${D})</span><br>
+          Clique sur la bonne caisse sur la carte :`,
         svgHtml: mapSvg,
         inputType: 'interactive',
-        answer: targetStr,
-        displayAnswer: `Caisse N° ${targetStr}`,
+        answer: String(targetNum),
+        displayAnswer: `Caisse N°${targetNum}`,
         diagnoseTarget(clickedId) {
-          return trapDiagMap[clickedId] || null;
+          return trapMap[Number(clickedId)] || null;
         },
-        hint: `Commence par l'intérieur des parenthèses (${C} + ${D}), puis effectue la multiplication par ${B}.`,
+        hint: `Commence obligatoirement par le calcul entre parenthèses : (${C} − ${D}).`,
         progressiveHints: [
-          `1) Parenthèses : <span class="math-inline">${C} + ${D} = <strong>${C + D}</strong></span>.<br>2) Multiplication : <span class="math-inline">${B} × ${C + D} = <strong>${B * (C + D)}</strong></span>.`,
-          `Il reste <span class="math-inline">E = ${A} − ${B * (C + D)} + ${E} = <strong>${targetStr}</strong></span> (de gauche à droite). Clique sur la <strong>Caisse N° ${targetStr}</strong> !`
+          `La parenthèse donne <span class="math-inline">${C} − ${D} = <strong>${C - D}</strong></span>. Il reste à calculer <span class="math-inline">${A} + ${B} × ${C - D}</span> en respectant la priorité de la multiplication !`,
+          `<span class="math-inline">${B} × ${C - D} = ${B * (C - D)}</span>, puis <span class="math-inline">${A} + ${B * (C - D)} = <strong>${targetNum}</strong></span>. Clique sur la <strong>Caisse N°${targetNum}</strong> !`
         ],
-        explanation: `• Parenthèses : <span class="math-inline">${C} + ${D} = ${C + D}</span><br>
-          • Multiplication : <span class="math-inline">${B} × ${C + D} = ${B * (C + D)}</span><br>
-          • De gauche à droite : <span class="math-inline">${A} − ${B * (C + D)} + ${E} = <strong>${targetStr}</strong></span>.<br>
-          Le coffre se trouve dans la <strong>Caisse N° ${targetStr}</strong> !`
+        explanation: `1) Parenthèse : <span class="math-inline">${C} − ${D} = ${C - D}</span>.<br>
+          2) Multiplication prioritaire : <span class="math-inline">${B} × ${C - D} = ${B * (C - D)}</span>.<br>
+          3) Addition : <span class="math-inline">${A} + ${B * (C - D)} = <strong>${targetNum}</strong></span> (Caisse N°${targetNum}).`
       },
-      // ACTE II — LE CADENAS DU COFFRE (3 essais)
+
+      // ACTE II : Déverrouiller le cadenas à 4 chiffres (3 essais)
       {
         id: `I3_PIR_ACT2_${code}`,
-        skillId: 'I3_AUTO_DIX',
-        skillLabel: 'Énigme du Pirate · Acte II : Calculer le code du cadenas',
-        storyContext: `💰 <strong>La Caisse du Capitaine Morgan — Acte II : Le Cadenas (3 essais) :</strong> Tu as ouvert la <strong>Caisse N° ${targetStr}</strong> !`,
-        prompt: `Utilise le numéro <strong>N = ${targetStr}</strong> découvert à l'Acte I pour former le <strong>code secret</strong> du cadenas en accolant les résultats de ces deux calculs :<br>
-          <strong>1.</strong> Le double de N : <span class="math-inline">N × 2</span> (ou <span class="math-inline">N ÷ 0,5</span>) ;<br>
-          <strong>2.</strong> Suivi de la différence : <span class="math-inline">100 − ${subConst}</span>.`,
+        skillId: 'I3_VOCABULAIRE',
+        skillLabel: 'Énigme du Pirate · Acte II : Déverrouiller le cadenas à 4 chiffres',
+        storyContext: `💰 <strong>Les Caisses de l’Atoll — Acte II : Le Cadenas (3 essais) :</strong> Tu as ouvert la <strong>Caisse N°${targetNum}</strong> !`,
+        prompt: `Utilise le numéro <strong>${targetNum}</strong> découvert à l'Acte I pour composer le <strong>code à 4 chiffres</strong> du cadenas en accolant :<br>
+          <strong>1.</strong> Le <strong>produit</strong> de <strong>${targetNum}</strong> par <strong>2</strong> ;<br>
+          <strong>2.</strong> Suivi de la <strong>différence</strong> entre <strong>100</strong> et <strong>${targetNum}</strong>.`,
         inputType: 'number',
         keypad: 'number',
         answer: code,
-        displayAnswer: `${code} (${part1Str} suivi de ${part2})`,
-        hint: `Calcule ${targetStr} × 2, puis calcule 100 − ${subConst}, et accole les deux résultats.`,
+        displayAnswer: `${code} (${targetNum} × 2 = ${doublePart} et 100 − ${targetNum} = ${compPart})`,
+        hint: `Le produit de ${targetNum} par 2 est ${targetNum} × 2, et la différence entre 100 et ${targetNum} est 100 − ${targetNum}.`,
         progressiveHints: [
-          `• Premier calcul : <span class="math-inline">${targetStr} × 2 = <strong>${part1Str}</strong></span>.`,
-          `• Deuxième calcul : <span class="math-inline">100 − ${subConst} = <strong>${part2}</strong></span>. Accole <strong>${part1Str}</strong> et <strong>${part2}</strong> !`
+          `Calcule d'abord <span class="math-inline">${targetNum} × 2 = <strong>${doublePart}</strong></span>.`,
+          `Calcule ensuite <span class="math-inline">100 − ${targetNum} = <strong>${compPart}</strong></span>. Accole <strong>${doublePart}</strong> et <strong>${compPart}</strong> !`
         ],
-        explanation: `• <span class="math-inline">${targetStr} × 2 = <strong>${part1Str}</strong></span><br>
-          • <span class="math-inline">100 − ${subConst} = <strong>${part2}</strong></span><br>
-          • En accolant les deux nombres, le code du cadenas est <strong>${code}</strong> !`
+        explanation: `• Produit de ${targetNum} par 2 : <span class="math-inline">${targetNum} × 2 = <strong>${doublePart}</strong></span>.<br>
+          • Différence entre 100 et ${targetNum} : <span class="math-inline">100 − ${targetNum} = <strong>${compPart}</strong></span>.<br>
+          Le code secret du cadenas est <strong>${code}</strong> !`
       }
     ];
   }
