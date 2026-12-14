@@ -1,9 +1,12 @@
 /**
  * ============================================================================
- * CORE/MODALS.JS — Fiche Méthode, Carnet du Capitaine, Chantier Naval & God Mode
+ * CORE/MODALS.JS — Fiche Méthode, Classement & Suivi Prof, Chantier Naval
  * ============================================================================
  */
 Object.assign(window.App, {
+  _profActiveTab: 'ranking',
+  _profSelectedStudent: '',
+
   openMethodModal() {
     const id = this.currentIslandId || this.session?.islandId;
     const meta = window.ISLANDS_META.find(m => m.id === id);
@@ -19,12 +22,207 @@ Object.assign(window.App, {
     document.getElementById('methodModalBackdrop').classList.remove('open');
   },
 
-  openLogbookModal() {
+  async openLogbookModal() {
     if (!this.currentUser) return;
+    if (this.isProfUser()) {
+      document.getElementById('logbookModalTitle').textContent = '👑 Tableau de Bord Professeur — Classement & Suivi';
+      document.getElementById('logbookModalBackdrop').classList.add('open');
+      this.renderProfModal();
+      // Actualise silencieusement les dernières données Google Sheets si en ligne
+      if (APPS_SCRIPT_URL) {
+        this.fetchInitialData().then(() => {
+          if (document.getElementById('logbookModalBackdrop').classList.contains('open')) {
+            this.renderProfModal();
+          }
+        });
+      }
+      return;
+    }
+
+    document.getElementById('logbookModalTitle').textContent = '🎖️ Carnet de Bord & Chantier Naval';
+    this.renderStudentLogbookModal();
+    document.getElementById('logbookModalBackdrop').classList.add('open');
+  },
+
+  setProfTab(tabName, studentName = null) {
+    this._profActiveTab = tabName;
+    if (studentName) this._profSelectedStudent = studentName;
+    this.renderProfModal();
+  },
+
+  getAllStudentsWithProfiles() {
+    const list = [];
+    this.roster.forEach(st => {
+      if (!st.prenom || st.prenom.trim().toLowerCase() === 'prof') return;
+      let parsedData = {};
+      try {
+        if (st.dataJson) parsedData = JSON.parse(st.dataJson);
+      } catch (e) {}
+
+      // Fusionne avec un éventuel cache local sur ce poste
+      try {
+        const localRaw = localStorage.getItem('archipel_profile_' + st.prenom);
+        if (localRaw) {
+          const localObj = JSON.parse(localRaw);
+          parsedData = this.mergeProfiles(localObj, { prenom: st.prenom, pinHash: '', ...parsedData });
+        }
+      } catch (e) {}
+
+      const stats = this.computeStatsForProfile(parsedData);
+      list.push({
+        prenom: st.prenom,
+        hasPin: Boolean(st.hasPin),
+        totalEtoiles: Math.max(Number(st.totalEtoiles || 0), stats.totalStars),
+        autonomyStars: Math.max(Number(st.autonomyStars || 0), stats.autonomyStars),
+        doublons: Math.max(Number(st.doublons || 0), stats.gameDoublons),
+        fastCount: stats.fastCount,
+        notionsARevoir: st.notionsARevoir || stats.notionsARevoirStr || '',
+        derniereConnexion: st.derniereConnexion || 'Jamais connecté',
+        activityLog: Array.isArray(parsedData.activityLog) ? parsedData.activityLog : []
+      });
+    });
+
+    list.sort((a, b) => {
+      if (b.totalEtoiles !== a.totalEtoiles) return b.totalEtoiles - a.totalEtoiles;
+      if (b.autonomyStars !== a.autonomyStars) return b.autonomyStars - a.autonomyStars;
+      return b.doublons - a.doublons;
+    });
+    return list;
+  },
+
+  renderProfModal() {
+    const students = this.getAllStudentsWithProfiles();
+    if (!this._profSelectedStudent && students.length) {
+      this._profSelectedStudent = students[0].prenom;
+    }
+
+    const tabsHtml = `
+      <div class="prof-tabs">
+        <button type="button" class="prof-tab-btn ${this._profActiveTab === 'ranking' ? 'active' : ''}" onclick="App.setProfTab('ranking')">🏆 Classement &amp; Résultats (${students.length})</button>
+        <button type="button" class="prof-tab-btn ${this._profActiveTab === 'detail' ? 'active' : ''}" onclick="App.setProfTab('detail')">📋 Suivi détaillé par élève</button>
+        <button type="button" class="prof-tab-btn ${this._profActiveTab === 'god' ? 'active' : ''}" onclick="App.setProfTab('god')">⚡ God Mode &amp; Chantier</button>
+      </div>
+    `;
+
+    let contentHtml = '';
+
+    if (this._profActiveTab === 'ranking') {
+      const rowsHtml = students.map((st, idx) => {
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        return `
+          <tr>
+            <td style="font-weight:800;">${medal}</td>
+            <td style="font-weight:700; color:#132A3E;">${st.prenom}</td>
+            <td><strong>⭐ ${st.totalEtoiles}</strong> / 76</td>
+            <td><strong>★ ${st.autonomyStars}</strong></td>
+            <td>${coinSvg(15)} ${st.doublons}</td>
+            <td style="font-size:0.82rem; color:#475569;">${st.derniereConnexion}</td>
+            <td>
+              <button type="button" class="btn-outline" style="min-height:36px; padding:4px 10px; font-size:0.82rem;" onclick="App.setProfTab('detail', '${st.prenom.replace(/'/g, "\\'")}')">
+                🔍 Détail
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      contentHtml = `
+        <div style="overflow-x:auto;">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>Rang</th>
+                <th>Élève</th>
+                <th>Pontons</th>
+                <th>Autonomie</th>
+                <th>Doublons</th>
+                <th>Dernière activité</th>
+                <th>Journal</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml || '<tr><td colspan="7">Aucun élève trouvé.</td></tr>'}</tbody>
+          </table>
+        </div>
+      `;
+    } else if (this._profActiveTab === 'detail') {
+      const selected = students.find(s => s.prenom === this._profSelectedStudent) || students[0];
+      const optionsHtml = students.map(s =>
+        `<option value="${s.prenom}" ${selected && s.prenom === selected.prenom ? 'selected' : ''}>${s.prenom} (⭐ ${s.totalEtoiles}/76 · ★ ${s.autonomyStars})</option>`
+      ).join('');
+
+      let detailBody = '<p>Aucun élève sélectionné.</p>';
+      if (selected) {
+        const logs = selected.activityLog.slice().reverse();
+        const logsHtml = logs.length ? logs.map(l => {
+          const qLines = (l.details || []).map((d, i) =>
+            `<span style="display:inline-block; margin:2px 6px 2px 0; padding:2px 7px; border-radius:6px; font-size:0.78rem; background:${d.correct ? '#DCFCE7' : '#FEE2E2'}; color:${d.correct ? '#14532D' : '#7F1D1D'};">
+              Q${i + 1} ${d.correct ? '✓' : '✕'} (${d.hintsUsed || 0} aide${(d.hintsUsed || 0) > 1 ? 's' : ''})
+            </span>`
+          ).join('');
+
+          return `
+            <div class="activity-log-item">
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-weight:700; color:#132A3E;">
+                <span>🏝️ Île ${l.islandId} — ${l.stageLabel}</span>
+                <span style="color:#0E7490;">📅 ${l.date || ''} · ⏱ ${this.Timer.format(l.durationSec || 0)}</span>
+              </div>
+              <div style="margin-top:4px; font-size:0.86rem;">
+                Résultat : <strong>${l.score}/${l.total} (${l.pct}%)</strong> ${l.passed ? '✅' : '❌'}
+                ${l.maxAutonomyStars ? ` · Autonomie : <strong>★ ${l.autonomyStars}/${l.maxAutonomyStars}</strong>` : ''}
+                ${l.doublonsEarned ? ` · Butin : <strong>+${l.doublonsEarned} ${coinSvg(14)}</strong>` : ''}
+              </div>
+              ${qLines ? `<div style="margin-top:6px;">${qLines}</div>` : ''}
+            </div>
+          `;
+        }).join('') : `<p style="color:#475569; font-style:italic;">Aucune session détaillée enregistrée pour ${selected.prenom} pour le moment.</p>`;
+
+        detailBody = `
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:14px;">
+            <div style="background:#F8FAFC; padding:10px; border-radius:10px; border:1px solid #CBD5E1; text-align:center;">
+              <div style="font-weight:800; color:#0E7490; font-size:1.2rem;">⭐ ${selected.totalEtoiles} / 76</div>
+              <div style="font-size:0.78rem; color:#475569;">Pontons validés</div>
+            </div>
+            <div style="background:#FFFBEB; padding:10px; border-radius:10px; border:1px solid #F59E0B; text-align:center;">
+              <div style="font-weight:800; color:#B45309; font-size:1.2rem;">★ ${selected.autonomyStars}</div>
+              <div style="font-size:0.78rem; color:#78350F;">Étoiles d'autonomie</div>
+            </div>
+            <div style="background:#F8FAFC; padding:10px; border-radius:10px; border:1px solid #CBD5E1; text-align:center;">
+              <div style="font-weight:800; color:#132A3E; font-size:1.2rem;">${coinSvg(18)} ${selected.doublons}</div>
+              <div style="font-size:0.78rem; color:#475569;">Doublons gagnés</div>
+            </div>
+          </div>
+          <div style="background:#FEF2F2; border:1px solid #FECACA; padding:10px 14px; border-radius:10px; margin-bottom:14px; font-size:0.88rem; color:#7F1D1D;">
+            <strong>🎯 Notions à retravailler :</strong> ${selected.notionsARevoir || 'Aucune notion fragile signalée ✓'}
+          </div>
+          <h4 style="margin:0 0 8px; color:#0E7490;">Historique chronologique (Qui · Quand · Quoi · Combien)</h4>
+          ${logsHtml}
+        `;
+      }
+
+      contentHtml = `
+        <div style="margin-bottom:14px;">
+          <label for="profStudentPicker" style="font-weight:700; display:block; margin-bottom:6px;">Sélectionner un élève :</label>
+          <select id="profStudentPicker" class="student-select" onchange="App.setProfTab('detail', this.value)">
+            ${optionsHtml}
+          </select>
+        </div>
+        ${detailBody}
+      `;
+    } else {
+      contentHtml = this.buildShipyardHtml(true);
+    }
+
+    document.getElementById('logbookModalBody').innerHTML = tabsHtml + contentHtml;
+  },
+
+  renderStudentLogbookModal() {
+    document.getElementById('logbookModalBody').innerHTML = this.buildShipyardHtml(false);
+  },
+
+  buildShipyardHtml(isProf) {
     if (!Array.isArray(this.currentUser.unlockedShips)) this.currentUser.unlockedShips = ['chaloupe'];
     if (!this.currentUser.equippedShip) this.currentUser.equippedShip = 'chaloupe';
 
-    const isProf = this.isProfUser();
     const stats = this.computeStats();
     const pct = Math.round((stats.totalStars / 76) * 100);
 
@@ -37,7 +235,7 @@ Object.assign(window.App, {
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <button type="button" class="btn-god" style="min-height:40px; padding:6px 12px; font-size:0.86rem;" onclick="App.addProfDoublons(10)">+10 ${coinSvg(15)}</button>
           <button type="button" class="btn-god" style="min-height:40px; padding:6px 12px; font-size:0.86rem;" onclick="App.addProfDoublons(50)">+50 ${coinSvg(15)}</button>
-          <button type="button" class="btn-outline" style="min-height:40px; padding:6px 12px; font-size:0.86rem;" onclick="App.resetProfWallet()">🔄 Réinitialiser pièces & achats</button>
+          <button type="button" class="btn-outline" style="min-height:40px; padding:6px 12px; font-size:0.86rem;" onclick="App.resetProfWallet()">🔄 Réinitialiser pièces &amp; achats</button>
         </div>
       </div>
     ` : '';
@@ -72,13 +270,13 @@ Object.assign(window.App, {
       `;
     }).join('');
 
-    document.getElementById('logbookModalBody').innerHTML = `
+    return `
       ${godPanelHtml}
       <div style="display:flex; align-items:center; gap:14px; background:#FEF3C7; padding:14px; border-radius:14px; border:2px solid #F59E0B; margin-bottom:14px;">
         <img src="assets/capitaine.jpg" alt="Capitaine" class="captain-avatar-sm" onerror="this.style.display='none'"/>
         <div>
           <div style="font-size:0.82rem; font-weight:800; color:#B45309; text-transform:uppercase;">Grade actuel</div>
-          <div style="font-size:1.22rem; font-weight:800; color:#132A3E;">${this.currentUser.prenom} — ${stats.rank}</div>
+          <div style="font-size:1.22rem; font-weight:800; color:#132A3E;">${this.currentUser.prenom} — ${isProf ? 'Enseignant' : stats.rank}</div>
         </div>
       </div>
 
@@ -88,8 +286,8 @@ Object.assign(window.App, {
           <div style="font-size:0.8rem; color:#475569;">Pontons (${pct}%)</div>
         </div>
         <div style="background:#F8FAFC; padding:12px; border-radius:12px; border:1px solid #CBD5E1;">
-          <div style="font-size:1.35rem; font-weight:800; color:#D97706;">⚡ ${stats.fastCount}</div>
-          <div style="font-size:0.8rem; color:#475569;">Badges Éclair</div>
+          <div style="font-size:1.35rem; font-weight:800; color:#D97706;">★ ${stats.autonomyStars}</div>
+          <div style="font-size:0.8rem; color:#475569;">Étoiles d'autonomie</div>
         </div>
         <div style="background:#FFFBEB; padding:12px; border-radius:12px; border:1.5px solid #F59E0B;">
           <div style="font-size:1.35rem; font-weight:800; color:#B45309;">${coinSvg(20)} ${stats.availableDoublons}</div>
@@ -103,7 +301,6 @@ Object.assign(window.App, {
       </p>
       <div class="shipyard-grid">${shipsHtml}</div>
     `;
-    document.getElementById('logbookModalBackdrop').classList.add('open');
   },
 
   addProfDoublons(amount) {
@@ -112,7 +309,7 @@ Object.assign(window.App, {
     AudioFX.success();
     this.saveUserLocal();
     this.enqueueSync();
-    this.openLogbookModal();
+    this.renderProfModal();
     this.showToast(`⚡ +${amount} Doublons d'or ajoutés pour vos tests !`);
   },
 
@@ -124,7 +321,7 @@ Object.assign(window.App, {
     this.currentUser.equippedShip = 'chaloupe';
     this.saveUserLocal();
     this.enqueueSync();
-    this.openLogbookModal();
+    this.renderProfModal();
     if (document.getElementById('viewMap').classList.contains('active')) this.renderMap();
     this.showToast('🔄 Porte-monnaie et navires Prof réinitialisés.');
   },
@@ -145,7 +342,8 @@ Object.assign(window.App, {
     AudioFX.fanfare();
     this.saveUserLocal();
     this.enqueueSync();
-    this.openLogbookModal();
+    if (this.isProfUser()) this.renderProfModal();
+    else this.renderStudentLogbookModal();
     if (document.getElementById('viewMap').classList.contains('active')) this.renderMap();
     this.showToast(`⛵ ${ship.name} mis à l'eau !`);
   },
@@ -156,7 +354,8 @@ Object.assign(window.App, {
     AudioFX.playTone(620, 0.08, 'triangle');
     this.saveUserLocal();
     this.enqueueSync();
-    this.openLogbookModal();
+    if (this.isProfUser()) this.renderProfModal();
+    else this.renderStudentLogbookModal();
     if (document.getElementById('viewMap').classList.contains('active')) this.renderMap();
     this.showToast('Navire équipé sur la carte ✓');
   },
