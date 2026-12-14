@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * CORE/MAP.JS — Carte Maritime, Navires, Vague Glissante et Pontons d'une Île
+ * CORE/MAP.JS — Carte Maritime, Navires, Vague Glissante, Pontons & God Mode
  * ============================================================================
  */
 Object.assign(window.App, {
@@ -19,16 +19,20 @@ Object.assign(window.App, {
     return done;
   },
 
-  toggleProfPreview() {
-    this.profPreviewAll = !this.profPreviewAll;
+  toggleGodMode() {
+    if (!this.isProfUser()) return;
+    this.godMode = !this.godMode;
     this.renderMap();
-    this.showToast(this.profPreviewAll
-      ? '🔓 Aperçu Prof : accès libre à toutes les îles ouvertes.'
-      : '🔒 Règle des pontons activée (mode élève).');
+    if (document.getElementById('viewIsland').classList.contains('active') && this.currentIslandId) {
+      this.renderIslandStages();
+    }
+    this.showToast(this.godMode
+      ? '⚡ God Mode activé : accès libre à toutes les îles, pontons et énigmes.'
+      : '🔒 Mode élève activé : règles de progression appliquées.');
   },
 
   checkIslandAccess(targetId) {
-    if (this.profPreviewAll) {
+    if (this.godMode) {
       return { allowed: true, missing: [] };
     }
     const missing = [];
@@ -46,7 +50,8 @@ Object.assign(window.App, {
 
   findNextMission() {
     for (const isl of window.ISLANDS_META) {
-      if (this.pilotage[isl.id] && window.ISLANDS_DATA[isl.id]) {
+      const canEnter = Boolean(this.pilotage[isl.id]) || this.godMode;
+      if (canEnter && window.ISLANDS_DATA[isl.id]) {
         const access = this.checkIslandAccess(isl.id);
         const done = this.getIslandProgress(isl.id);
         if (access.allowed && done < 4) {
@@ -125,11 +130,12 @@ Object.assign(window.App, {
     const summaryEl = document.getElementById('missionSummaryText');
     const resumeBtn = document.getElementById('btnResumeMission');
 
-    const isProf = this.currentUser?.prenom?.trim().toLowerCase() === 'prof';
-    const profBtn = document.getElementById('btnProfPreview');
-    if (profBtn) {
-      profBtn.style.display = isProf ? 'inline-flex' : 'none';
-      profBtn.textContent = this.profPreviewAll ? '🔓 Aperçu Prof' : '🔒 Mode élève';
+    const isProf = this.isProfUser();
+    const godBtn = document.getElementById('btnGodMode');
+    if (godBtn) {
+      godBtn.style.display = isProf ? 'inline-flex' : 'none';
+      godBtn.className = this.godMode ? 'btn-god' : 'btn-god off';
+      godBtn.textContent = this.godMode ? '⚡ God Mode : ON' : '🔒 Mode élève';
     }
 
     if (next) {
@@ -218,7 +224,7 @@ Object.assign(window.App, {
     const equippedShipId = this.currentUser?.equippedShip || 'chaloupe';
 
     window.ISLANDS_META.forEach(isl => {
-      const isOpen = Boolean(this.pilotage[isl.id]);
+      const isOpen = Boolean(this.pilotage[isl.id]) || this.godMode;
       const access = this.checkIslandAccess(isl.id);
       const progress = this.getIslandProgress(isl.id);
       const isCompleted = progress === 4;
@@ -252,7 +258,8 @@ Object.assign(window.App, {
         html += `<circle cx="17" cy="-18" r="12" fill="#FFFDF8" stroke="#B45309" stroke-width="2"/>`;
         html += `<text x="17" y="-13" text-anchor="middle" font-size="12">⚓</text>`;
       } else {
-        html += `<circle cx="-25" cy="-18" r="13" fill="#0E7490" stroke="#FFFDF8" stroke-width="2"/>`;
+        const badgeBg = (!this.pilotage[isl.id] && this.godMode) ? '#7C3AED' : '#0E7490';
+        html += `<circle cx="-25" cy="-18" r="13" fill="${badgeBg}" stroke="#FFFDF8" stroke-width="2"/>`;
         html += `<text x="-25" y="-13" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">${isl.id}</text>`;
 
         if (isCompleted) {
@@ -283,7 +290,7 @@ Object.assign(window.App, {
   openIsland(islandId) {
     const meta = window.ISLANDS_META.find(m => m.id === islandId);
     if (!meta) return;
-    if (!this.pilotage[islandId]) {
+    if (!this.pilotage[islandId] && !this.godMode) {
       AudioFX.wrong();
       this.showToast('🔒 Cette île est encore dans la brume. Attends que ton professeur l’ouvre !');
       return;
@@ -296,7 +303,7 @@ Object.assign(window.App, {
       return;
     }
     if (!window.ISLANDS_DATA[islandId]) {
-      this.showToast('🚧 Les pontons de cette île sont en cours de construction.');
+      this.showToast(`🚧 Le fichier ile${islandId}.js n'est pas encore créé dans le dépôt.`);
       return;
     }
     this.currentIslandId = islandId;
@@ -311,7 +318,7 @@ Object.assign(window.App, {
     const stgProgress = this.currentUser?.islands?.[id]?.stages || {};
     const doneCount = this.getIslandProgress(id);
 
-    document.getElementById('islandPeriodBadge').textContent = `${meta.period} · Île ${id} / 19`;
+    document.getElementById('islandPeriodBadge').textContent = `${meta.period} · Île ${id} / 19${this.godMode ? ' · ⚡ God Mode' : ''}`;
     document.getElementById('islandTitle').textContent = `Île ${id} — ${meta.title}`;
     document.getElementById('islandSubtitle').textContent = meta.desc;
     document.getElementById('islandStarsBadge').innerHTML = doneCount === 4
@@ -327,7 +334,7 @@ Object.assign(window.App, {
 
     const grid = document.getElementById('stagesGrid');
     grid.innerHTML = stagesDef.map(s => {
-      const prevValidated = s.num === 1 || Boolean(stgProgress[s.num - 1]?.validated);
+      const prevValidated = this.godMode || s.num === 1 || Boolean(stgProgress[s.num - 1]?.validated);
       const cur = stgProgress[s.num];
       const isValidated = Boolean(cur?.validated);
       const fastTag = (s.num === 1 && cur?.fastBadge) ? ' · ⚡ Éclair' : '';
@@ -354,7 +361,7 @@ Object.assign(window.App, {
     }).join('');
 
     if (data.generateStage5) {
-      const unlocked = Boolean(stgProgress[2]?.validated);
+      const unlocked = this.godMode || Boolean(stgProgress[2]?.validated);
       const doub = Number(this.currentUser?.pirate?.['p' + id] || stgProgress[5]?.doublons || 0);
       const solved = doub > 0;
       const pirateCard = document.createElement('div');
@@ -368,7 +375,7 @@ Object.assign(window.App, {
             ${data.pirateTitle || 'Acte I : localise le coffre sur la carte. Acte II : déchiffre le code secret.'}
           </p>
           <div style="font-size:0.86rem; font-weight:800; color:${solved ? '#15803D' : '#78350F'};">
-            ${solved ? `✅ Trésor ouvert · ${coinSvg(15)} ${doub}/4 Doublons d'or gagnés` : `Rapporte jusqu’à 4 ${coinSvg(15)} Doublons d’or`}
+            ${solved ? `✅ Trésor ouvert · ${coinSvg(15)}${doub}/4 Doublons d'or gagnés` : `Rapporte jusqu’à 4 ${coinSvg(15)} Doublons d’or`}
           </div>
         </div>
         <button type="button" class="${solved ? 'btn-outline' : 'btn-gold'}"
