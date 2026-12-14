@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * CORE/QUIZ.JS — Bouton Fixe, Coups de Pouce Progressifs, Cadenas & Journal
+ * CORE/QUIZ.JS — Moteur d'Exercices, Pavé d'Expressions, Coups de Pouce & Bilan
  * ============================================================================
  */
 Object.assign(window.App, {
@@ -243,7 +243,6 @@ Object.assign(window.App, {
       document.getElementById('skillTagDisplay').textContent = q.skillLabel ? `Compétence : ${q.skillLabel}` : '';
       document.getElementById('questionPrompt').innerHTML = q.prompt;
 
-      // Affichage figure SVG + barre Agrandir & Tracer
       const svgBox = document.getElementById('questionSvgBox');
       const svgToolbar = document.getElementById('svgToolbarRow');
       if (q.svgHtml) {
@@ -256,7 +255,6 @@ Object.assign(window.App, {
         if (svgToolbar) svgToolbar.style.display = 'none';
       }
 
-      // Gestion des coups de pouce et étoiles d'autonomie selon le ponton
       const hintBox = document.getElementById('hintBox');
       hintBox.classList.remove('visible');
       hintBox.innerHTML = '';
@@ -275,7 +273,6 @@ Object.assign(window.App, {
           autoBadge.textContent = '★★★ (3/3)';
         }
       } else {
-        // Ponton 1 (automatismes) : aucun coup de pouce ; Épreuve 5 : indices automatiques après fouille
         if (hintBtn) hintBtn.style.display = 'none';
         if (autoBadge) autoBadge.style.display = 'none';
       }
@@ -287,7 +284,6 @@ Object.assign(window.App, {
       const fb = document.getElementById('logbookFeedback');
       fb.className = 'logbook-feedback';
 
-      // Bouton principal fixe à gauche : état "Valider"
       const primaryBtn = document.getElementById('btnPrimaryAction');
       primaryBtn.style.display = 'inline-flex';
       primaryBtn.disabled = false;
@@ -366,7 +362,6 @@ Object.assign(window.App, {
       return;
     }
 
-    // Mode Cadenas à slots pour l'Acte II de l'Énigme du Pirate
     const isPadlock = (s.stageNum === 5 && s.index === 1) || Boolean(q.padlock);
     if (isPadlock) {
       const rawAns = Array.isArray(q.answer) ? String(q.answer[0]) : String(q.answer);
@@ -396,7 +391,11 @@ Object.assign(window.App, {
       return;
     }
 
-    const placeholder = q.inputType === 'fraction' ? 'Ex : 23/10' : 'Tape ta réponse avec le pavé...';
+    const placeholder = q.placeholder
+      || (q.inputType === 'expression'
+        ? 'Écris le calcul (ex : 4 × 6,50 + 12)...'
+        : (q.inputType === 'fraction' ? 'Ex : 23/10' : 'Tape ta réponse avec le pavé...'));
+
     area.innerHTML = `
       <div class="math-input-row">
         <input type="text" id="studentAnswerInput" class="math-input" inputmode="none" autocomplete="off" placeholder="${placeholder}" />
@@ -432,6 +431,26 @@ Object.assign(window.App, {
 
   // Pavé numérique uniforme 4x4 (ordre clavier d'ordinateur : 7-8-9 / 4-5-6 / 1-2-3 / 0)
   buildKeypadHtml(mode) {
+    if (mode === 'expression') {
+      const exprKeys = [
+        { label: '7', val: '7' }, { label: '8', val: '8' }, { label: '9', val: '9' }, { label: '⌫', action: 'del', cls: 'del' },
+        { label: '4', val: '4' }, { label: '5', val: '5' }, { label: '6', val: '6' }, { label: 'Vider', action: 'clear', cls: 'del' },
+        { label: '1', val: '1' }, { label: '2', val: '2' }, { label: '3', val: '3' }, { label: ',', val: ',', cls: 'sym' },
+        { label: '0', val: '0' }, { label: '(', val: '(', cls: 'sym' }, { label: ')', val: ')', cls: 'sym' }, { label: '✓', action: 'submit', cls: 'sym' },
+        { label: '+', val: ' + ', cls: 'sym' }, { label: '−', val: ' − ', cls: 'sym' }, { label: '×', val: ' × ', cls: 'sym' }, { label: '÷', val: ' ÷ ', cls: 'sym' }
+      ];
+      return `
+        <div class="keypad-grid">
+          ${exprKeys.map(k => {
+            if (k.action === 'del') return `<button type="button" class="keypad-btn del" onclick="App.keypadBackspace()">${k.label}</button>`;
+            if (k.action === 'clear') return `<button type="button" class="keypad-btn del" onclick="App.keypadClear()">${k.label}</button>`;
+            if (k.action === 'submit') return `<button type="button" class="keypad-btn sym" onclick="App.handlePrimaryAction()" title="Valider">${k.label}</button>`;
+            return `<button type="button" class="keypad-btn ${k.cls || ''}" onclick="App.keypadInsert('${k.val}')">${k.label}</button>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
     const keys = [
       { label: '7', val: '7' }, { label: '8', val: '8' }, { label: '9', val: '9' }, { label: '⌫', action: 'del', cls: 'del' },
       { label: '4', val: '4' }, { label: '5', val: '5' }, { label: '6', val: '6' }, { label: 'Vider', action: 'clear', cls: 'del' },
@@ -473,7 +492,9 @@ Object.assign(window.App, {
     if (this.session?.answeredCurrent) return;
     const inp = document.getElementById('studentAnswerInput');
     if (!inp || inp.disabled) return;
-    inp.value = inp.value.slice(0, -1);
+    inp.value = inp.value.replace(/\s[+−×÷]\s$/, '').length < inp.value.length
+      ? inp.value.replace(/\s[+−×÷]\s$/, '')
+      : inp.value.slice(0, -1);
     this.updatePadlockSlots(false);
   },
   keypadClear() {
@@ -501,9 +522,19 @@ Object.assign(window.App, {
       }
       const inp = document.getElementById('studentAnswerInput');
       if (!inp) return;
+      const q = this.session?.questions?.[this.session.index];
+      const isExpr = q?.inputType === 'expression' || q?.keypad === 'expression';
+
       if (e.key === 'Enter') { e.preventDefault(); this.validateAnswer(); }
       else if (e.key === 'Backspace') { e.preventDefault(); this.keypadBackspace(); }
-      else if (/^[0-9,./ ]$/.test(e.key)) { e.preventDefault(); this.keypadInsert(e.key === '.' ? ',' : e.key); }
+      else if (isExpr && /^[+\-*xX/:()]$/.test(e.key)) {
+        e.preventDefault();
+        const map = { '+': ' + ', '-': ' − ', '*': ' × ', 'x': ' × ', 'X': ' × ', '/': ' ÷ ', ':': ' ÷ ', '(': '(', ')': ')' };
+        this.keypadInsert(map[e.key]);
+      } else if (/^[0-9,./ ]$/.test(e.key)) {
+        e.preventDefault();
+        this.keypadInsert(e.key === '.' ? ',' : e.key);
+      }
     });
   },
 
@@ -514,6 +545,65 @@ Object.assign(window.App, {
     } else {
       this.validateAnswer();
     }
+  },
+
+  // Normalise et évalue sans risque une expression numérique (+, -, *, /, parenthèses)
+  _evalMathExpr(raw) {
+    const cleaned = String(raw || '')
+      .replace(/\s+/g, '')
+      .replace(/,/g, '.')
+      .replace(/[×xX]/g, '*')
+      .replace(/[÷:]/g, '/')
+      .replace(/[−–]/g, '-');
+
+    if (!cleaned || !/^[0-9+\-*/().]+$/.test(cleaned)) return { valid: false, hasOp: false, value: NaN };
+    const hasOp = /[+\-*/]/.test(cleaned);
+    let pos = 0;
+
+    const parseExpr = () => {
+      let val = parseTerm();
+      while (pos < cleaned.length && (cleaned[pos] === '+' || cleaned[pos] === '-')) {
+        const op = cleaned[pos++];
+        const right = parseTerm();
+        val = op === '+' ? val + right : val - right;
+      }
+      return val;
+    };
+
+    const parseTerm = () => {
+      let val = parseFactor();
+      while (pos < cleaned.length && (cleaned[pos] === '*' || cleaned[pos] === '/')) {
+        const op = cleaned[pos++];
+        const right = parseFactor();
+        if (op === '/' && Math.abs(right) < 1e-12) return NaN;
+        val = op === '*' ? val * right : val / right;
+      }
+      return val;
+    };
+
+    const parseFactor = () => {
+      if (cleaned[pos] === '+') { pos++; return parseFactor(); }
+      if (cleaned[pos] === '-') { pos++; return -parseFactor(); }
+      if (cleaned[pos] === '(') {
+        pos++;
+        const val = parseExpr();
+        if (cleaned[pos] !== ')') return NaN;
+        pos++;
+        return val;
+      }
+      const start = pos;
+      while (pos < cleaned.length && /[0-9.]/.test(cleaned[pos])) pos++;
+      if (start === pos) return NaN;
+      const numStr = cleaned.slice(start, pos);
+      if ((numStr.match(/\./g) || []).length > 1) return NaN;
+      return parseFloat(numStr);
+    };
+
+    const result = parseExpr();
+    if (pos !== cleaned.length || isNaN(result) || !isFinite(result)) {
+      return { valid: false, hasOp, value: NaN, cleaned };
+    }
+    return { valid: true, hasOp, value: result, cleaned };
   },
 
   checkAnswer(q, userRaw) {
@@ -532,6 +622,40 @@ Object.assign(window.App, {
     const effectiveRaw = q.inputType === 'interactive' ? (this._interactiveVal || '') : userRaw;
     const normUser = MathFmt.normalize(effectiveRaw);
     if (!normUser) return { empty: true };
+
+    // Vérification dédiée aux expressions écrites par l'élève
+    if (q.inputType === 'expression') {
+      const parsedUser = this._evalMathExpr(effectiveRaw);
+      if (!parsedUser.valid) {
+        return { empty: false, invalidSyntax: true, rawDisplay: effectiveRaw };
+      }
+      if (!parsedUser.hasOp) {
+        return { empty: false, missingOperator: true, rawDisplay: effectiveRaw };
+      }
+
+      const acceptedList = Array.isArray(q.answer) ? q.answer : [q.answer];
+      let targetVal = NaN;
+      for (const acc of acceptedList) {
+        const pAcc = this._evalMathExpr(acc);
+        if (pAcc.valid) { targetVal = pAcc.value; break; }
+      }
+
+      let isCorrect = !isNaN(targetVal) && Math.abs(parsedUser.value - targetVal) <= (q.tolerance || 1e-4);
+
+      // Vérifie que l'élève utilise bien les nombres de l'énoncé (et pas un calcul inventé donnant le même résultat)
+      if (isCorrect && Array.isArray(q.mustContain)) {
+        const userNums = (parsedUser.cleaned.match(/[0-9]+(?:\.[0-9]+)?/g) || []).map(n => parseFloat(n));
+        for (const req of q.mustContain) {
+          const reqNum = parseFloat(String(req).replace(',', '.'));
+          if (!userNums.some(u => Math.abs(u - reqNum) < 1e-6)) {
+            isCorrect = false;
+            break;
+          }
+        }
+      }
+
+      return { empty: false, isCorrect, rawDisplay: effectiveRaw };
+    }
 
     const acceptedList = Array.isArray(q.answer) ? q.answer : [q.answer];
     let isCorrect = false;
@@ -559,6 +683,16 @@ Object.assign(window.App, {
       this.showToast(q.inputType === 'interactive'
         ? 'Clique d’abord sur la figure avant de valider !'
         : 'Saisis ou sélectionne une réponse avant de valider !');
+      return;
+    }
+    if (verdict.invalidSyntax) {
+      AudioFX.wrong();
+      this.showToast('⚠️ Parenthèse ou signe mal fermé dans ton expression. Vérifie ton écriture !');
+      return;
+    }
+    if (verdict.missingOperator) {
+      AudioFX.wrong();
+      this.showToast('✏️ Écris le calcul à faire (avec +, −, × ou ÷), pas seulement le résultat !');
       return;
     }
 
@@ -698,14 +832,12 @@ Object.assign(window.App, {
     const hintBtn = document.getElementById('btnShowHint');
     if (hintBtn) hintBtn.disabled = true;
 
-    // Le bouton principal garde sa place et change uniquement de libellé
     const primaryBtn = document.getElementById('btnPrimaryAction');
     primaryBtn.disabled = false;
     primaryBtn.textContent = (s.index + 1 < s.questions.length)
       ? (s.stageNum === 5 ? 'Passer à l’Acte II (Le Coffre) →' : 'Question suivante →')
       : 'Voir le bilan ★';
 
-    // Calcul des étoiles d'autonomie sur Pontons 2, 3 et 4
     let starsEarned = 0;
     let starsBadgeHtml = '';
     if (s.stageNum >= 2 && s.stageNum <= 4) {
@@ -800,7 +932,7 @@ Object.assign(window.App, {
     const s = this.session;
     const total = s.questions.length;
     const pct = Math.round((s.score / total) * 100);
-    const passed = pct >= 70; // Option 1 : validation à 70 % de bonnes réponses
+    const passed = pct >= 70;
     const fastEarned = s.stageNum === 1 && passed && !s.timeOver;
 
     const prevIslandDone = this.getIslandProgress(s.islandId);
@@ -830,7 +962,6 @@ Object.assign(window.App, {
     const lighthouseJustLit = prevIslandDone < 4 && newIslandDone === 4;
     const doublonsGained = (s.stageNum === 5 ? (s.doublons || 0) : 0) + (lighthouseJustLit ? 2 : 0);
 
-    // Enregistrement détaillé (Qui, Quand, Quoi, Combien)
     const stageShortNames = {
       1: 'Ponton 1 (Automatismes)',
       2: 'Ponton 2 (Voiles)',
