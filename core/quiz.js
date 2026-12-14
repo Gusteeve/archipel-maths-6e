@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * CORE/QUIZ.JS — Moteur d'Exercices, Pavé Clavier PC, Minuteur & Bilans
+ * CORE/QUIZ.JS — Bouton Fixe, Coups de Pouce Progressifs, Cadenas & Journal
  * ============================================================================
  */
 Object.assign(window.App, {
@@ -173,10 +173,13 @@ Object.assign(window.App, {
         questions,
         index: 0,
         score: 0,
+        autonomyStars: 0,
+        maxAutonomyStars: 0,
         doublons: 0,
         elapsedSec: 0,
         timeOver: false,
-        answeredCurrent: false
+        answeredCurrent: false,
+        questionRecords: []
       };
 
       this.switchView('viewQuiz');
@@ -194,14 +197,18 @@ Object.assign(window.App, {
       const q = s.questions[s.index];
       const total = s.questions.length;
 
+      q.hintsRevealed = 0;
       this._selectedChoice = null;
       this._interactiveVal = null;
       this._pendingLifebuoyVerdict = null;
       this._questionStartMs = Date.now();
       this._fastClickWarned = false;
+      this._padlockLen = 0;
+
+      if (window.Tracer) Tracer.clearDrawings();
 
       const stageNames = {
-        1: 'Ponton 1 — Préparation de la coque',
+        1: 'Ponton 1 — Automatismes',
         2: 'Ponton 2 — Réglage des voiles',
         3: 'Ponton 3 — Tracé de la route (Spiralaire)',
         4: 'Ponton 4 — Le Voyage (Mission)',
@@ -236,18 +243,42 @@ Object.assign(window.App, {
       document.getElementById('skillTagDisplay').textContent = q.skillLabel ? `Compétence : ${q.skillLabel}` : '';
       document.getElementById('questionPrompt').innerHTML = q.prompt;
 
+      // Affichage figure SVG + barre Agrandir & Tracer
       const svgBox = document.getElementById('questionSvgBox');
+      const svgToolbar = document.getElementById('svgToolbarRow');
       if (q.svgHtml) {
         svgBox.style.display = 'flex';
         svgBox.innerHTML = q.svgHtml;
+        if (svgToolbar) svgToolbar.style.display = 'flex';
       } else {
         svgBox.style.display = 'none';
         svgBox.innerHTML = '';
+        if (svgToolbar) svgToolbar.style.display = 'none';
       }
 
+      // Gestion des coups de pouce et étoiles d'autonomie selon le ponton
       const hintBox = document.getElementById('hintBox');
       hintBox.classList.remove('visible');
-      hintBox.innerHTML = `<strong>💡 Coup de pouce :</strong> ${q.hint || 'Pose ton schéma ou tes calculs sur ton ardoise.'}`;
+      hintBox.innerHTML = '';
+
+      const hintBtn = document.getElementById('btnShowHint');
+      const autoBadge = document.getElementById('autonomyPreviewBadge');
+
+      if (s.stageNum >= 2 && s.stageNum <= 4) {
+        if (hintBtn) {
+          hintBtn.style.display = 'inline-flex';
+          hintBtn.disabled = false;
+          hintBtn.textContent = '💡 Coup de pouce (1/2)';
+        }
+        if (autoBadge) {
+          autoBadge.style.display = 'inline-block';
+          autoBadge.textContent = '★★★ (3/3)';
+        }
+      } else {
+        // Ponton 1 (automatismes) : aucun coup de pouce ; Épreuve 5 : indices automatiques après fouille
+        if (hintBtn) hintBtn.style.display = 'none';
+        if (autoBadge) autoBadge.style.display = 'none';
+      }
 
       const lbBox = document.getElementById('lifebuoyOfferBox');
       lbBox.style.display = 'none';
@@ -256,9 +287,11 @@ Object.assign(window.App, {
       const fb = document.getElementById('logbookFeedback');
       fb.className = 'logbook-feedback';
 
-      document.getElementById('btnValidateAnswer').style.display = 'inline-flex';
-      document.getElementById('btnValidateAnswer').disabled = false;
-      document.getElementById('btnNextQuestion').style.display = 'none';
+      // Bouton principal fixe à gauche : état "Valider"
+      const primaryBtn = document.getElementById('btnPrimaryAction');
+      primaryBtn.style.display = 'inline-flex';
+      primaryBtn.disabled = false;
+      primaryBtn.textContent = 'Valider ma réponse ✓';
 
       this.renderAnswerInput(q);
     } catch (err) {
@@ -267,8 +300,49 @@ Object.assign(window.App, {
     }
   },
 
+  revealNextHint() {
+    const s = this.session;
+    if (!s || s.answeredCurrent || s.stageNum < 2 || s.stageNum > 4) return;
+    const q = s.questions[s.index];
+    if ((q.hintsRevealed || 0) >= 2) return;
+
+    q.hintsRevealed = (q.hintsRevealed || 0) + 1;
+    AudioFX.playTone(580, 0.08, 'sine');
+
+    const h1 = (Array.isArray(q.hints) && q.hints[0])
+      ? q.hints[0]
+      : (q.hint || 'Pose ton schéma ou tes calculs sur ton ardoise.');
+    const h2 = (Array.isArray(q.hints) && q.hints[1])
+      ? q.hints[1]
+      : (q.hint2 || 'Ouvre la <strong>📖 Fiche Méthode</strong> en haut à droite pour revoir l’exemple type, puis vérifie chaque étape.');
+
+    const hintBox = document.getElementById('hintBox');
+    hintBox.classList.add('visible');
+    let html = `<div class="hint-step"><strong>💡 Coup de pouce 1/2 :</strong> ${h1}</div>`;
+    if (q.hintsRevealed >= 2) {
+      html += `<div class="hint-step"><strong>💡 Coup de pouce 2/2 :</strong> ${h2}</div>`;
+    }
+    hintBox.innerHTML = html;
+
+    const hintBtn = document.getElementById('btnShowHint');
+    if (hintBtn) {
+      if (q.hintsRevealed === 1) {
+        hintBtn.textContent = '💡 Coup de pouce (2/2)';
+      } else {
+        hintBtn.textContent = '💡 Coups de pouce utilisés (2/2)';
+        hintBtn.disabled = true;
+      }
+    }
+
+    const autoBadge = document.getElementById('autonomyPreviewBadge');
+    if (autoBadge) {
+      autoBadge.textContent = q.hintsRevealed === 1 ? '★★☆ (2/3)' : '★☆☆ (1/3)';
+    }
+  },
+
   renderAnswerInput(q) {
     const area = document.getElementById('answerArea');
+    const s = this.session;
 
     if (q.inputType === 'choice' || q.inputType === 'symbol') {
       area.innerHTML = `
@@ -292,6 +366,36 @@ Object.assign(window.App, {
       return;
     }
 
+    // Mode Cadenas à slots pour l'Acte II de l'Énigme du Pirate
+    const isPadlock = (s.stageNum === 5 && s.index === 1) || Boolean(q.padlock);
+    if (isPadlock) {
+      const rawAns = Array.isArray(q.answer) ? String(q.answer[0]) : String(q.answer);
+      this._padlockLen = rawAns.length;
+      const slotsHtml = Array.from({ length: rawAns.length }, (_, i) =>
+        `<div class="padlock-slot ${i === 0 ? 'active-slot' : ''}" id="padlockSlot_${i}">_</div>`
+      ).join('');
+
+      area.innerHTML = `
+        <div class="padlock-box" id="padlockBox">
+          <svg id="padlockIconSvg" width="56" height="64" viewBox="0 0 64 74" xmlns="http://www.w3.org/2000/svg">
+            <path id="padlockShackle" d="M 18 32 V 20 A 14 14 0 0 1 46 20 V 32" fill="none" stroke="#78350F" stroke-width="6" stroke-linecap="round"/>
+            <rect x="10" y="30" width="44" height="36" rx="8" fill="#F59E0B" stroke="#78350F" stroke-width="2.5"/>
+            <circle cx="32" cy="45" r="4.5" fill="#451A03"/>
+            <path d="M 30 47 L 34 47 L 35 56 L 29 56 Z" fill="#451A03"/>
+          </svg>
+          <div>
+            <div style="font-size:0.84rem; font-weight:800; color:#78350F; text-transform:uppercase; margin-bottom:6px;">
+              🔐 Code du cadenas (${rawAns.length} caractères) :
+            </div>
+            <div class="padlock-slots-row">${slotsHtml}</div>
+          </div>
+          <input type="hidden" id="studentAnswerInput" value="" />
+        </div>
+        ${this.buildKeypadHtml(q.keypad || q.inputType)}
+      `;
+      return;
+    }
+
     const placeholder = q.inputType === 'fraction' ? 'Ex : 23/10' : 'Tape ta réponse avec le pavé...';
     area.innerHTML = `
       <div class="math-input-row">
@@ -300,6 +404,30 @@ Object.assign(window.App, {
       </div>
       ${this.buildKeypadHtml(q.keypad || q.inputType)}
     `;
+  },
+
+  updatePadlockSlots(unlocked = false) {
+    if (!this._padlockLen) return;
+    const inp = document.getElementById('studentAnswerInput');
+    const val = inp ? inp.value : '';
+    for (let i = 0; i < this._padlockLen; i++) {
+      const slot = document.getElementById(`padlockSlot_${i}`);
+      if (!slot) continue;
+      slot.textContent = val[i] || '_';
+      slot.classList.remove('active-slot', 'unlocked-slot');
+      if (unlocked) {
+        slot.classList.add('unlocked-slot');
+      } else if (i === val.length) {
+        slot.classList.add('active-slot');
+      }
+    }
+    if (unlocked) {
+      const shackle = document.getElementById('padlockShackle');
+      if (shackle) {
+        shackle.setAttribute('transform', 'translate(0, -8)');
+        shackle.setAttribute('stroke', '#16A34A');
+      }
+    }
   },
 
   // Pavé numérique uniforme 4x4 (ordre clavier d'ordinateur : 7-8-9 / 4-5-6 / 1-2-3 / 0)
@@ -325,7 +453,7 @@ Object.assign(window.App, {
         ${keys.map(k => {
           if (k.action === 'del') return `<button type="button" class="keypad-btn del" onclick="App.keypadBackspace()">${k.label}</button>`;
           if (k.action === 'clear') return `<button type="button" class="keypad-btn del" onclick="App.keypadClear()">${k.label}</button>`;
-          if (k.action === 'submit') return `<button type="button" class="keypad-btn sym" onclick="App.validateAnswer()" title="Valider">${k.label}</button>`;
+          if (k.action === 'submit') return `<button type="button" class="keypad-btn sym" onclick="App.handlePrimaryAction()" title="Valider">${k.label}</button>`;
           return `<button type="button" class="keypad-btn ${k.cls || ''}" onclick="App.keypadInsert('${k.val}')">${k.label}</button>`;
         }).join('')}
       </div>
@@ -333,20 +461,27 @@ Object.assign(window.App, {
   },
 
   keypadInsert(str) {
+    if (this.session?.answeredCurrent) return;
     const inp = document.getElementById('studentAnswerInput');
     if (!inp || inp.disabled) return;
+    if (this._padlockLen && inp.value.length >= this._padlockLen) return;
     inp.value += str;
+    this.updatePadlockSlots(false);
     AudioFX.playTone(580, 0.04, 'sine');
   },
   keypadBackspace() {
+    if (this.session?.answeredCurrent) return;
     const inp = document.getElementById('studentAnswerInput');
     if (!inp || inp.disabled) return;
     inp.value = inp.value.slice(0, -1);
+    this.updatePadlockSlots(false);
   },
   keypadClear() {
+    if (this.session?.answeredCurrent) return;
     const inp = document.getElementById('studentAnswerInput');
     if (!inp || inp.disabled) return;
     inp.value = '';
+    this.updatePadlockSlots(false);
   },
 
   selectChoice(btn, idx) {
@@ -357,15 +492,11 @@ Object.assign(window.App, {
     AudioFX.playTone(520, 0.05, 'sine');
   },
 
-  toggleHint() {
-    document.getElementById('hintBox').classList.toggle('visible');
-  },
-
   setupKeyboardSupport() {
     document.addEventListener('keydown', (e) => {
       if (!document.getElementById('viewQuiz').classList.contains('active')) return;
       if (this.session?.answeredCurrent) {
-        if (e.key === 'Enter') this.nextQuestion();
+        if (e.key === 'Enter') { e.preventDefault(); this.nextQuestion(); }
         return;
       }
       const inp = document.getElementById('studentAnswerInput');
@@ -374,6 +505,15 @@ Object.assign(window.App, {
       else if (e.key === 'Backspace') { e.preventDefault(); this.keypadBackspace(); }
       else if (/^[0-9,./ ]$/.test(e.key)) { e.preventDefault(); this.keypadInsert(e.key === '.' ? ',' : e.key); }
     });
+  },
+
+  handlePrimaryAction() {
+    if (!this.session) return;
+    if (this.session.answeredCurrent) {
+      this.nextQuestion();
+    } else {
+      this.validateAnswer();
+    }
   },
 
   checkAnswer(q, userRaw) {
@@ -435,6 +575,7 @@ Object.assign(window.App, {
         const actReward = Math.max(1, q.attemptsLeft - 1);
         s.score++;
         s.doublons += actReward;
+        this.updatePadlockSlots(true);
       } else {
         q.attemptsLeft--;
         AudioFX.wrong();
@@ -468,8 +609,8 @@ Object.assign(window.App, {
           const hintBox = document.getElementById('hintBox');
           hintBox.classList.add('visible');
           hintBox.innerHTML = `${targetDiag ? `<div style="margin-bottom:6px;"><strong>🧭 Analyse de ta fouille :</strong> ${targetDiag}</div>` : ''}<strong>🧭 Indice débloqué (${3 - q.attemptsLeft}/2) :</strong> ${extraHint}`;
-          this.showToast(`Coup de pelle dans le vide ! Il te reste ${q.attemptsLeft} essai(s).`);
-          if (inp) { inp.value = ''; inp.focus(); }
+          this.showToast(`Essai manqué ! Il te reste ${q.attemptsLeft} essai(s).`);
+          if (inp) { inp.value = ''; this.updatePadlockSlots(false); }
           return;
         }
       }
@@ -483,13 +624,13 @@ Object.assign(window.App, {
       this._pendingLifebuoyVerdict = verdict;
       AudioFX.wrong();
       this.triggerShake();
-      document.getElementById('btnValidateAnswer').style.display = 'none';
+      document.getElementById('btnPrimaryAction').disabled = true;
       const lbBox = document.getElementById('lifebuoyOfferBox');
       lbBox.style.display = 'block';
       lbBox.innerHTML = `
         <div style="font-size:1.06rem; font-weight:800; margin-bottom:6px;">🛟 Voie d'eau détectée ! Utiliser une Bouée de sauvetage ?</div>
         <p style="margin:0 0 12px; font-size:0.94rem;">
-          Cette réponse est incorrecte. Tu possèdes <strong>${coinSvg(16)} ${stats.availableDoublons} Doublon(s) d'or</strong> : tu peux dépenser <strong>3 ${coinSvg(15)}</strong> pour annuler cette erreur, débloquer le coup de pouce et retenter ce palier !
+          Cette réponse est incorrecte. Tu possèdes <strong>${coinSvg(16)} ${stats.availableDoublons} Doublon(s) d'or</strong> : tu peux dépenser <strong>3 ${coinSvg(15)}</strong> pour annuler cette erreur et retenter ce palier !
         </p>
         <div style="display:flex; flex-wrap:wrap; gap:10px;">
           <button type="button" class="btn-gold" onclick="App.useLifebuoy()">🛟 Utiliser ma Bouée (3 ${coinSvg(15)})</button>
@@ -516,11 +657,9 @@ Object.assign(window.App, {
     this.enqueueSync();
 
     document.getElementById('lifebuoyOfferBox').style.display = 'none';
-    document.getElementById('btnValidateAnswer').style.display = 'inline-flex';
-
-    const hintBox = document.getElementById('hintBox');
-    hintBox.classList.add('visible');
-    hintBox.innerHTML = `<strong>🛟 Bouée activée (−3 ${coinSvg(14)}) — Coup de pouce :</strong> ${q.hint || 'Vérifie ton calcul sur ton ardoise.'}`;
+    const primaryBtn = document.getElementById('btnPrimaryAction');
+    primaryBtn.disabled = false;
+    primaryBtn.textContent = 'Valider ma réponse ✓';
 
     if (q.inputType === 'choice' || q.inputType === 'symbol') {
       document.querySelectorAll('.choice-btn').forEach((btn, idx) => {
@@ -555,12 +694,36 @@ Object.assign(window.App, {
     const s = this.session;
     s.answeredCurrent = true;
     if (inp) inp.disabled = true;
-    document.getElementById('btnValidateAnswer').style.display = 'none';
-    const nextBtn = document.getElementById('btnNextQuestion');
-    nextBtn.style.display = 'inline-flex';
-    nextBtn.textContent = (s.index + 1 < s.questions.length)
+
+    const hintBtn = document.getElementById('btnShowHint');
+    if (hintBtn) hintBtn.disabled = true;
+
+    // Le bouton principal garde sa place et change uniquement de libellé
+    const primaryBtn = document.getElementById('btnPrimaryAction');
+    primaryBtn.disabled = false;
+    primaryBtn.textContent = (s.index + 1 < s.questions.length)
       ? (s.stageNum === 5 ? 'Passer à l’Acte II (Le Coffre) →' : 'Question suivante →')
       : 'Voir le bilan ★';
+
+    // Calcul des étoiles d'autonomie sur Pontons 2, 3 et 4
+    let starsEarned = 0;
+    let starsBadgeHtml = '';
+    if (s.stageNum >= 2 && s.stageNum <= 4) {
+      const hintsUsed = q.hintsRevealed || 0;
+      starsEarned = verdict.isCorrect ? Math.max(1, 3 - hintsUsed) : 0;
+      s.autonomyStars += starsEarned;
+      s.maxAutonomyStars += 3;
+      const starVisual = '★'.repeat(starsEarned) + '☆'.repeat(3 - starsEarned);
+      starsBadgeHtml = ` &nbsp;<span style="background:#FFFBEB; color:#B45309; border:1px solid #F59E0B; padding:2px 8px; border-radius:999px; font-size:0.84rem;">${starVisual} (${starsEarned}/3)</span>`;
+    }
+
+    s.questionRecords.push({
+      skillId: q.skillId || '',
+      skillLabel: q.skillLabel || '',
+      correct: verdict.isCorrect,
+      hintsUsed: q.hintsRevealed || 0,
+      stars: starsEarned
+    });
 
     if (!this.currentUser.failedSkills) this.currentUser.failedSkills = {};
     if (verdict.isCorrect) {
@@ -584,8 +747,8 @@ Object.assign(window.App, {
     const fb = document.getElementById('logbookFeedback');
     fb.className = 'logbook-feedback visible ' + (verdict.isCorrect ? 'is-correct' : 'is-wrong');
     document.getElementById('logbookTitle').innerHTML = verdict.isCorrect
-      ? `<span class="ink-stamp">Cap validé ✓</span> Excellent cap ! Réponse enregistrée`
-      : `<span class="ink-stamp">Cap à revoir 🧭</span> Lis attentivement le Journal de bord`;
+      ? `<span class="ink-stamp">Cap validé ✓</span> Excellent cap !${starsBadgeHtml}`
+      : `<span class="ink-stamp">Cap à revoir 🧭</span> Lis attentivement le Journal de bord${starsBadgeHtml}`;
     const displayAns = q.displayAnswer || (Array.isArray(q.answer) ? q.answer[0] : q.answer);
     document.getElementById('logbookAnswerLine').innerHTML = `Réponse attendue : <span class="math-inline">${displayAns}</span>`;
 
@@ -637,7 +800,7 @@ Object.assign(window.App, {
     const s = this.session;
     const total = s.questions.length;
     const pct = Math.round((s.score / total) * 100);
-    const passed = pct >= 70;
+    const passed = pct >= 70; // Option 1 : validation à 70 % de bonnes réponses
     const fastEarned = s.stageNum === 1 && passed && !s.timeOver;
 
     const prevIslandDone = this.getIslandProgress(s.islandId);
@@ -650,6 +813,8 @@ Object.assign(window.App, {
       validated: Boolean(prev?.validated || passed),
       bestScore: Math.max(prev?.bestScore || 0, s.score),
       total,
+      bestAutonomy: Math.max(prev?.bestAutonomy || 0, s.autonomyStars || 0),
+      maxAutonomy: Math.max(prev?.maxAutonomy || 0, s.maxAutonomyStars || 0),
       fastBadge: Boolean(prev?.fastBadge || fastEarned),
       doublons: Math.max(prev?.doublons || 0, s.doublons || 0),
       lastTimeSec: s.elapsedSec || 0
@@ -663,11 +828,46 @@ Object.assign(window.App, {
 
     const newIslandDone = this.getIslandProgress(s.islandId);
     const lighthouseJustLit = prevIslandDone < 4 && newIslandDone === 4;
+    const doublonsGained = (s.stageNum === 5 ? (s.doublons || 0) : 0) + (lighthouseJustLit ? 2 : 0);
+
+    // Enregistrement détaillé (Qui, Quand, Quoi, Combien)
+    const stageShortNames = {
+      1: 'Ponton 1 (Automatismes)',
+      2: 'Ponton 2 (Voiles)',
+      3: 'Ponton 3 (Spiralaire)',
+      4: 'Ponton 4 (Le Voyage)',
+      5: 'Épreuve 5 (Pirate)'
+    };
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('fr-FR') + ' ' + now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    const logEntry = {
+      timestamp: now.toISOString(),
+      date: dateStr,
+      prenom: this.currentUser.prenom,
+      islandId: s.islandId,
+      stageNum: s.stageNum,
+      stageLabel: stageShortNames[s.stageNum] || `Ponton ${s.stageNum}`,
+      score: s.score,
+      total: total,
+      pct: pct,
+      passed: passed,
+      autonomyStars: s.autonomyStars || 0,
+      maxAutonomyStars: s.maxAutonomyStars || 0,
+      doublonsEarned: doublonsGained,
+      durationSec: s.elapsedSec || 0,
+      details: s.questionRecords || []
+    };
+
+    if (!Array.isArray(this.currentUser.activityLog)) this.currentUser.activityLog = [];
+    this.currentUser.activityLog.push(logEntry);
+    if (this.currentUser.activityLog.length > 50) {
+      this.currentUser.activityLog = this.currentUser.activityLog.slice(-50);
+    }
 
     this._lastFinishedStage = { islandId: s.islandId, stageNum: s.stageNum };
     this.session = null;
     this.saveUserLocal();
-    this.enqueueSync();
+    this.enqueueSync(logEntry);
 
     if (passed) {
       AudioFX.fanfare();
@@ -690,15 +890,18 @@ Object.assign(window.App, {
     let msg = passed
       ? '<p>Bravo ! Ton avancement est enregistré et synchronisé.</p>'
       : '<p>Relis la <strong>Fiche Méthode</strong> et les explications du Journal de bord puis retente avec de nouvelles valeurs.</p>';
-    msg += `<p><strong>⏱ Temps réalisé :</strong> ${this.Timer.format(s.elapsedSec || 0)}`;
+    msg += `<p><strong>⏱ Temps réalisé :</strong> ${this.Timer.format(logEntry.durationSec)}`;
+    if (logEntry.maxAutonomyStars > 0) {
+      msg += ` &nbsp;·&nbsp; <strong>★ Autonomie :</strong> ${logEntry.autonomyStars} / ${logEntry.maxAutonomyStars} ★`;
+    }
     if (fastEarned) {
       msg += ` &nbsp;·&nbsp; <span style="background:#FEF3C7; color:#92400E; padding:3px 10px; border-radius:999px; font-weight:800;">⚡ Badge Éclair obtenu !</span>`;
     }
     if (lighthouseJustLit) {
-      msg += `<br>🗼 <strong>Phare de l'Île ${s.islandId} allumé (4/4) :</strong> +2 ${coinSvg(16)} Doublons d'or bonus !`;
+      msg += `<br>🗼 <strong>Phare de l'Île ${logEntry.islandId} allumé (4/4) :</strong> +2 ${coinSvg(16)} Doublons d'or bonus !`;
     }
-    if (s.stageNum === 5 && s.doublons > 0) {
-      msg += `<br>${coinSvg(17)} <strong>Butin du Pirate :</strong> ${s.doublons}/4 Doublons d'or`;
+    if (logEntry.stageNum === 5 && logEntry.doublonsEarned > 0) {
+      msg += `<br>${coinSvg(17)} <strong>Butin du Pirate :</strong> ${logEntry.doublonsEarned}/4 Doublons d'or`;
     }
     msg += `</p>`;
 
