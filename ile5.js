@@ -1,594 +1,534 @@
 /**
  * ============================================================================
  * ÎLE 5 — LES ANGLES ET LA BISSECTRICE
- * Programme 6ème (Cycle 3) — Standard V2 : Pioche stratifiée, Fiche Méthode,
- * Rapporteur double graduation et Énigme du Pirate en 2 actes.
+ * Programme 6ème (Cycle 3) — Standard V3 : Pioche stratifiée, Fiche Méthode,
+ * Coups de pouce progressifs (2 niveaux), Ponton 4 (Choisir / Écrire / Réaliser)
+ * et Énigme du Pirate en 2 actes (Carte Lagon Corallien -> Cadenas 4 chiffres).
  * ============================================================================
  */
 window.ISLANDS_DATA[5] = {
-  voyageTitle: "Le Cap du Sextant d'Or et le Détroit des Trois Phares",
-  pirateTitle: "Le Relèvement au Sextant : Acte I, repère la bouée sur la bissectrice (3 coups de pelle) ; Acte II, calcule le code à 4 chiffres (3 essais).",
+  voyageTitle: "Le Cap du Sextant d'Or et la Rosace de Navigation",
+  pirateTitle: "Les Caps du Sextant : Acte I, localise la bouée sur la bissectrice (3 coups de pelle) ; Acte II, déchiffre le code à 4 chiffres (3 essais).",
 
   methodSheet: `
     <div style="line-height:1.7;">
-      <h4 style="color:#0E7490; margin:0 0 8px;">1. Notation et nature d’un angle</h4>
+      <h4 style="color:#0E7490; margin:0 0 8px;">1. Nommer un angle et ses côtés</h4>
+      <p style="margin:0 0 10px;">Un angle est formé par <strong>deux demi-droites de même origine</strong> (le sommet).<br>
+      Dans la notation <span class="math-inline">AOB</span> (avec un chapeau), la lettre du milieu <strong>O</strong> est toujours le <strong>sommet</strong>, et les côtés sont les demi-droites <span class="math-inline">[OA)</span> et <span class="math-inline">[OB)</span>.</p>
+
+      <h4 style="color:#0E7490; margin:14px 0 8px;">2. Nature d’un angle selon sa mesure</h4>
       <ul style="margin:0 0 10px; padding-left:20px;">
-        <li>Un angle <span class="math-inline">ABC&#770;</span> a pour <strong>sommet</strong> le point <strong>B</strong> (la lettre du milieu) et pour <strong>côtés</strong> les deux <strong>demi-droites</strong> <span class="math-inline">[BA)</span> et <span class="math-inline">[BC)</span>.</li>
-        <li><strong>Angle nul :</strong> <span class="math-inline">0°</span> &nbsp;|&nbsp; <strong>Angle aigu :</strong> entre <span class="math-inline">0°</span> et <span class="math-inline">90°</span>.</li>
-        <li><strong>Angle droit :</strong> <span class="math-inline">90°</span> &nbsp;|&nbsp; <strong>Angle obtus :</strong> entre <span class="math-inline">90°</span> et <span class="math-inline">180°</span> &nbsp;|&nbsp; <strong>Angle plat :</strong> <span class="math-inline">180°</span>.</li>
+        <li><strong>Angle nul :</strong> <span class="math-inline">0°</span></li>
+        <li><strong>Angle aigu :</strong> compris entre <span class="math-inline">0°</span> et <span class="math-inline">90°</span></li>
+        <li><strong>Angle droit :</strong> <span class="math-inline">90°</span> (côtés perpendiculaires)</li>
+        <li><strong>Angle obtus :</strong> compris entre <span class="math-inline">90°</span> et <span class="math-inline">180°</span></li>
+        <li><strong>Angle plat :</strong> <span class="math-inline">180°</span> (les côtés forment une droite)</li>
       </ul>
 
-      <h4 style="color:#0E7490; margin:12px 0 8px;">2. Bien lire un rapporteur à double graduation</h4>
-      <p style="margin:0 0 10px;">Un rapporteur possède deux graduations de <span class="math-inline">0°</span> à <span class="math-inline">180°</span> (une extérieure et une intérieure). Avant de lire la mesure, demande-toi toujours à l’œil nu si l’angle est <strong>aigu</strong> (<span class="math-inline">&lt; 90°</span>) ou <strong>obtus</strong> (<span class="math-inline">&gt; 90°</span>) pour choisir la bonne graduation !</p>
-
-      <h4 style="color:#0E7490; margin:12px 0 8px;">3. Bissectrice et paires d’angles remarquables</h4>
+      <h4 style="color:#0E7490; margin:14px 0 8px;">3. Bissectrice, angles complémentaires et supplémentaires</h4>
       <ul style="margin:0; padding-left:20px;">
-        <li><strong>Bissectrice :</strong> la demi-droite qui partage un angle en <strong>deux angles adjacents de même mesure</strong>.</li>
-        <li><strong>Angles supplémentaires :</strong> deux angles dont la somme des mesures vaut <span class="math-inline">180°</span> (ils forment un angle plat lorsqu’ils sont adjacents).</li>
-        <li><strong>Angles opposés par le sommet :</strong> deux droites sécantes forment deux paires d’angles opposés par le sommet ; ils ont toujours la <strong>même mesure</strong>.</li>
+        <li><strong>Bissectrice :</strong> la demi-droite qui partage un angle en <strong>deux angles adjacents de même mesure</strong> (chacun vaut la moitié de l’angle total).</li>
+        <li><strong>Angles complémentaires :</strong> la somme de leurs mesures vaut <span class="math-inline">90°</span> (angle droit).</li>
+        <li><strong>Angles supplémentaires :</strong> la somme de leurs mesures vaut <span class="math-inline">180°</span> (angle plat).</li>
       </ul>
     </div>
   `,
 
-  // Rapporteur réaliste à double graduation (0-180 extérieur et 180-0 intérieur)
-  _doubleProtractorSvg(opts = {}) {
-    const cx = 240, cy = 212, rOut = 182, rIn = 148;
-    const angle = opts.angle ?? 55;
-    const alignLeft = Boolean(opts.alignLeft); // Si true, le 0° de référence est à gauche (180° trigonométrique)
-    const baseDeg = alignLeft ? 180 : 0;
-    const rayDeg = alignLeft ? (180 - angle) : angle;
-
-    const toXY = (deg, rad) => {
-      const a = (deg * Math.PI) / 180;
-      return [+(cx + rad * Math.cos(a)).toFixed(1), +(cy - rad * Math.sin(a)).toFixed(1)];
-    };
-
-    let svg = `<svg viewBox="0 0 480 245" width="100%" style="max-width:480px;" xmlns="http://www.w3.org/2000/svg">`;
-    // Demi-disque du rapporteur
-    svg += `<path d="M ${cx - rOut} ${cy} A ${rOut} ${rOut} 0 0 1 ${cx + rOut} ${cy} Z" fill="rgba(14,116,144,0.08)" stroke="#0E7490" stroke-width="2"/>`;
-    svg += `<path d="M ${cx - rIn} ${cy} A ${rIn} ${rIn} 0 0 1 ${cx + rIn} ${cy} Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>`;
-
-    // Graduations tous les 5° et étiquettes tous les 10°
-    for (let deg = 0; deg <= 180; deg += 5) {
-      const isMajor = deg % 10 === 0;
-      const [x1, y1] = toXY(deg, isMajor ? rOut - 11 : rOut - 6);
-      const [x2, y2] = toXY(deg, rOut);
-      svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0E7490" stroke-width="${isMajor ? 1.5 : 0.9}"/>`;
-
-      if (deg % 20 === 0 || deg === 90) {
-        const [lxOut, lyOut] = toXY(deg, rOut - 21);
-        const outerVal = 180 - deg; // 0 à gauche, 180 à droite
-        const innerVal = deg;       // 0 à droite, 180 à gauche
-        svg += `<text x="${lxOut}" y="${lyOut + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0C4A6E">${outerVal}</text>`;
-        if (deg > 0 && deg < 180) {
-          const [lxIn, lyIn] = toXY(deg, rIn - 13);
-          svg += `<text x="${lxIn}" y="${lyIn + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309">${innerVal}</text>`;
-        }
-      }
-    }
-
-    // Côté de référence (0°) et second côté de l'angle
-    const [bx, by] = toXY(baseDeg, rOut + 18);
-    const [rx, ry] = toXY(rayDeg, rOut + 18);
-    svg += `<line x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" stroke="#132A3E" stroke-width="3.2" stroke-linecap="round"/>`;
-    svg += `<line x1="${cx}" y1="${cy}" x2="${rx}" y2="${ry}" stroke="#DC2626" stroke-width="3.2" stroke-linecap="round"/>`;
-    svg += `<circle cx="${cx}" cy="${cy}" r="5" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.5"/>`;
-
-    if (opts.labels) {
-      const [A, O, B] = opts.labels;
-      svg += `<text x="${cx}" y="${cy + 20}" text-anchor="middle" font-size="15" font-weight="800" fill="#132A3E">${O}</text>`;
-      svg += `<text x="${bx + (alignLeft ? -12 : 12)}" y="${by + 5}" text-anchor="middle" font-size="15" font-weight="800" fill="#132A3E">${A}</text>`;
-      svg += `<text x="${rx}" y="${ry - 8}" text-anchor="middle" font-size="15" font-weight="800" fill="#DC2626">${B}</text>`;
-    }
-    svg += `</svg>`;
-    return svg;
-  },
-
-  // Figure SVG générique d'angles à partir d'un sommet O
-  _raysAngleSvg(opts = {}) {
-    const w = opts.width || 440, h = opts.height || 235;
-    const cx = opts.cx || 220, cy = opts.cy || 180, len = opts.len || 145;
-    const toXY = (deg, r = len) => {
-      const a = (deg * Math.PI) / 180;
-      return [+(cx + r * Math.cos(a)).toFixed(1), +(cy - r * Math.sin(a)).toFixed(1)];
-    };
-
+  // Générateur interne de figure d'angles à ouverture exacte (aiguë ou obtuse)
+  _buildAngleSvg(opts) {
+    const w = opts.width || 480, h = opts.height || 245;
+    const vx = opts.vx || 240, vy = opts.vy || 195;
+    const len = opts.rayLen || 145;
     let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;" xmlns="http://www.w3.org/2000/svg">`;
 
-    // Secteurs colorés / arcs
-    (opts.sectors || []).forEach(sec => {
-      const rArc = sec.r || 42;
-      const [x1, y1] = toXY(sec.startDeg, rArc);
-      const [x2, y2] = toXY(sec.endDeg, rArc);
-      const largeArc = Math.abs(sec.endDeg - sec.startDeg) > 180 ? 1 : 0;
-      const sweep = sec.endDeg > sec.startDeg ? 0 : 1;
-      if (sec.fill) {
-        svg += `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${rArc} ${rArc} 0 ${largeArc} ${sweep} ${x2} ${y2} Z" fill="${sec.fill}"/>`;
-      }
-      svg += `<path d="M ${x1} ${y1} A ${rArc} ${rArc} 0 ${largeArc} ${sweep} ${x2} ${y2}" fill="none" stroke="${sec.color || '#0E7490'}" stroke-width="2.4"/>`;
+    // Arcs d'angles
+    (opts.arcs || []).forEach(a => {
+      const r = a.r || 42;
+      const col = a.color || '#0284C7';
+      const sRad = (a.startDeg * Math.PI) / 180;
+      const eRad = (a.endDeg * Math.PI) / 180;
+      const x1 = +(vx + r * Math.cos(sRad)).toFixed(1);
+      const y1 = +(vy - r * Math.sin(sRad)).toFixed(1);
+      const x2 = +(vx + r * Math.cos(eRad)).toFixed(1);
+      const y2 = +(vy - r * Math.sin(eRad)).toFixed(1);
+      const span = a.endDeg - a.startDeg;
 
-      const midDeg = (sec.startDeg + sec.endDeg) / 2;
-      if (sec.ticks) {
-        const [tx, ty] = toXY(midDeg, rArc);
-        const rad = (midDeg * Math.PI) / 180;
-        const dx = Math.cos(rad) * 6, dy = -Math.sin(rad) * 6;
-        svg += `<line x1="${tx - dx}" y1="${ty - dy}" x2="${tx + dx}" y2="${ty + dy}" stroke="${sec.color || '#DC2626'}" stroke-width="2.3"/>`;
+      if (Math.abs(span - 90) < 0.1 && !a.forceArc) {
+        const sq = 16;
+        const p1x = +(vx + sq * Math.cos(sRad)).toFixed(1);
+        const p1y = +(vy - sq * Math.sin(sRad)).toFixed(1);
+        const p3x = +(vx + sq * Math.cos(eRad)).toFixed(1);
+        const p3y = +(vy - sq * Math.sin(eRad)).toFixed(1);
+        const p2x = +(p1x + sq * Math.cos(eRad)).toFixed(1);
+        const p2y = +(p1y - sq * Math.sin(eRad)).toFixed(1);
+        svg += `<polygon points="${vx},${vy} ${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y}" fill="rgba(22,163,74,0.18)" stroke="#16A34A" stroke-width="2"/>`;
+      } else {
+        const largeArc = span > 180 ? 1 : 0;
+        svg += `<path d="M ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 0 ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="2.3"/>`;
       }
-      if (sec.label) {
-        const [lx, ly] = toXY(midDeg, rArc + 24);
-        svg += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="14" font-weight="800" fill="${sec.color || '#132A3E'}">${sec.label}</text>`;
+
+      if (a.ticks) {
+        const midRad = (((a.startDeg + a.endDeg) / 2) * Math.PI) / 180;
+        const tx1 = +(vx + (r - 5) * Math.cos(midRad)).toFixed(1);
+        const ty1 = +(vy - (r - 5) * Math.sin(midRad)).toFixed(1);
+        const tx2 = +(vx + (r + 5) * Math.cos(midRad)).toFixed(1);
+        const ty2 = +(vy - (r + 5) * Math.sin(midRad)).toFixed(1);
+        svg += `<line x1="${tx1}" y1="${ty1}" x2="${tx2}" y2="${ty2}" stroke="${col}" stroke-width="2.2"/>`;
+      }
+
+      if (a.label) {
+        const midRad = (((a.startDeg + a.endDeg) / 2) * Math.PI) / 180;
+        const lr = a.labelR || (r + 22);
+        const lx = +(vx + lr * Math.cos(midRad)).toFixed(1);
+        const ly = +(vy - lr * Math.sin(midRad) + 4).toFixed(1);
+        svg += `<text x="${lx}" y="${ly}" text-anchor="middle" font-family="Lexend, sans-serif" font-size="13.5" font-weight="800" fill="${col}">${a.label}</text>`;
       }
     });
 
     // Demi-droites
     (opts.rays || []).forEach(ray => {
-      const [x2, y2] = toXY(ray.deg, ray.len || len);
+      const rLen = ray.len || len;
+      const rad = (ray.deg * Math.PI) / 180;
+      const px = +(vx + rLen * Math.cos(rad)).toFixed(1);
+      const py = +(vy - rLen * Math.sin(rad)).toFixed(1);
+      const col = ray.color || '#132A3E';
       const dash = ray.dashed ? 'stroke-dasharray="6,4"' : '';
-      svg += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${ray.color || '#132A3E'}" stroke-width="2.8" stroke-linecap="round" ${dash}/>`;
+      svg += `<line x1="${vx}" y1="${vy}" x2="${px}" y2="${py}" stroke="${col}" stroke-width="2.6" stroke-linecap="round" ${dash}/>`;
+
+      // Marque du point sur la demi-droite (à 78% de la longueur)
+      const ptDist = rLen * 0.78;
+      const mx = +(vx + ptDist * Math.cos(rad)).toFixed(1);
+      const my = +(vy - ptDist * Math.sin(rad)).toFixed(1);
+      const perp = rad + Math.PI / 2;
+      svg += `<line x1="${(mx - Math.cos(perp)*5).toFixed(1)}" y1="${(my + Math.sin(perp)*5).toFixed(1)}" x2="${(mx + Math.cos(perp)*5).toFixed(1)}" y2="${(my - Math.sin(perp)*5).toFixed(1)}" stroke="${col}" stroke-width="2.2"/>`;
+
       if (ray.label) {
-        const [lx, ly] = toXY(ray.deg, (ray.len || len) + 18);
-        svg += `<text x="${lx}" y="${ly + 5}" text-anchor="middle" font-size="16" font-weight="800" fill="${ray.color || '#132A3E'}">${ray.label}</text>`;
+        const lx = +(vx + (ptDist + 16) * Math.cos(rad + 0.11)).toFixed(1);
+        const ly = +(vy - (ptDist + 16) * Math.sin(rad + 0.11) + 5).toFixed(1);
+        svg += `<text x="${lx}" y="${ly}" text-anchor="middle" font-family="Lexend, sans-serif" font-size="15" font-weight="800" fill="${col}">${ray.label}</text>`;
       }
     });
 
     // Sommet
-    svg += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#132A3E"/>`;
+    svg += `<circle cx="${vx}" cy="${vy}" r="4.5" fill="#132A3E"/>`;
     if (opts.vertexLabel) {
-      svg += `<text x="${cx}" y="${cy + 22}" text-anchor="middle" font-size="16" font-weight="800" fill="#132A3E">${opts.vertexLabel}</text>`;
+      svg += `<text x="${vx}" y="${vy + 22}" text-anchor="middle" font-family="Lexend, sans-serif" font-size="15.5" font-weight="800" fill="#132A3E">${opts.vertexLabel}</text>`;
     }
+
     svg += `</svg>`;
     return svg;
   },
 
   generators: {
     // ========================================================================
-    // PONTON 1 — AUTOMATISMES DIRECTS (Minuteur souple 08:00)
+    // PONTON 1 — AUTOMATISMES DIRECTS (Minuteur souple 08:00, sans coup de pouce)
     // ========================================================================
 
-    // 1. Notation d'un angle (sommet au milieu, côtés = demi-droites)
-    notationAngleDirect() {
-      const [A, B, C] = GeoLabels.triplet();
-      const fig = window.ISLANDS_DATA[5]._raysAngleSvg({
-        vertexLabel: B,
-        sectors: [{ startDeg: 15, endDeg: 75, r: 38, color: '#0E7490', fill: 'rgba(14,116,144,0.14)' }],
+    nommerAngleDirect() {
+      const [A, O, B] = GeoLabels.triplet();
+      const svg = window.ISLANDS_DATA[5]._buildAngleSvg({
+        vx: 160, vy: 185,
+        vertexLabel: O,
         rays: [
-          { deg: 15, label: A },
-          { deg: 75, label: C }
-        ]
+          { deg: 10, label: B },
+          { deg: 62, label: A, color: '#0E7490' }
+        ],
+        arcs: [{ startDeg: 10, endDeg: 62, r: 44, color: '#0284C7' }]
       });
+      const ans = `Sommet ${O}, côtés [${O}${A}) et [${O}${B})`;
 
-      if (MathFmt.randInt(0, 1) === 0) {
-        const right = `A${B}C (avec un chapeau sur les trois lettres, sommet ${B} au milieu)`;
-        const trap = `${B}AC (car le sommet ${B} est placé en premier)`;
-        return {
-          id: `I5_P1_NOT_SYM_${A}${B}${C}`,
-          skillId: 'I5_NOTATION_NATURE',
-          skillLabel: 'Nommer correctement un angle en plaçant le sommet au milieu',
-          prompt: `Observe la figure ci-dessous. Comment note-t-on cet angle de sommet <strong>${B}</strong> ?`,
-          svgHtml: fig,
-          inputType: 'choice',
-          choices: MathFmt.shuffle([
-            right,
-            trap,
-            `[${A}${C}] (avec des crochets)`,
-            `(${A}${B}${C}) (entre parenthèses)`
-          ]),
-          answer: right,
-          displayAnswer: `A${B}C`,
-          hint: 'La lettre du sommet de l’angle s’écrit toujours AU MILIEU des trois lettres.',
-          explanation: `Le sommet de l’angle est <strong>${B}</strong> : il se place au milieu des deux autres lettres (<span class="math-inline">${A}${B}${C}</span> ou <span class="math-inline">${C}${B}${A}</span>).`,
-          diagnose(raw) {
-            if (raw === trap) {
-              return `Attention ! Dans l'écriture d'un angle, la lettre du <strong>sommet</strong> ne se met jamais au début ni à la fin : elle se place toujours <strong>au milieu</strong>.`;
-            }
-            return null;
-          }
-        };
-      } else {
-        const right = `Les demi-droites [${B}${A}) et [${B}${C})`;
-        return {
-          id: `I5_P1_NOT_SIDES_${A}${B}${C}`,
-          skillId: 'I5_NOTATION_NATURE',
-          skillLabel: 'Identifier les côtés d’un angle (deux demi-droites)',
-          prompt: `Quels sont les deux <strong>côtés</strong> de l’angle de sommet <strong>${B}</strong> représenté ci-dessous ?`,
-          svgHtml: fig,
-          inputType: 'choice',
-          choices: MathFmt.shuffle([
-            right,
-            `Les segments [${B}${A}] et [${B}${C}]`,
-            `Les demi-droites [${A}${B}) et [${C}${B})`,
-            `La droite (${A}${C})`
-          ]),
-          answer: right,
-          displayAnswer: `[${B}${A}) et [${B}${C})`,
-          hint: 'Les côtés d’un angle sont deux demi-droites ayant pour origine le sommet B.',
-          explanation: `Les côtés d’un angle sont les deux demi-droites d’origine ${B} : <strong>[${B}${A})</strong> et <strong>[${B}${C})</strong>.`
-        };
-      }
+      return {
+        id: `I5_P1_NOM_${A}${O}${B}`,
+        skillId: 'I5_VOCABULAIRE_ANGLES',
+        skillLabel: 'Identifier le sommet et les côtés d’un angle nommé',
+        prompt: `Observe l'angle tracé ci-dessous. Quel est son <strong>sommet</strong> et quels sont ses <strong>deux côtés</strong> ?`,
+        svgHtml: svg,
+        inputType: 'choice',
+        choices: MathFmt.shuffle([
+          ans,
+          `Sommet ${A}, côtés [${A}${O}) et [${A}${B})`,
+          `Sommet ${O}, côtés [${A}${B}] et [${O}${A}]`,
+          `Sommet ${B}, côtés (${B}${O}) et (${B}${A})`
+        ]),
+        answer: ans,
+        displayAnswer: ans,
+        explanation: `Les deux demi-droites ont pour origine commune le point <strong>${O}</strong> (sommet) : ses côtés sont donc les demi-droites <span class="math-inline">[${O}${A})</span> et <span class="math-inline">[${O}${B})</span>.`
+      };
     },
 
-    // 2. Nature d'un angle à partir de sa mesure
-    natureAngleDirect() {
-      const cases = [
-        { deg: MathFmt.randInt(18, 82), nature: 'Un angle aigu', hint: 'Sa mesure est strictement comprise entre 0° et 90°.' },
-        { deg: 90, nature: 'Un angle droit', hint: 'Sa mesure vaut exactement 90°.' },
-        { deg: MathFmt.randInt(98, 168), nature: 'Un angle obtus', hint: 'Sa mesure est strictement comprise entre 90° et 180°.' },
-        { deg: 180, nature: 'Un angle plat', hint: 'Ses deux côtés sont dans le prolongement l’un de l’autre (180°).' }
+    natureAngleMesureDirect() {
+      const bank = [
+        { deg: 0,   ans: 'Angle nul',   expl: 'Un angle de 0° a ses deux côtés superposés : c’est un <strong>angle nul</strong>.' },
+        { deg: 38,  ans: 'Angle aigu',  expl: '0° < 38° < 90° : c’est un <strong>angle aigu</strong>.' },
+        { deg: 74,  ans: 'Angle aigu',  expl: '0° < 74° < 90° : c’est un <strong>angle aigu</strong>.' },
+        { deg: 90,  ans: 'Angle droit', expl: 'Un angle de 90° est un <strong>angle droit</strong>.' },
+        { deg: 118, ans: 'Angle obtus', expl: '90° < 118° < 180° : c’est un <strong>angle obtus</strong>.' },
+        { deg: 152, ans: 'Angle obtus', expl: '90° < 152° < 180° : c’est un <strong>angle obtus</strong>.' },
+        { deg: 180, ans: 'Angle plat',  expl: 'Un angle de 180° a ses côtés alignés dans le prolongement l’un de l’autre : c’est un <strong>angle plat</strong>.' }
       ];
-      const item = MathFmt.pick(cases);
+      const item = MathFmt.pick(bank);
 
       return {
         id: `I5_P1_NAT_${item.deg}`,
-        skillId: 'I5_NOTATION_NATURE',
-        skillLabel: 'Déterminer la nature d’un angle selon sa mesure',
-        prompt: `Un angle mesure <span class="math-inline">${item.deg}°</span>. Quelle est sa <strong>nature</strong> ?`,
+        skillId: 'I5_NATURE_ANGLES',
+        skillLabel: 'Déterminer la nature d’un angle à partir de sa mesure',
+        prompt: `Quelle est la <strong>nature</strong> d’un angle qui mesure <span class="math-inline">${item.deg}°</span> ?`,
         inputType: 'choice',
-        choices: MathFmt.shuffle(['Un angle aigu', 'Un angle droit', 'Un angle obtus', 'Un angle plat']),
-        answer: item.nature,
-        displayAnswer: item.nature,
-        hint: item.hint,
-        explanation: `<span class="math-inline">${item.deg}°</span> correspond à : <strong>${item.nature}</strong>.`
+        choices: MathFmt.shuffle(['Angle aigu', 'Angle droit', 'Angle obtus', 'Angle plat']),
+        answer: item.ans,
+        displayAnswer: item.ans,
+        explanation: item.expl
       };
     },
 
-    // 3. Lecture directe sur rapporteur (aligné à droite sur 0° intérieur)
     lectureRapporteurDirect() {
-      const deg = MathFmt.pick([30, 40, 50, 60, 70, 80, 110, 120, 130, 140, 150]);
-      const [A, O, B] = GeoLabels.triplet();
-      const fig = window.ISLANDS_DATA[5]._doubleProtractorSvg({
-        angle: deg,
-        alignLeft: false,
-        labels: [A, O, B]
-      });
-
+      const deg = MathFmt.pick([35, 45, 55, 65, 75, 105, 115, 125, 135, 145]);
       return {
-        id: `I5_P1_RAP_${deg}`,
-        skillId: 'I5_MESURE_RAPPORTEUR',
+        id: `I5_P1_RAPP_${deg}`,
+        skillId: 'I5_RAPPORTEUR',
         skillLabel: 'Lire la mesure d’un angle sur un rapporteur',
-        prompt: `Lis sur le rapporteur la mesure (en degrés) de l’angle de sommet <strong>${O}</strong> (le côté [${O}${A}) est aligné sur le <span class="math-inline">0°</span> de droite) :`,
-        svgHtml: fig,
+        prompt: `Lis la mesure (en degrés) de l'angle représenté sur le rapporteur ci-dessous :`,
+        svgHtml: SVGTools.protractor({ angle: deg, rotation: 0 }),
         inputType: 'number',
         keypad: 'number',
         unitSuffix: '°',
-        answer: String(deg),
+        answer: [String(deg), `${deg}°`],
         displayAnswer: `${deg}°`,
-        hint: `Pars du 0° à droite (graduation intérieure orange) et lis le nombre sous le trait rouge [${O}${B}).`,
-        explanation: `En partant du <span class="math-inline">0°</span> à droite, le côté rouge [${O}${B}) indique <strong>${deg}°</strong>.`,
-        diagnose(raw) {
-          if (Number(raw) === 180 - deg) {
-            return `Tu as lu ${180 - deg}° sur l'autre graduation ! Regarde à l'œil nu : cet angle est ${deg < 90 ? 'aigu (< 90°)' : 'obtus (> 90°)'}, sa mesure est donc <strong>${deg}°</strong>.`;
-          }
-          return null;
-        }
+        explanation: `Le côté noir est aligné sur la graduation <span class="math-inline">0°</span> et le côté rouge indique exactement <span class="math-inline"><strong>${deg}°</strong></span>.`
       };
     },
 
-    // 4. Calcul direct avec la bissectrice (moitié ou double)
-    bissectriceCalculDirect() {
+    bissectriceMoitieDirect() {
       const [A, O, B] = GeoLabels.triplet();
-      const M = GeoLabels.otherPoint([A, O, B]);
+      const Z = GeoLabels.otherPoint([A, O, B]);
       const half = MathFmt.randInt(18, 42);
-      const full = half * 2;
-      const fig = window.ISLANDS_DATA[5]._raysAngleSvg({
-        vertexLabel: O,
-        sectors: [
-          { startDeg: 10, endDeg: 45, r: 42, ticks: 1, color: '#16A34A' },
-          { startDeg: 45, endDeg: 80, r: 48, ticks: 1, color: '#16A34A' }
-        ],
-        rays: [
-          { deg: 10, label: A },
-          { deg: 45, label: M, color: '#16A34A', dashed: true },
-          { deg: 80, label: B }
-        ]
-      });
-
-      if (MathFmt.randInt(0, 1) === 0) {
-        return {
-          id: `I5_P1_BIS_DIV_${full}`,
-          skillId: 'I5_BISSECTRICE',
-          skillLabel: 'Calculer la moitié d’un angle grâce à sa bissectrice',
-          prompt: `La demi-droite verte <span class="math-inline">[${O}${M})</span> est la <strong>bissectrice</strong> de l’angle <span class="math-inline">${A}${O}${B}</span> qui mesure <span class="math-inline">${full}°</span>.<br>Calcule la mesure de l’angle <span class="math-inline">${A}${O}${M}</span> (en degrés) :`,
-          svgHtml: fig,
-          inputType: 'number',
-          keypad: 'number',
-          unitSuffix: '°',
-          answer: String(half),
-          displayAnswer: `${half}°`,
-          hint: 'La bissectrice partage l’angle en deux angles égaux : divise par 2.',
-          explanation: `<span class="math-inline">${full}° ÷ 2 = <strong>${half}°</strong></span>.`
-        };
-      } else {
-        return {
-          id: `I5_P1_BIS_MUL_${half}`,
-          skillId: 'I5_BISSECTRICE',
-          skillLabel: 'Calculer l’angle total à partir de sa bissectrice',
-          prompt: `La demi-droite verte <span class="math-inline">[${O}${M})</span> est la <strong>bissectrice</strong> de l’angle <span class="math-inline">${A}${O}${B}</span>, et l’angle <span class="math-inline">${A}${O}${M}</span> mesure <span class="math-inline">${half}°</span>.<br>Calcule la mesure de l’angle entier <span class="math-inline">${A}${O}${B}</span> (en degrés) :`,
-          svgHtml: fig,
-          inputType: 'number',
-          keypad: 'number',
-          unitSuffix: '°',
-          answer: String(full),
-          displayAnswer: `${full}°`,
-          hint: `Les deux moitiés valent chacune ${half}° : multiplie par 2.`,
-          explanation: `<span class="math-inline">2 × ${half}° = <strong>${full}°</strong></span>.`
-        };
-      }
-    },
-
-    // 5. Somme de deux angles adjacents
-    anglesAdjacentsSomme() {
-      const [A, O, B] = GeoLabels.triplet();
-      const C = GeoLabels.otherPoint([A, O, B]);
-      const a1 = MathFmt.randInt(24, 52);
-      const a2 = MathFmt.randInt(28, 64);
-      const total = a1 + a2;
-      const fig = window.ISLANDS_DATA[5]._raysAngleSvg({
-        vertexLabel: O,
-        sectors: [
-          { startDeg: 10, endDeg: 45, r: 42, label: `${a1}°`, color: '#0E7490' },
-          { startDeg: 45, endDeg: 95, r: 52, label: `${a2}°`, color: '#D97706' }
-        ],
-        rays: [
-          { deg: 10, label: A },
-          { deg: 45, label: B },
-          { deg: 95, label: C }
-        ]
-      });
+      const total = half * 2;
 
       return {
-        id: `I5_P1_ADJ_${a1}_${a2}`,
-        skillId: 'I5_PAIRES_ANGLES',
-        skillLabel: 'Additionner deux angles adjacents',
-        prompt: `Observe ces deux angles adjacents de sommet <strong>${O}</strong>. Calcule la mesure de l’angle total <span class="math-inline">${A}${O}${C}</span> (en degrés) :`,
-        svgHtml: fig,
-        inputType: 'number',
-        keypad: 'number',
-        unitSuffix: '°',
-        answer: String(total),
-        displayAnswer: `${total}°`,
-        hint: `Additionne les deux angles adjacents : ${a1}° + ${a2}°.`,
-        explanation: `<span class="math-inline">${a1}° + ${a2}° = <strong>${total}°</strong></span>.`
-      };
-    },
-
-    // ========================================================================
-    // PONTON 2 — APPROFONDISSEMENT, DOUBLE GRADUATION & SUPPLÉMENTAIRES
-    // ========================================================================
-
-    // 1. Piège de la double graduation du rapporteur (aligné à gauche + angles non multiples de 10)
-    rapporteurDoubleGraduation() {
-      const isAcute = MathFmt.randInt(0, 1) === 0;
-      const deg = isAcute ? MathFmt.pick([35, 45, 55, 65, 75]) : MathFmt.pick([105, 115, 125, 135, 145]);
-      const alignLeft = MathFmt.randInt(0, 1) === 0;
-      const [A, O, B] = GeoLabels.triplet();
-      const fig = window.ISLANDS_DATA[5]._doubleProtractorSvg({
-        angle: deg,
-        alignLeft,
-        labels: [A, O, B]
-      });
-
-      return {
-        id: `I5_P2_RAP2_${deg}_${alignLeft}`,
-        skillId: 'I5_MESURE_RAPPORTEUR',
-        skillLabel: 'Choisir la bonne graduation sur un rapporteur (aigu vs obtus)',
-        prompt: `Attention au sens du rapporteur ! Le côté <span class="math-inline">[${O}${A})</span> est aligné sur le <span class="math-inline">0°</span> ${alignLeft ? 'de gauche (graduation extérieure bleue)' : 'de droite (graduation intérieure orange)'}.<br>Quelle est la mesure exacte de l’angle de sommet <strong>${O}</strong> (en degrés) ?`,
-        svgHtml: fig,
-        inputType: 'number',
-        keypad: 'number',
-        unitSuffix: '°',
-        answer: String(deg),
-        displayAnswer: `${deg}°`,
-        hint: `Regarde d'abord l'ouverture de l'angle : il est ${isAcute ? 'aigu (< 90°)' : 'obtus (> 90°)'}, et le trait rouge tombe exactement au milieu entre deux dizaines !`,
-        explanation: `L’angle est <strong>${isAcute ? 'aigu' : 'obtus'}</strong> et le côté rouge se situe à mi-chemin entre ${deg - 5}° et ${deg + 5}° : il mesure <strong>${deg}°</strong>.`,
-        diagnose(raw) {
-          if (Number(raw) === 180 - deg) {
-            return `Piège de la double graduation ! Tu as lu ${180 - deg}° sur l'échelle opposée. Comme l'angle est <strong>${isAcute ? 'aigu (plus fermé qu’un angle droit)' : 'obtus (plus ouvert qu’un angle droit)'}</strong>, sa mesure est <strong>${deg}°</strong> !`;
-          }
-          return null;
-        }
-      };
-    },
-
-    // 2. Angles supplémentaires (somme = 180° sur une droite)
-    angleSupplementaire() {
-      const [A, O, B] = GeoLabels.triplet();
-      const C = GeoLabels.otherPoint([A, O, B]);
-      const given = MathFmt.randInt(38, 136);
-      if (given === 90) return this.angleSupplementaire();
-      const missing = 180 - given;
-      const fig = window.ISLANDS_DATA[5]._raysAngleSvg({
-        vertexLabel: O,
-        sectors: [
-          { startDeg: 0, endDeg: given, r: 44, label: `${given}°`, color: '#0E7490' },
-          { startDeg: given, endDeg: 180, r: 44, label: '?', color: '#DC2626' }
-        ],
-        rays: [
-          { deg: 0, label: A },
-          { deg: given, label: C, color: '#0E7490' },
-          { deg: 180, label: B }
-        ]
-      });
-
-      return {
-        id: `I5_P2_SUP_${given}`,
-        skillId: 'I5_PAIRES_ANGLES',
-        skillLabel: 'Calculer un angle supplémentaire (somme égale à 180°)',
-        prompt: `Les points <span class="math-inline">${A}</span>, <span class="math-inline">${O}</span> et <span class="math-inline">${B}</span> sont alignés (ils forment un angle plat).<br>Sachant que l’angle <span class="math-inline">${A}${O}${C}</span> mesure <span class="math-inline">${given}°</span>, calcule la mesure de l’angle supplémentaire <span class="math-inline">${C}${O}${B}</span> (en degrés) :`,
-        svgHtml: fig,
-        inputType: 'number',
-        keypad: 'number',
-        unitSuffix: '°',
-        answer: String(missing),
-        displayAnswer: `${missing}°`,
-        hint: 'Un angle plat mesure 180° : deux angles supplémentaires ont une somme égale à 180°.',
-        explanation: `<span class="math-inline">180° − ${given}° = <strong>${missing}°</strong></span>.`,
-        diagnose(raw) {
-          if (Number(raw) === 90 - given) {
-            return `Tu as soustrait à 90° (angle droit) au lieu de <strong>180°</strong> (angle plat) !`;
-          }
-          if (Number(raw) === 100 - given) {
-            return `Attention : un angle plat mesure <strong>180°</strong> et non 100° !`;
-          }
-          return null;
-        }
-      };
-    },
-
-    // 3. Angles opposés par le sommet
-    anglesOpposesSommet() {
-      const deg = MathFmt.randInt(34, 76);
-      const supp = 180 - deg;
-      const askOpposite = MathFmt.randInt(0, 1) === 0;
-      const fig = window.ISLANDS_DATA[5]._raysAngleSvg({
-        cy: 120, len: 120,
-        vertexLabel: 'O',
-        sectors: [
-          { startDeg: 0, endDeg: deg, r: 38, label: `${deg}°`, color: '#0E7490' },
-          askOpposite
-            ? { startDeg: 180, endDeg: 180 + deg, r: 38, label: '?', color: '#DC2626' }
-            : { startDeg: deg, endDeg: 180, r: 36, label: '?', color: '#DC2626' }
-        ],
-        rays: [
-          { deg: 0, label: 'A' },
-          { deg: 180, label: 'B' },
-          { deg: deg, label: 'C', color: '#0E7490' },
-          { deg: 180 + deg, label: 'D', color: '#0E7490' }
-        ]
-      });
-
-      if (askOpposite) {
-        return {
-          id: `I5_P2_OPP_EQ_${deg}`,
-          skillId: 'I5_PAIRES_ANGLES',
-          skillLabel: 'Utiliser l’égalité de deux angles opposés par le sommet',
-          prompt: `Les droites <span class="math-inline">(AB)</span> et <span class="math-inline">(CD)</span> se coupent en <strong>O</strong>. Sachant que l’angle <span class="math-inline">AOC</span> mesure <span class="math-inline">${deg}°</span>, quelle est la mesure de l’angle opposé par le sommet <span class="math-inline">BOD</span> (en degrés) ?`,
-          svgHtml: fig,
-          inputType: 'number',
-          keypad: 'number',
-          unitSuffix: '°',
-          answer: String(deg),
-          displayAnswer: `${deg}°`,
-          hint: 'Deux angles opposés par le sommet ont toujours exactement la même mesure.',
-          explanation: `Les angles <span class="math-inline">AOC</span> et <span class="math-inline">BOD</span> sont <strong>opposés par le sommet</strong> : ils ont donc la même mesure, soit <strong>${deg}°</strong>.`
-        };
-      } else {
-        return {
-          id: `I5_P2_OPP_SUP_${deg}`,
-          skillId: 'I5_PAIRES_ANGLES',
-          skillLabel: 'Combiner droite sécante et angles supplémentaires',
-          prompt: `Les droites <span class="math-inline">(AB)</span> et <span class="math-inline">(CD)</span> se coupent en <strong>O</strong> et <span class="math-inline">AOC = ${deg}°</span>. Calcule la mesure de l’angle <span class="math-inline">COB</span> (en degrés) :`,
-          svgHtml: fig,
-          inputType: 'number',
-          keypad: 'number',
-          unitSuffix: '°',
-          answer: String(supp),
-          displayAnswer: `${supp}°`,
-          hint: 'Les points A, O et B sont alignés : les angles AOC et COB sont supplémentaires (somme = 180°).',
-          explanation: `<span class="math-inline">180° − ${deg}° = <strong>${supp}°</strong></span>.`
-        };
-      }
-    },
-
-    // 4. Combinaison angle plat + bissectrice (pré-algèbre géométrique)
-    bissectriceSurAnglePlat() {
-      const aoc = MathFmt.randInt(24, 68) * 2; // pair pour une bissectrice entière
-      const cob = 180 - aoc;
-      const halfCob = cob / 2;
-      const fig = window.ISLANDS_DATA[5]._raysAngleSvg({
-        vertexLabel: 'O',
-        sectors: [
-          { startDeg: 180 - aoc, endDeg: 180, r: 42, label: `${aoc}°`, color: '#0E7490' },
-          { startDeg: 0, endDeg: (180 - aoc) / 2, r: 48, ticks: 1, color: '#16A34A' },
-          { startDeg: (180 - aoc) / 2, endDeg: 180 - aoc, r: 54, ticks: 1, color: '#16A34A' }
-        ],
-        rays: [
-          { deg: 180, label: 'A' },
-          { deg: 180 - aoc, label: 'C', color: '#0E7490' },
-          { deg: (180 - aoc) / 2, label: 'M', color: '#16A34A', dashed: true },
-          { deg: 0, label: 'B' }
-        ]
-      });
-
-      return {
-        id: `I5_P2_BISPLAT_${aoc}`,
+        id: `I5_P1_BISS_${A}${O}${B}_${total}`,
         skillId: 'I5_BISSECTRICE',
-        skillLabel: 'Raisonner en 2 étapes : angle supplémentaire puis bissectrice',
-        prompt: `Les points <strong>A, O et B</strong> sont alignés, <span class="math-inline">AOC = ${aoc}°</span> et la demi-droite verte <span class="math-inline">[OM)</span> est la <strong>bissectrice</strong> de l’angle <span class="math-inline">COB</span>.<br>Calcule la mesure de l’angle <span class="math-inline">MOB</span> (en degrés) :`,
-        svgHtml: fig,
+        skillLabel: 'Calculer la moitié d’un angle partagé par sa bissectrice',
+        prompt: `Un angle mesure <span class="math-inline">${total}°</span>. La demi-droite <span class="math-inline">[${O}${Z})</span> est la <strong>bissectrice</strong> de cet angle.<br>Quelle est la mesure (en degrés) de chacun des deux angles formés ?`,
         inputType: 'number',
         keypad: 'number',
         unitSuffix: '°',
-        answer: String(halfCob),
-        displayAnswer: `${halfCob}°`,
-        hint: `Étape 1 : calcule d'abord COB = 180° − ${aoc}°. Étape 2 : partage COB en deux grâce à la bissectrice [OM).`,
-        explanation: `1) <span class="math-inline">COB = 180° − ${aoc}° = ${cob}°</span>.<br>2) Comme [OM) est la bissectrice de <span class="math-inline">COB</span>, <span class="math-inline">MOB = ${cob}° ÷ 2 = <strong>${halfCob}°</strong></span>.`,
-        diagnose(raw) {
-          if (Number(raw) === cob) {
-            return `${cob}° est la mesure de tout l'angle <strong>COB</strong> ! Il reste à diviser par 2 puisque [OM) est sa bissectrice.`;
-          }
-          return null;
-        }
+        answer: [String(half), `${half}°`],
+        displayAnswer: `${half}°`,
+        explanation: `La bissectrice partage un angle en deux angles de même mesure : <span class="math-inline">${total}° ÷ 2 = <strong>${half}°</strong></span>.`
       };
     },
 
-    // 5. Encadrements décimaux autour de 90° et 180°
-    natureEncadrementDecimal() {
-      const cases = [
-        { val: '89,5°', right: 'Un angle aigu (car 89,5° < 90°)', trap: 'Un angle droit (car il est très proche de 90°)' },
-        { val: '90,4°', right: 'Un angle obtus (car 90,4° > 90°)', trap: 'Un angle droit (car il est presque égal à 90°)' },
-        { val: '179,8°', right: 'Un angle obtus (car 90° < 179,8° < 180°)', trap: 'Un angle plat (car il vaut presque 180°)' }
-      ];
-      const item = MathFmt.pick(cases);
+    supplementaireDirect() {
+      const a = MathFmt.randInt(35, 135);
+      const supp = 180 - a;
+      return {
+        id: `I5_P1_SUPP_${a}`,
+        skillId: 'I5_ANGLES_CALCULS',
+        skillLabel: 'Calculer la mesure d’un angle supplémentaire (angle plat 180°)',
+        prompt: `Deux angles sont <strong>supplémentaires</strong> (ils forment ensemble un angle plat de <span class="math-inline">180°</span>).<br>L’un des deux mesure <span class="math-inline">${a}°</span>. Quelle est la mesure (en degrés) de l’autre angle ?`,
+        inputType: 'number',
+        keypad: 'number',
+        unitSuffix: '°',
+        answer: [String(supp), `${supp}°`],
+        displayAnswer: `${supp}°`,
+        explanation: `Deux angles supplémentaires ont une somme égale à <span class="math-inline">180°</span> : <span class="math-inline">180° − ${a}° = <strong>${supp}°</strong></span>.`
+      };
+    },
+
+    complementaireDirect() {
+      const a = MathFmt.randInt(18, 72);
+      const comp = 90 - a;
+      return {
+        id: `I5_P1_COMP_${a}`,
+        skillId: 'I5_ANGLES_CALCULS',
+        skillLabel: 'Calculer la mesure d’un angle complémentaire (angle droit 90°)',
+        prompt: `Deux angles sont <strong>complémentaires</strong> (ils forment ensemble un angle droit de <span class="math-inline">90°</span>).<br>L’un des deux mesure <span class="math-inline">${a}°</span>. Quelle est la mesure (en degrés) de l’autre angle ?`,
+        inputType: 'number',
+        keypad: 'number',
+        unitSuffix: '°',
+        answer: [String(comp), `${comp}°`],
+        displayAnswer: `${comp}°`,
+        explanation: `Deux angles complémentaires ont une somme égale à <span class="math-inline">90°</span> : <span class="math-inline">90° − ${a}° = <strong>${comp}°</strong></span>.`
+      };
+    },
+
+    // ========================================================================
+    // PONTON 2 — APPROFONDISSEMENT & PIÈGES (2 coups de pouce progressifs)
+    // ========================================================================
+
+    piegeLongueurCotes() {
+      const deg = MathFmt.pick([45, 50, 55]);
+      const svg = `
+        <div style="display:flex; flex-wrap:wrap; gap:16px; justify-content:center; width:100%;">
+          ${window.ISLANDS_DATA[5]._buildAngleSvg({
+            width: 220, height: 170, vx: 45, vy: 135, rayLen: 75, vertexLabel: 'O',
+            rays: [{ deg: 0, label: 'B' }, { deg: deg, label: 'A', color: '#0E7490' }],
+            arcs: [{ startDeg: 0, endDeg: deg, r: 32, label: `${deg}°` }]
+          })}
+          ${window.ISLANDS_DATA[5]._buildAngleSvg({
+            width: 240, height: 170, vx: 45, vy: 135, rayLen: 155, vertexLabel: 'I',
+            rays: [{ deg: 0, label: 'N' }, { deg: deg, label: 'M', color: '#D97706' }],
+            arcs: [{ startDeg: 0, endDeg: deg, r: 32, color: '#D97706', label: '?' }]
+          })}
+        </div>
+      `;
+      const ans = `${deg}° (la mesure d’un angle ne dépend pas de la longueur tracée de ses côtés)`;
 
       return {
-        id: `I5_P2_DEC_NAT_${item.val}`,
-        skillId: 'I5_NOTATION_NATURE',
-        skillLabel: 'Classer un angle à mesure décimale proche d’une valeur seuil',
-        prompt: `Quelle est la nature exacte d’un angle qui mesure <span class="math-inline">${item.val}</span> ?`,
+        id: `I5_P2_LONG_${deg}`,
+        skillId: 'I5_NATURE_ANGLES',
+        skillLabel: 'Comprendre que l’ouverture d’un angle ne dépend pas de la longueur des traits',
+        prompt: `Les deux angles ci-dessous ont exactement le <strong>même écartement</strong>, mais les demi-droites de sommet <strong>I</strong> sont tracées deux fois plus longues.<br>Quelle est la mesure du second angle ?`,
+        svgHtml: svg,
         inputType: 'choice',
         choices: MathFmt.shuffle([
-          item.right,
-          item.trap,
-          'Un angle nul',
-          'On ne peut pas classer un angle avec une virgule'
+          ans,
+          `${deg * 2}° (car ses côtés sont deux fois plus longs)`,
+          `${Math.round(deg / 2)}°`,
+          `180°`
         ]),
-        answer: item.right,
-        displayAnswer: item.right,
-        hint: 'Un angle droit vaut EXACTEMENT 90° et un angle plat vaut EXACTEMENT 180°.',
-        explanation: `En géométrie, la limite est stricte : <strong>${item.right}</strong>.`
+        answer: ans,
+        displayAnswer: `${deg}°`,
+        hints: [
+          'Les côtés d’un angle sont des demi-droites illimitées : la longueur du trait dessiné sur la feuille n’a aucune influence sur l’angle.',
+          `Un angle mesure uniquement l’<strong>écartement</strong> entre ses deux côtés : ils ont donc exactement la même mesure (${deg}°).`
+        ],
+        explanation: `La mesure d’un angle dépend uniquement de l’<strong>écartement</strong> entre ses côtés, jamais de la longueur dessinée : les deux angles mesurent <strong>${deg}°</strong>.`
       };
     },
 
-    // 6. Angles complémentaires dans un angle droit (90°)
-    anglesComplementaires90() {
-      const a1 = MathFmt.randInt(22, 68);
-      const a2 = 90 - a1;
-      const fig = window.ISLANDS_DATA[5]._raysAngleSvg({
-        vertexLabel: 'O',
-        sectors: [
-          { startDeg: 0, endDeg: a1, r: 46, label: `${a1}°`, color: '#0E7490' },
-          { startDeg: a1, endDeg: 90, r: 46, label: '?', color: '#DC2626' }
-        ],
+    bissectriceAngleTotal() {
+      const [A, O, B] = GeoLabels.triplet();
+      const Z = GeoLabels.otherPoint([A, O, B]);
+      const half = MathFmt.pick([26, 32, 38, 54, 62, 68]); // aigu (<45) ou obtus (>45)
+      const total = half * 2;
+      const startDeg = 12;
+
+      const svg = window.ISLANDS_DATA[5]._buildAngleSvg({
+        vx: 240, vy: 205, vertexLabel: O,
         rays: [
-          { deg: 0, label: 'A' },
-          { deg: a1, label: 'M', color: '#0E7490' },
-          { deg: 90, label: 'B' }
+          { deg: startDeg, label: B },
+          { deg: startDeg + half, label: Z, color: '#D97706', dashed: true },
+          { deg: startDeg + total, label: A, color: '#0E7490' }
+        ],
+        arcs: [
+          { startDeg: startDeg, endDeg: startDeg + half, r: 44, color: '#D97706', ticks: true },
+          { startDeg: startDeg + half, endDeg: startDeg + total, r: 52, color: '#0284C7', ticks: true, label: `${half}°`, labelR: 76 }
         ]
       });
 
       return {
-        id: `I5_P2_COMP90_${a1}`,
-        skillId: 'I5_PAIRES_ANGLES',
-        skillLabel: 'Calculer un angle complémentaire dans un angle droit (90°)',
-        prompt: `L’angle <span class="math-inline">AOB</span> est un <strong>angle droit</strong> (<span class="math-inline">90°</span>) et <span class="math-inline">AOM = ${a1}°</span>. Calcule la mesure de l’angle <span class="math-inline">MOB</span> (en degrés) :`,
-        svgHtml: fig,
+        id: `I5_P2_BISSTOT_${A}${O}${B}_${total}`,
+        skillId: 'I5_BISSECTRICE',
+        skillLabel: 'Calculer l’angle total à partir d’une demi-mesure de bissectrice',
+        prompt: `Sur la figure codée ci-dessous, la demi-droite <span class="math-inline">[${O}${Z})</span> est la <strong>bissectrice</strong> de l’angle de sommet <strong>${O}</strong> et l’un des deux petits angles mesure <span class="math-inline">${half}°</span>.<br>Calcule la mesure totale (en degrés) de l’angle formé par <span class="math-inline">[${O}${A})</span> et <span class="math-inline">[${O}${B})</span> :`,
+        svgHtml: svg,
         inputType: 'number',
         keypad: 'number',
         unitSuffix: '°',
-        answer: String(a2),
-        displayAnswer: `${a2}°`,
-        hint: 'Un angle droit mesure 90° : effectue 90° − ' + a1 + '°.',
-        explanation: `<span class="math-inline">90° − ${a1}° = <strong>${a2}°</strong></span>.`
+        answer: [String(total), `${total}°`],
+        displayAnswer: `${total}°`,
+        hints: [
+          `Les petits traits sur les deux arcs indiquent que les deux angles adjacents ont la <strong>même mesure</strong> (${half}° chacun).`,
+          `Additionne les deux moitiés : <span class="math-inline">${half}° + ${half}° = 2 × ${half}°</span>.`
+        ],
+        explanation: `Comme <span class="math-inline">[${O}${Z})</span> est la bissectrice, les deux parts valent <span class="math-inline">${half}°</span> : l’angle total mesure <span class="math-inline">2 × ${half}° = <strong>${total}°</strong></span>.`
+      };
+    },
+
+    deductionAnglePlatMulti() {
+      const a = MathFmt.randInt(34, 58);
+      const b = MathFmt.randInt(46, 74);
+      const c = 180 - a - b;
+
+      const svg = window.ISLANDS_DATA[5]._buildAngleSvg({
+        vx: 240, vy: 195, vertexLabel: 'O',
+        rays: [
+          { deg: 0, label: 'E' },
+          { deg: a, label: 'M', color: '#0E7490' },
+          { deg: a + b, label: 'N', color: '#D97706' },
+          { deg: 180, label: 'W' }
+        ],
+        arcs: [
+          { startDeg: 0, endDeg: a, r: 44, color: '#0E7490', label: `${a}°`, labelR: 68 },
+          { startDeg: a, endDeg: a + b, r: 54, color: '#D97706', label: `${b}°`, labelR: 78 },
+          { startDeg: a + b, endDeg: 180, r: 44, color: '#DC2626', label: '?', labelR: 68 }
+        ]
+      });
+
+      return {
+        id: `I5_P2_PLAT3_${a}_${b}`,
+        skillId: 'I5_ANGLES_CALCULS',
+        skillLabel: 'Déduire un angle manquant dans un angle plat (180°)',
+        prompt: `Les points <strong>W, O, E</strong> sont alignés dans cet ordre (angle plat de <span class="math-inline">180°</span>).<br>Calcule la mesure (en degrés) de l'angle inconnu marqué <strong>?</strong> :`,
+        svgHtml: svg,
+        inputType: 'number',
+        keypad: 'number',
+        unitSuffix: '°',
+        answer: [String(c), `${c}°`],
+        displayAnswer: `${c}°`,
+        hints: [
+          'Les points W, O, E sont alignés : la somme des trois angles côte à côte vaut donc 180°.',
+          `Additionne d’abord les deux angles connus (<span class="math-inline">${a}° + ${b}° = ${a + b}°</span>), puis soustrais ce total à <span class="math-inline">180°</span>.`
+        ],
+        explanation: `<span class="math-inline">180° − (${a}° + ${b}°) = 180° − ${a + b}° = <strong>${c}°</strong></span>.`
+      };
+    },
+
+    reconnaitreBissectriceCodage() {
+      const a1 = MathFmt.randInt(31, 44);
+      const a2 = a1 + MathFmt.pick([2, 3, 4]);
+      const total = a1 + a2;
+      const ans = `Non, car les deux angles adjacents n’ont pas la même mesure (${a1}° ≠ ${a2}°)`;
+
+      return {
+        id: `I5_P2_RECBISS_${a1}_${a2}`,
+        skillId: 'I5_BISSECTRICE',
+        skillLabel: 'Vérifier si une demi-droite est bissectrice à partir des mesures',
+        prompt: `Un angle total mesure <span class="math-inline">${total}°</span>. Une demi-droite intérieure le partage en deux angles adjacents mesurant <span class="math-inline">${a1}°</span> et <span class="math-inline">${a2}°</span>.<br>Cette demi-droite est-elle la <strong>bissectrice</strong> de l’angle ?`,
+        inputType: 'choice',
+        choices: MathFmt.shuffle([
+          ans,
+          `Oui, car ${a1}° + ${a2}° = ${total}°`,
+          `Oui, car les deux angles sont aigus`,
+          `Non, car la somme devrait valoir 180°`
+        ]),
+        answer: ans,
+        displayAnswer: ans,
+        hints: [
+          'La somme des deux parts vaut bien le total, mais quelle condition supplémentaire exige la définition de la bissectrice ?',
+          `La bissectrice doit partager l’angle en deux parts <strong>strictement égales</strong> : compare ${a1}° et ${a2}°.`
+        ],
+        explanation: `<strong>Non !</strong> Pour être la bissectrice, les deux angles adjacents doivent avoir exactement la <strong>même mesure</strong> ; ici <span class="math-inline">${a1}° ≠ ${a2}°</span>.`
+      };
+    },
+
+    deductionAngleDroitEtBissectrice() {
+      const part1 = MathFmt.pick([24, 28, 32, 36, 40]);
+      const half = part1 / 2;
+      const rest = 90 - part1;
+      const ans = rest + half;
+
+      const svg = window.ISLANDS_DATA[5]._buildAngleSvg({
+        vx: 165, vy: 200, vertexLabel: 'O',
+        rays: [
+          { deg: 0, label: 'B' },
+          { deg: rest, label: 'M', color: '#0E7490' },
+          { deg: rest + half, label: 'Z', color: '#D97706', dashed: true },
+          { deg: 90, label: 'A' }
+        ],
+        arcs: [
+          { startDeg: 0, endDeg: 90, r: 22 },
+          { startDeg: 0, endDeg: rest, r: 52, color: '#0E7490', label: `${rest}°`, labelR: 74 },
+          { startDeg: rest, endDeg: rest + half, r: 62, color: '#D97706', ticks: true },
+          { startDeg: rest + half, endDeg: 90, r: 68, color: '#D97706', ticks: true }
+        ]
+      });
+
+      return {
+        id: `I5_P2_DRBISS_${part1}`,
+        skillId: 'I5_BISSECTRICE',
+        skillLabel: 'Combiner angle droit (90°) et bissectrice par déduction',
+        prompt: `Sur la figure ci-dessous, l'angle formé par <span class="math-inline">[OA)</span> et <span class="math-inline">[OB)</span> est un <strong>angle droit</strong> (<span class="math-inline">90°</span>), l'angle marqué en bleu mesure <span class="math-inline">${rest}°</span>, et la demi-droite orange <span class="math-inline">[OZ)</span> est la <strong>bissectrice</strong> du reste.<br>Calcule la mesure (en degrés) de l'angle formé par <span class="math-inline">[OB)</span> et <span class="math-inline">[OZ)</span> :`,
+        svgHtml: svg,
+        inputType: 'number',
+        keypad: 'number',
+        unitSuffix: '°',
+        answer: [String(ans), `${ans}°`],
+        displayAnswer: `${ans}°`,
+        hints: [
+          `Étape 1 : Soustrais l'angle bleu (${rest}°) à l'angle droit (90°) pour trouver l'angle partagé par la bissectrice orange.`,
+          `Étape 2 : L'angle restant vaut <span class="math-inline">90° − ${rest}° = ${part1}°</span>. Prends-en la moitié (${half}°) et ajoute-la à ${rest}° !`
+        ],
+        explanation: `1) Angle entre [OM) et [OA) : <span class="math-inline">90° − ${rest}° = ${part1}°</span>.<br>2) La bissectrice [OZ) le partage en deux angles de <span class="math-inline">${part1}° ÷ 2 = ${half}°</span>.<br>3) Angle total depuis [OB) : <span class="math-inline">${rest}° + ${half}° = <strong>${ans}°</strong></span>.`
+      };
+    },
+
+    anglesOpposesSommet() {
+      const a = MathFmt.randInt(38, 72);
+      const supp = 180 - a;
+      const svg = window.ISLANDS_DATA[5]._buildAngleSvg({
+        vx: 240, vy: 130, vertexLabel: 'O', rayLen: 120,
+        rays: [
+          { deg: 0, label: 'B' },
+          { deg: a, label: 'A', color: '#0E7490' },
+          { deg: 180, label: 'D' },
+          { deg: 180 + a, label: 'C', color: '#0E7490' }
+        ],
+        arcs: [
+          { startDeg: 0, endDeg: a, r: 38, color: '#0E7490', label: `${a}°`, labelR: 58 },
+          { startDeg: 180, endDeg: 180 + a, r: 38, color: '#DC2626', label: '?', labelR: 58 }
+        ]
+      });
+
+      return {
+        id: `I5_P2_OPP_${a}`,
+        skillId: 'I5_ANGLES_CALCULS',
+        skillLabel: 'Utiliser la propriété des angles opposés par le sommet',
+        prompt: `Les droites <strong>(BD)</strong> et <strong>(AC)</strong> se coupent en <strong>O</strong>. L'angle bleu mesure <span class="math-inline">${a}°</span>.<br>Quelle est la mesure (en degrés) de l'angle rouge <strong>opposé par le sommet</strong> marqué <strong>?</strong> :`,
+        svgHtml: svg,
+        inputType: 'number',
+        keypad: 'number',
+        unitSuffix: '°',
+        answer: [String(a), `${a}°`],
+        displayAnswer: `${a}°`,
+        hints: [
+          'Les deux droites sont sécantes en O : les angles bleu et rouge sont symétriques par rapport au point O.',
+          `Deux angles opposés par le sommet ont toujours exactement la <strong>même mesure</strong> (${a}°).`
+        ],
+        explanation: `Deux angles opposés par le sommet ont toujours la même mesure : l'angle rouge mesure donc <strong>${a}°</strong> (et les deux autres angles mesurent ${supp}°).`
+      };
+    },
+
+    piegeLectureRapporteurInverse() {
+      const deg = MathFmt.pick([115, 125, 135, 145]);
+      const trap = 180 - deg;
+      return {
+        id: `I5_P2_RAPPINV_${deg}`,
+        skillId: 'I5_RAPPORTEUR',
+        skillLabel: 'Éviter la confusion entre angle aigu et obtus sur le rapporteur',
+        prompt: `Observe attentivement l'ouverture de l'angle ci-dessous (aigu ou obtus ?) et lis sa mesure (en degrés) sur le rapporteur :`,
+        svgHtml: SVGTools.protractor({ angle: deg, rotation: 0 }),
+        inputType: 'number',
+        keypad: 'number',
+        unitSuffix: '°',
+        answer: [String(deg), `${deg}°`],
+        displayAnswer: `${deg}°`,
+        hints: [
+          'Estime d’abord la nature de l’angle à l’œil nu : il est plus grand qu’un angle droit (90°), c’est donc un <strong>angle obtus</strong>.',
+          `Pars du <span class="math-inline">0°</span> situé sur le côté noir à droite et compte jusqu’au côté rouge : tu dépasses 90° pour atteindre <strong>${deg}°</strong>.`
+        ],
+        explanation: `L’angle est <strong>obtus</strong> (plus grand que 90°) : en partant du 0° à droite, le trait rouge indique <strong>${deg}°</strong>.`,
+        diagnose(raw) {
+          if (Number(raw) === trap) {
+            return `Tu as lu la graduation symétrique (${trap}°) ! Vérifie la nature de l’angle : il est <strong>obtus</strong> (plus grand que 90°), sa mesure dépasse donc 90°.`;
+          }
+          return null;
+        }
+      };
+    },
+
+    anglesAdjacentsCondition() {
+      const ans = 'Ils ont le même sommet, un côté commun et sont situés de part et d’autre de ce côté commun';
+      return {
+        id: 'I5_P2_ADJ_DEF',
+        skillId: 'I5_VOCABULAIRE_ANGLES',
+        skillLabel: 'Reconnaître deux angles adjacents',
+        prompt: `À quelles conditions deux angles sont-ils dits <strong>adjacents</strong> ?`,
+        inputType: 'choice',
+        choices: MathFmt.shuffle([
+          ans,
+          'Dès qu’ils ont la même mesure en degrés',
+          'Dès que la somme de leurs mesures vaut 180°',
+          'Dès qu’ils ont un point en commun même sans côté commun'
+        ]),
+        answer: ans,
+        displayAnswer: ans,
+        hints: [
+          'Deux angles adjacents sont « collés » côte à côte le long d’une même demi-droite.',
+          'Il faut trois conditions : même sommet, un côté commun, et être situés de chaque côté de ce côté commun.'
+        ],
+        explanation: `Deux angles sont <strong>adjacents</strong> lorsqu’ils ont le <strong>même sommet</strong>, un <strong>côté commun</strong> et qu’ils sont situés de part et d’autre de ce côté commun.`
       };
     }
   },
@@ -596,259 +536,310 @@ window.ISLANDS_DATA[5] = {
   generateStage1() {
     const g = this.generators;
     return [
-      g.notationAngleDirect.bind(g),
-      g.natureAngleDirect.bind(g),
+      g.nommerAngleDirect.bind(g),
+      g.natureAngleMesureDirect.bind(g),
       g.lectureRapporteurDirect.bind(g),
-      g.bissectriceCalculDirect.bind(g),
-      g.anglesAdjacentsSomme.bind(g),
-      g.notationAngleDirect.bind(g)
+      g.bissectriceMoitieDirect.bind(g),
+      g.supplementaireDirect.bind(g),
+      g.complementaireDirect.bind(g)
     ];
   },
 
   generateStage2() {
     const g = this.generators;
     return [
-      g.rapporteurDoubleGraduation.bind(g),
-      g.angleSupplementaire.bind(g),
+      g.piegeLongueurCotes.bind(g),
+      g.bissectriceAngleTotal.bind(g),
+      g.deductionAnglePlatMulti.bind(g),
+      g.reconnaitreBissectriceCodage.bind(g),
+      g.deductionAngleDroitEtBissectrice.bind(g),
       g.anglesOpposesSommet.bind(g),
-      g.bissectriceSurAnglePlat.bind(g),
-      g.natureEncadrementDecimal.bind(g),
-      g.anglesComplementaires90.bind(g),
-      g.rapporteurDoubleGraduation.bind(g),
-      g.bissectriceSurAnglePlat.bind(g)
+      g.piegeLectureRapporteurInverse.bind(g),
+      g.anglesAdjacentsCondition.bind(g)
     ];
   },
 
   generateSpiralPool(count) {
     const g = this.generators;
     const fns = [
-      g.notationAngleDirect, g.natureAngleDirect, g.lectureRapporteurDirect,
-      g.bissectriceCalculDirect, g.angleSupplementaire,
-      g.anglesOpposesSommet, g.bissectriceSurAnglePlat
+      g.nommerAngleDirect, g.natureAngleMesureDirect, g.bissectriceMoitieDirect,
+      g.supplementaireDirect, g.bissectriceAngleTotal, g.deductionAnglePlatMulti,
+      g.anglesOpposesSommet
     ];
     return App.buildStratifiedDeck(fns.map(fn => fn.bind(g)), count);
   },
 
   // ==========================================================================
-  // PONTON 4 — LE VOYAGE : LE CAP DU SEXTANT D'OR (5 paliers paramétrés)
+  // PONTON 4 — LE VOYAGE : LE CAP DU SEXTANT D'OR & ROSACE DE NAVIGATION
+  // (Rosace SVG unique + Choisir / Écrire / Réaliser le calcul)
   // ==========================================================================
   generateStage4() {
-    const starDeg = MathFmt.pick([35, 45, 55, 65]);
-    const phareAngle = MathFmt.pick([108, 116, 124, 132]);
-    const bisAngle = phareAngle / 2;
-    const digueAngle = MathFmt.randInt(46, 74);
-    const suppDigue = 180 - digueAngle;
-    const sommeCap = bisAngle + suppDigue;
+    const alpha = MathFmt.pick([48, 52, 56, 64]); // Relèvement du phare P depuis l'Est (pair)
+    const halfAlpha = alpha / 2;                   // Bissectrice [OB) de EOP
+    const beta = MathFmt.pick([32, 36, 40, 44]);  // Relèvement de la passe C depuis l'Ouest
+    const suppAlpha = 180 - alpha;                 // Angle POW
+    const centralPOC = 180 - alpha - beta;         // Angle central POC
+    const totalBOC = halfAlpha + centralPOC;       // Angle total de virage BOC
 
-    const sextantSvg = window.ISLANDS_DATA[5]._doubleProtractorSvg({
-      angle: starDeg,
-      alignLeft: false,
-      labels: ['H', 'O', 'E']
+    // Données parasites du carnet de timonerie
+    const windKnots = MathFmt.randInt(14, 24);
+    const hullLength = MathFmt.randInt(28, 42);
+
+    const compassSvg = this._buildAngleSvg({
+      width: 500, height: 245, vx: 250, vy: 205, rayLen: 152, vertexLabel: 'O',
+      rays: [
+        { deg: 0, label: 'E' },
+        { deg: halfAlpha, label: 'B', color: '#D97706', dashed: true },
+        { deg: alpha, label: 'P (Phare)', color: '#0E7490' },
+        { deg: 180 - beta, label: 'C (Passe)', color: '#16A34A' },
+        { deg: 180, label: 'W' }
+      ],
+      arcs: [
+        { startDeg: 0, endDeg: halfAlpha, r: 44, color: '#D97706', ticks: true },
+        { startDeg: halfAlpha, endDeg: alpha, r: 50, color: '#D97706', ticks: true },
+        { startDeg: 0, endDeg: alpha, r: 74, color: '#0E7490', label: `${alpha}°`, labelR: 96 },
+        { startDeg: 180 - beta, endDeg: 180, r: 58, color: '#16A34A', label: `${beta}°`, labelR: 82 }
+      ]
     });
 
+    const navLog = `
+      <div style="background:#FFFBEB; border:1.5px solid #D97706; border-radius:10px; padding:10px 12px; margin:8px 0; font-size:0.9rem; color:#132A3E;">
+        <strong>🧭 Carnet de timonerie — Sextant d'Or (Vent : ${windKnots} nœuds · Coque : ${hullLength} m) :</strong><br>
+        • L'horizon Est-Ouest <span class="math-inline">(EW)</span> forme un <strong>angle plat</strong> de <span class="math-inline">180°</span> au poste <strong>O</strong>.<br>
+        • Relèvement du Phare <strong>P</strong> : angle de sommet O formé par <span class="math-inline">[OE)</span> et <span class="math-inline">[OP)</span> égal à <strong>${alpha}°</strong>.<br>
+        • La route de veille <span class="math-inline">[OB)</span> est la <strong>bissectrice</strong> de cet angle de <strong>${alpha}°</strong>.<br>
+        • Relèvement de la Passe <strong>C</strong> : angle de sommet O formé par <span class="math-inline">[OW)</span> et <span class="math-inline">[OC)</span> égal à <strong>${beta}°</strong>.
+      </div>
+    `;
+
+    const rightChoiceP2 = `180 − ${alpha}`;
+
     return [
+      // PALIER 1 : Utilisation de la bissectrice sur la rosace
       {
-        id: `I5_VOY_1_${starDeg}`,
-        skillId: 'I5_MESURE_RAPPORTEUR',
-        skillLabel: 'Palier 1/5 — Relèvement de l’étoile polaire au sextant',
-        storyContext: '🌟 <strong>Le Voyage — Le Cap du Sextant d’Or (Palier 1/5) :</strong> À la tombée de la nuit, le navigateur vise l’étoile E au-dessus de l’horizon [OH).',
-        prompt: 'Lis la hauteur angulaire <span class="math-inline">HOE</span> de l’étoile sur le sextant (en degrés) :',
-        svgHtml: sextantSvg,
-        inputType: 'number',
-        keypad: 'number',
-        unitSuffix: '°',
-        answer: String(starDeg),
-        displayAnswer: `${starDeg}°`,
-        hint: 'Lis la graduation intérieure (en partant du 0° à droite) : l’angle est aigu.',
-        explanation: `Le relèvement de l’étoile vaut <strong>${starDeg}°</strong>.`
-      },
-      {
-        id: `I5_VOY_2_${starDeg}`,
-        skillId: 'I5_NOTATION_NATURE',
-        skillLabel: 'Palier 2/5 — Nature de l’angle de relèvement',
-        storyContext: `🧭 <strong>Le Cap du Sextant d’Or (Palier 2/5) :</strong> L’angle mesuré vaut <span class="math-inline">${starDeg}°</span>.`,
-        prompt: 'Quelle est la <strong>nature</strong> de cet angle de relèvement ?',
-        inputType: 'choice',
-        choices: MathFmt.shuffle(['Un angle aigu', 'Un angle obtus', 'Un angle droit', 'Un angle plat']),
-        answer: 'Un angle aigu',
-        displayAnswer: 'Un angle aigu',
-        hint: `${starDeg}° est compris entre 0° et 90°.`,
-        explanation: `Comme <span class="math-inline">0° &lt; ${starDeg}° &lt; 90°</span>, c’est <strong>un angle aigu</strong>.`
-      },
-      {
-        id: `I5_VOY_3_${phareAngle}`,
+        id: `I5_VOY_1_${alpha}`,
         skillId: 'I5_BISSECTRICE',
-        skillLabel: 'Palier 3/5 — Chenal de la bissectrice entre deux phares',
-        storyContext: `🗼 <strong>Le Cap du Sextant d’Or (Palier 3/5) :</strong> Deux phares A et B forment depuis le navire O un angle <span class="math-inline">AOB = ${phareAngle}°</span>. Pour éviter les récifs, le navire doit suivre exactement la <strong>bissectrice [OM)</strong> de cet angle.`,
-        prompt: 'Calcule l’angle <span class="math-inline">AOM</span> entre le phare A et la route du navire (en degrés) :',
+        skillLabel: 'Palier 1/5 — Calculer l’angle de la route bissectrice [OB)',
+        storyContext: '🧭 <strong>Le Voyage — Le Cap du Sextant d’Or (Palier 1/5) :</strong> Analyse la rosace de navigation avant de virer de bord.',
+        prompt: `${navLog}Sachant que la demi-droite orange <span class="math-inline">[OB)</span> est la <strong>bissectrice</strong> de l'angle de <span class="math-inline">${alpha}°</span>, quelle est la mesure (en degrés) de l'angle entre <span class="math-inline">[OB)</span> et <span class="math-inline">[OP)</span> ?`,
+        svgHtml: compassSvg,
         inputType: 'number',
         keypad: 'number',
         unitSuffix: '°',
-        answer: String(bisAngle),
-        displayAnswer: `${bisAngle}°`,
-        hint: `La bissectrice partage ${phareAngle}° en deux angles égaux.`,
-        explanation: `<span class="math-inline">AOM = ${phareAngle}° ÷ 2 = <strong>${bisAngle}°</strong></span>.`
+        answer: [String(halfAlpha), `${halfAlpha}°`],
+        displayAnswer: `${halfAlpha}°`,
+        hints: [
+          `Ignore la vitesse du vent (${windKnots} nœuds) et la longueur de coque (${hullLength} m). La bissectrice partage l'angle de ${alpha}° en deux parts égales.`,
+          `Calcule la moitié de ${alpha}° : <span class="math-inline">${alpha}° ÷ 2 = <strong>${halfAlpha}°</strong></span>.`
+        ],
+        explanation: `La bissectrice <span class="math-inline">[OB)</span> partage l'angle de <span class="math-inline">${alpha}°</span> en deux angles égaux de <span class="math-inline">${alpha}° ÷ 2 = <strong>${halfAlpha}°</strong></span>.`
       },
+
+      // PALIER 2 : Modalité A — CHOISIR LE BON CALCUL
       {
-        id: `I5_VOY_4_${digueAngle}`,
-        skillId: 'I5_PAIRES_ANGLES',
-        skillLabel: 'Palier 4/5 — Angle supplémentaire à l’entrée de la digue',
-        storyContext: `⚓ <strong>Le Cap du Sextant d’Or (Palier 4/5) :</strong> À l’entrée du port, la digue rectiligne forme un angle plat (<span class="math-inline">180°</span>). Le navire arrive en faisant un angle de <span class="math-inline">${digueAngle}°</span> avec un côté de la digue.`,
-        prompt: 'Calcule la mesure de l’angle <strong>supplémentaire</strong> de l’autre côté de la digue (en degrés) :',
-        inputType: 'number',
-        keypad: 'number',
-        unitSuffix: '°',
-        answer: String(suppDigue),
-        displayAnswer: `${suppDigue}°`,
-        hint: `Deux angles supplémentaires ont une somme égale à 180°.`,
-        explanation: `<span class="math-inline">180° − ${digueAngle}° = <strong>${suppDigue}°</strong></span>.`
+        id: `I5_VOY_2_${alpha}_CHOIX`,
+        skillId: 'I5_ANGLES_CALCULS',
+        skillLabel: 'Palier 2/5 — Choisir le bon calcul de l’angle supplémentaire',
+        storyContext: '📐 <strong>Le Cap du Sextant d’Or (Palier 2/5) :</strong> On cherche l’angle supplémentaire formé par le Phare <span class="math-inline">[OP)</span> et l’horizon Ouest <span class="math-inline">[OW)</span>.',
+        prompt: `${navLog}Parmi ces quatre expressions, <strong>choisis le bon calcul</strong> qui donne la mesure (en degrés) de cet angle supplémentaire :`,
+        svgHtml: compassSvg,
+        inputType: 'choice',
+        choices: MathFmt.shuffle([
+          rightChoiceP2,
+          `90 − ${alpha}`,
+          `180 − ${windKnots}`,
+          `180 + ${alpha}`
+        ]),
+        answer: rightChoiceP2,
+        displayAnswer: `${rightChoiceP2}°`,
+        hints: [
+          'Les points W, O, E sont alignés : l’horizon complet forme un angle plat de 180°.',
+          `Soustrais l’angle du Phare (${alpha}°) à l’angle plat (180°) : <span class="math-inline">180 − ${alpha}</span>.`
+        ],
+        explanation: `L'horizon <span class="math-inline">(EW)</span> est un angle plat de <span class="math-inline">180°</span> : l'angle supplémentaire vaut <span class="math-inline"><strong>180 − ${alpha}</strong></span>.`
       },
+
+      // PALIER 3 : Modalité C — RÉALISER LE CALCUL AFFICHÉ
       {
-        id: `I5_VOY_5_${sommeCap}`,
-        skillId: 'I5_PAIRES_ANGLES',
-        skillLabel: 'Palier 5/5 — Validation du journal de navigation',
-        storyContext: `📜 <strong>Le Cap du Sextant d’Or (Palier 5/5) :</strong> Pour valider son entrée au port, le capitaine additionne l’angle de la bissectrice (<span class="math-inline">${bisAngle}°</span>) et l’angle supplémentaire de la digue (<span class="math-inline">${suppDigue}°</span>).`,
-        prompt: 'Calcule cette somme finale (en degrés) :',
+        id: `I5_VOY_3_${suppAlpha}`,
+        skillId: 'I5_ANGLES_CALCULS',
+        skillLabel: 'Palier 3/5 — Réaliser le calcul affiché',
+        storyContext: '⛵ <strong>Le Cap du Sextant d’Or (Palier 3/5) :</strong> Le calcul validé à l’étape précédente s’affiche ci-dessous.',
+        prompt: `Réalise le calcul affiché pour obtenir la mesure de cet angle supplémentaire (en degrés) :<br><span class="math-inline">${rightChoiceP2} = ?</span>`,
+        svgHtml: compassSvg,
         inputType: 'number',
         keypad: 'number',
         unitSuffix: '°',
-        answer: String(sommeCap),
-        displayAnswer: `${sommeCap}°`,
-        hint: `Additionne ${bisAngle}° + ${suppDigue}°.`,
-        explanation: `<span class="math-inline">${bisAngle}° + ${suppDigue}° = <strong>${sommeCap}°</strong></span>.`
+        answer: [String(suppAlpha), `${suppAlpha}°`],
+        displayAnswer: `${suppAlpha}°`,
+        hints: [
+          `Pose ou calcule mentalement <span class="math-inline">180 − ${alpha}</span>.`,
+          `<span class="math-inline">180 − ${alpha} = <strong>${suppAlpha}°</strong></span>.`
+        ],
+        explanation: `<span class="math-inline">180° − ${alpha}° = <strong>${suppAlpha}°</strong></span>.`
+      },
+
+      // PALIER 4 : Modalité B — ÉCRIRE LE CALCUL À FAIRE
+      {
+        id: `I5_VOY_4_${alpha}_${beta}`,
+        skillId: 'I5_ANGLES_CALCULS',
+        skillLabel: 'Palier 4/5 — Écrire le calcul de l’angle central entre Phare et Passe',
+        storyContext: `🗺️ <strong>Le Cap du Sextant d’Or (Palier 4/5) :</strong> On veut maintenant connaître l'<strong>angle central</strong> compris entre la demi-droite du Phare <span class="math-inline">[OP)</span> et la demi-droite de la Passe <span class="math-inline">[OC)</span>.`,
+        prompt: `${navLog}<strong>Écris le calcul à faire</strong> (avec les signes opératoires, sans le calculer) pour obtenir la mesure (en degrés) de cet angle central entre <span class="math-inline">[OP)</span> et <span class="math-inline">[OC)</span> :`,
+        svgHtml: compassSvg,
+        inputType: 'expression',
+        keypad: 'expression',
+        mustContain: [String(alpha), String(beta)],
+        answer: `180 − ${alpha} − ${beta}`,
+        displayAnswer: `180 − ${alpha} − ${beta} (ou 180 − (${alpha} + ${beta}))`,
+        hints: [
+          `Dans l'angle plat complet (180°), retire les deux angles latéraux : ${alpha}° à droite et ${beta}° à gauche.`,
+          `Utilise la touche <strong>−</strong> du pavé : écris <span class="math-inline">180 − ${alpha} − ${beta}</span> ou <span class="math-inline">180 − (${alpha} + ${beta})</span>.`
+        ],
+        explanation: `On retire les deux relèvements latéraux à l'angle plat de 180° : <span class="math-inline"><strong>180 − ${alpha} − ${beta}</strong></span> (soit ${centralPOC}°).`
+      },
+
+      // PALIER 5 : Modalité C — RÉALISER LE CALCUL AFFICHÉ
+      {
+        id: `I5_VOY_5_${totalBOC}`,
+        skillId: 'I5_BISSECTRICE',
+        skillLabel: 'Palier 5/5 — Réaliser le calcul final du virage complet',
+        storyContext: `🏆 <strong>Le Cap du Sextant d’Or (Palier 5/5) :</strong> Le navire suit d'abord la bissectrice <span class="math-inline">[OB)</span> puis vire jusqu'à la Passe <span class="math-inline">[OC)</span>. L'angle total de virage vaut la somme du demi-angle (${halfAlpha}°) et de l'angle central (${centralPOC}°).`,
+        prompt: `Réalise le calcul affiché pour obtenir l'angle total de virage (en degrés) :<br><span class="math-inline">${halfAlpha} + ${centralPOC} = ?</span>`,
+        svgHtml: compassSvg,
+        inputType: 'number',
+        keypad: 'number',
+        unitSuffix: '°',
+        answer: [String(totalBOC), `${totalBOC}°`],
+        displayAnswer: `${totalBOC}°`,
+        hints: [
+          `Additionne le demi-angle de la bissectrice (${halfAlpha}°) et l'angle central (${centralPOC}°).`,
+          `<span class="math-inline">${halfAlpha} + ${centralPOC} = <strong>${totalBOC}°</strong></span>.`
+        ],
+        explanation: `<span class="math-inline">${halfAlpha}° + ${centralPOC}° = <strong>${totalBOC}°</strong></span> : le cap final est verrouillé !`
       }
     ];
   },
 
   // ==========================================================================
-  // ÉPREUVE 5 (BONUS) — L'ÉNIGME DU PIRATE EN 2 ACTES (16 bouées polaires)
+  // ÉPREUVE 5 (BONUS) — L'ÉNIGME DU PIRATE EN 2 ACTES (Lagon Corallien -> Cadenas)
   // ==========================================================================
   generateStage5() {
-    const [O, A, B] = MathFmt.shuffle(['O', 'A', 'B', 'K', 'R', 'S']).slice(0, 3);
-    // Angle AOB parmi {110°, 130°, 150°} -> Bissectrice alpha parmi {55°, 65°, 75°}
-    const angleAOB = MathFmt.pick([110, 130, 150]);
-    const alpha = angleAOB / 2;       // 55, 65 ou 75 (toujours 2 chiffres)
-    const suppAOB = 180 - angleAOB;   // 70, 50 ou 30 (toujours 2 chiffres)
-    const code = `${suppAOB}${alpha}`; // Code à 4 chiffres lié à l'Acte I
+    const alpha = MathFmt.pick([64, 68, 72, 76]); // Angle AOB (pair)
+    const halfAlpha = alpha / 2;                   // 32 à 38 (2 chiffres)
+    const compAlpha = 90 - alpha;                  // 14 à 26 (2 chiffres)
+    const code = `${halfAlpha}${compAlpha}`;
 
-    const cx = 300, cy = 296;
-    const rInner = 115; // Cercle de 3 milles
-    const rOuter = 205; // Cercle de 5 milles
-    const toXY = (deg, rad) => {
-      const a = (deg * Math.PI) / 180;
-      return [+(cx + rad * Math.cos(a)).toFixed(1), +(cy - rad * Math.sin(a)).toFixed(1)];
-    };
+    // Phare O(300, 275), horizon (EW) horizontal en y = 275
+    // Demi-droite [OA) à 18° au-dessus de [OE), demi-droite [OB) à (18 + alpha)°
+    const degA = 18;
+    const degB = 18 + alpha;
+    const midDeg = 18 + halfAlpha;
+    const suppMidDeg = degB + (180 - degB) / 2;
 
-    // 16 bouées réparties sur 8 caps (25°, 40°, alpha, 90°, 110°, 130°, 150°, 165°) x 2 distances (3 milles et 5 milles)
-    const rawAngles = [25, 40, alpha, 90, 110, 130, 150, 165];
-    const rawCandidates = [];
-    rawAngles.forEach(deg => {
-      rawCandidates.push({ deg, dist: 3, rad: rInner, isTarget: false });
-      rawCandidates.push({ deg, dist: 5, rad: rOuter, isTarget: deg === alpha });
-    });
+    const ptOnRay = (deg, dist) => [
+      Math.round(300 + dist * Math.cos((deg * Math.PI) / 180)),
+      Math.round(275 - dist * Math.sin((deg * Math.PI) / 180))
+    ];
 
-    const shuffled = MathFmt.shuffle(rawCandidates);
-    let targetBuoyId = '';
-    const buoyDiagMap = {};
+    const [ax, ay] = ptOnRay(degA, 225);
+    const [bx, by] = ptOnRay(degB, 225);
+    const [mx, my] = ptOnRay(midDeg, 165);
+    const [n1x, n1y] = ptOnRay(degA + 12, 165);
+    const [n2x, n2y] = ptOnRay(degB - 12, 165);
+    const [onAx, onAy] = ptOnRay(degA, 145);
+    const [onBx, onBy] = ptOnRay(degB, 145);
+    const [supX, supY] = ptOnRay(suppMidDeg, 160);
 
-    const targets = shuffled.map((item, idx) => {
-      const bName = `B${idx + 1}`;
-      const [bx, by] = toXY(item.deg, item.rad);
-      if (item.isTarget) {
-        targetBuoyId = bName;
-      } else if (item.deg === alpha && item.dist === 3) {
-        buoyDiagMap[bName] = `Tu as trouvé le bon cap (${alpha}°, la bissectrice de ${angleAOB}°), mais cette bouée est à 3 milles du phare ${O} : l'indice 2 indique une distance supérieure à 4 milles !`;
-      } else if (item.deg === angleAOB) {
-        buoyDiagMap[bName] = `Cette bouée est alignée sur le phare ${B} (à ${angleAOB}°), alors qu'on cherche la bissectrice (la moitié de ${angleAOB}°) !`;
-      } else if (item.deg === 90) {
-        buoyDiagMap[bName] = `Cette bouée est à 90° (à la verticale du phare ${O}), mais la bissectrice de ${angleAOB}° vaut ${alpha}° !`;
-      } else {
-        buoyDiagMap[bName] = `Cette bouée est au cap ${item.deg}° (et à ${item.dist} milles de ${O}). Calcule ${angleAOB}° ÷ 2 pour trouver le cap de la bissectrice !`;
-      }
-      return {
-        id: bName,
-        label: bName,
-        display: `Bouée ${bName} (cap ${item.deg}°, ${item.dist} milles)`,
-        x: bx,
-        y: by
-      };
-    });
+    const buoys = [
+      { id: 'B1',  label: 'B1',  x: mx,   y: my,   diag: null }, // BONNE RÉPONSE (sur la bissectrice [OM) de AOB)
+      { id: 'B2',  label: 'B2',  x: n1x,  y: n1y,  diag: 'Cette bouée est trop proche du côté [OA) : les deux angles formés ne sont pas égaux !' },
+      { id: 'B3',  label: 'B3',  x: n2x,  y: n2y,  diag: 'Cette bouée est trop proche du côté [OB) : elle ne partage pas l’angle en deux parts égales.' },
+      { id: 'B4',  label: 'B4',  x: onAx, y: onAy, diag: 'Cette bouée est posée directement sur le côté [OA) de l’angle !' },
+      { id: 'B5',  label: 'B5',  x: onBx, y: onBy, diag: 'Cette bouée est posée directement sur le côté [OB) de l’angle !' },
+      { id: 'B6',  label: 'B6',  x: supX, y: supY, diag: 'Piège ! Cette bouée est sur la bissectrice de l’angle supplémentaire (à gauche de [OB)), et non à l’intérieur de l’angle AOB !' },
+      { id: 'B7',  label: 'B7',  x: 130,  y: 195,  diag: 'Cette bouée est à l’extérieur de l’angle AOB (du côté Ouest).' },
+      { id: 'B8',  label: 'B8',  x: 110,  y: 275,  diag: 'Cette bouée est sur l’horizon Ouest [OW), en dehors de l’angle AOB.' },
+      { id: 'B9',  label: 'B9',  x: 500,  y: 275,  diag: 'Cette bouée est sur l’horizon Est [OE), sous le côté [OA).' },
+      { id: 'B10', label: 'B10', x: 300,  y: 65,   diag: 'Cette bouée est à la verticale de O (90°), à gauche du côté [OB).' },
+      { id: 'B11', label: 'B11', x: 210,  y: 315,  diag: 'Cette bouée est au Sud de l’horizon (EW).' },
+      { id: 'B12', label: 'B12', x: 410,  y: 315,  diag: 'Cette bouée est au Sud de l’horizon (EW).' }
+    ];
 
-    const [ax, ay] = toXY(0, rOuter + 28);
-    const [bxPos, byPos] = toXY(angleAOB, rOuter + 28);
-
-    // On dessine uniquement les deux demi-droites de référence [OA) et [OB) et les deux cercles de distance (3 et 5 milles), SANS la bissectrice !
-    const baseMapSvg = SVGTools.treasureMap({
+    const mapSvg = SVGTools.treasureMap({
+      theme: 1,
       width: 600,
       height: 340,
+      lines: [
+        { x1: 60, y1: 275, x2: 540, y2: 275, color: '#64748B', dashed: true }
+      ],
       segments: [
-        { x1: cx, y1: cy, x2: ax, y2: ay, color: '#0E7490' },
-        { x1: cx, y1: cy, x2: bxPos, y2: byPos, color: '#7C3AED' }
+        { x1: 300, y1: 275, x2: ax, y2: ay, color: '#0E7490' },
+        { x1: 300, y1: 275, x2: bx, y2: by, color: '#0E7490' }
       ],
       landmarks: [
-        { x: cx, y: cy, label: O, color: '#132A3E' },
-        { x: ax - 14, y: ay, label: A, color: '#0E7490' },
-        { x: bxPos, y: byPos, label: B, color: '#7C3AED' }
+        { x: 300, y: 275, label: 'O', color: '#132A3E' },
+        { x: ax,  y: ay,  label: 'A', color: '#0E7490' },
+        { x: bx,  y: by,  label: 'B', color: '#0E7490' }
       ],
-      targets
+      targets: buoys.map(b => ({
+        id: b.id,
+        label: b.label,
+        display: `Bouée ${b.label}`,
+        x: b.x,
+        y: b.y
+      }))
     });
 
-    // Ajout des deux cercles concentriques de portée (3 milles et 5 milles) pour la lecture visuelle
-    const overlayRings = `
-      <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="none" stroke="#0E7490" stroke-width="1.3" stroke-dasharray="5,4" opacity="0.55"/>
-      <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="#0E7490" stroke-width="1.3" stroke-dasharray="5,4" opacity="0.55"/>
-      <text x="${cx + rInner - 6}" y="${cy + 14}" font-size="10.5" font-weight="800" fill="#0C4A6E">3 milles</text>
-      <text x="${cx + rOuter - 6}" y="${cy + 14}" font-size="10.5" font-weight="800" fill="#0C4A6E">5 milles</text>
-    `;
-    const mapSvg = baseMapSvg.replace('</svg>', `${overlayRings}</svg>`);
+    const diagMap = {};
+    buoys.forEach(b => { if (b.diag) diagMap[b.id] = b.diag; });
 
     return [
-      // ACTE I — LA CARTE (3 coups de pelle parmi 16 bouées)
+      // ACTE I : Localiser la bouée sur la bissectrice (3 coups de pelle)
       {
-        id: `I5_PIR_ACT1_${targetBuoyId}_${angleAOB}`,
+        id: `I5_PIR_ACT1_${code}`,
         skillId: 'I5_BISSECTRICE',
-        skillLabel: 'Énigme du Pirate · Acte I : Repérer le cap de la bissectrice (16 bouées)',
-        storyContext: '🏴‍☠️ <strong>Le Relèvement au Sextant — Acte I : La Carte (3 coups de pelle) :</strong> Depuis le phare <strong>' + O + '</strong>, le rayon <strong>[' + O + A + ')</strong> indique le cap <span class="math-inline">0°</span> et le phare <strong>' + B + '</strong> se situe au cap <span class="math-inline">' + angleAOB + '°</span>.',
-        prompt: `Analyse les deux indices sur ton <strong>ardoise</strong> et <strong>clique sur la bonne bouée M</strong> :<br>
-          <strong>• Indice 1 :</strong> La bouée M se trouve exactement sur la <strong>bissectrice</strong> de l’angle <span class="math-inline">${A}${O}${B}</span> (qui mesure <span class="math-inline">${angleAOB}°</span>).<br>
-          <strong>• Indice 2 :</strong> La bouée M est située en dehors du disque de rayon <strong>4 milles</strong> autour de ${O} (<span class="math-inline">${O}M &gt; 4 milles</span>).`,
+        skillLabel: 'Énigme du Pirate · Acte I : Repérer la bissectrice d’un angle sur la carte',
+        storyContext: '🏴‍☠️ <strong>Les Caps du Sextant — Acte I : La Carte (3 coups de pelle) :</strong> Tu peux cliquer sur <strong>🔍 Agrandir &amp; Tracer</strong> pour placer la règle depuis le sommet <strong>O</strong> et partager l’angle en deux parts égales !',
+        prompt: `Le coffre est amarré à l’unique bouée <strong>M</strong> située à l’intérieur de l’angle bleu de sommet <strong>O</strong> (formé par <span class="math-inline">[OA)</span> et <span class="math-inline">[OB)</span>) telle que la demi-droite <span class="math-inline">[OM)</span> soit la <strong>bissectrice</strong> de cet angle.<br>
+          Clique sur la bonne bouée :`,
         svgHtml: mapSvg,
         inputType: 'interactive',
-        answer: targetBuoyId,
-        displayAnswer: `Bouée ${targetBuoyId} (cap ${alpha}°, à 5 milles)`,
+        answer: 'B1',
+        displayAnswer: 'Bouée B1',
         diagnoseTarget(clickedId) {
-          return buoyDiagMap[clickedId] || null;
+          return diagMap[clickedId] || null;
         },
-        hint: `La bissectrice partage l'angle ${angleAOB}° en deux angles égaux : calcule ${angleAOB}° ÷ 2 pour trouver le cap de la bouée.`,
+        hint: 'La bissectrice [OM) part du sommet O et passe exactement au milieu de l’ouverture entre les deux traits bleus [OA) et [OB).',
         progressiveHints: [
-          `La bissectrice de <span class="math-inline">${angleAOB}°</span> correspond au cap <span class="math-inline">${angleAOB}° ÷ 2 = <strong>${alpha}°</strong></span>. Deux bouées sont alignées sur ce cap (une à 3 milles, une à 5 milles).`,
-          `L'indice 2 impose <span class="math-inline">${O}M &gt; 4 milles</span> : choisis la bouée extérieure (sur le cercle de 5 milles) au cap <strong>${alpha}°</strong>, soit la bouée <strong>${targetBuoyId}</strong> !`
+          'Élimine les bouées posées sur [OA), sur [OB) ou à gauche de [OB) (comme B6 qui partage l’angle extérieur).',
+          'La demi-droite partant de O vers la <strong>bouée B1</strong> partage exactement l’angle bleu en deux parts égales. Clique sur B1 !'
         ],
-        explanation: `• La bissectrice de <span class="math-inline">${angleAOB}°</span> donne le cap <span class="math-inline">${angleAOB}° ÷ 2 = <strong>${alpha}°</strong></span>.<br>
-          • Comme <span class="math-inline">${O}M &gt; 4 milles</span>, la bouée est sur le cercle extérieur de 5 milles : c’est la bouée <strong>${targetBuoyId}</strong> !`
+        explanation: `La demi-droite <span class="math-inline">[OM)</span> passant par la <strong>bouée B1</strong> partage l'angle bleu en deux angles adjacents de même mesure : c'est sa <strong>bissectrice</strong> !`
       },
-      // ACTE II — LE CADENAS DU COFFRE (3 essais)
+
+      // ACTE II : Déverrouiller le cadenas à 4 chiffres (3 essais)
       {
         id: `I5_PIR_ACT2_${code}`,
-        skillId: 'I5_PAIRES_ANGLES',
-        skillLabel: 'Énigme du Pirate · Acte II : Déduire les deux angles du cadenas',
-        storyContext: `💰 <strong>Le Relèvement au Sextant — Acte II : Le Cadenas (3 essais) :</strong> Tu as remonté le coffre attaché à la bouée <strong>M (${targetBuoyId}, au cap ${alpha}°)</strong> !`,
-        prompt: `À partir des mesures découvertes à l'Acte I (<span class="math-inline">${A}${O}${B} = ${angleAOB}°</span> et <span class="math-inline">${A}${O}M = ${alpha}°</span>), calcule sur ton <strong>ardoise</strong> les deux angles qui ouvrent le cadenas :<br>
-          <strong>1.</strong> La mesure (en °) de l’angle <strong>supplémentaire</strong> à <span class="math-inline">${A}${O}${B}</span> ;<br>
-          <strong>2.</strong> Suivie de la mesure (en °) d’un angle <strong>opposé par le sommet</strong> à <span class="math-inline">${A}${O}M</span>.<br>
-          Accole ces deux nombres pour former le <strong>code à 4 chiffres</strong> :`,
+        skillId: 'I5_ANGLES_CALCULS',
+        skillLabel: 'Énigme du Pirate · Acte II : Déverrouiller le cadenas à 4 chiffres',
+        storyContext: `💰 <strong>Les Caps du Sextant — Acte II : Le Cadenas (3 essais) :</strong> Tu as repêché le coffre à la bouée <strong>M (B1)</strong> !`,
+        prompt: `Sur le sextant gravé du coffre, l'angle complet entre <span class="math-inline">[OA)</span> et <span class="math-inline">[OB)</span> mesure <span class="math-inline">${alpha}°</span>.<br>
+          Compose le <strong>code à 4 chiffres</strong> du cadenas en accolant :<br>
+          <strong>1.</strong> La mesure (en degrés) de chacun des deux angles partagés par la <strong>bissectrice</strong> <span class="math-inline">[OM)</span> ;<br>
+          <strong>2.</strong> Suivie de la mesure (en degrés) de l'angle <strong>complémentaire</strong> à <span class="math-inline">${alpha}°</span> (pour atteindre <span class="math-inline">90°</span>).`,
         inputType: 'number',
         keypad: 'number',
         answer: code,
-        displayAnswer: `${code} (${suppAOB}° suivi de ${alpha}°)`,
-        hint: `1) Deux angles supplémentaires ont une somme égale à 180°. 2) Deux angles opposés par le sommet ont la même mesure.`,
+        displayAnswer: `${code} (${alpha}° ÷ 2 = ${halfAlpha}° et 90° − ${alpha}° = ${compAlpha}°)`,
+        hint: `La bissectrice divise ${alpha}° par 2, et l'angle complémentaire complète ${alpha}° jusqu'à 90° (90 − ${alpha}).`,
         progressiveHints: [
-          `• Angle supplémentaire à <span class="math-inline">${angleAOB}°</span> : <span class="math-inline">180° − ${angleAOB}° = <strong>${suppAOB}°</strong></span>.`,
-          `• Angle opposé par le sommet à <span class="math-inline">${alpha}°</span> : <strong>${alpha}°</strong>. Accole <strong>${suppAOB}</strong> et <strong>${alpha}</strong> !`
+          `Calcule d'abord la moitié de ${alpha}° : <span class="math-inline">${alpha}° ÷ 2 = <strong>${halfAlpha}°</strong></span>.`,
+          `Calcule ensuite le complément à 90° : <span class="math-inline">90° − ${alpha}° = <strong>${compAlpha}°</strong></span>. Accole <strong>${halfAlpha}</strong> et <strong>${compAlpha}</strong> !`
         ],
-        explanation: `• Angle supplémentaire à <span class="math-inline">${angleAOB}°</span> : <span class="math-inline">180° − ${angleAOB}° = <strong>${suppAOB}°</strong></span>.<br>
-          • Angle opposé par le sommet à <span class="math-inline">${alpha}°</span> : <strong>${alpha}°</strong> (ils sont égaux).<br>
-          • Le code à 4 chiffres du cadenas est donc <strong>${code}</strong> !`
+        explanation: `• Demi-angle de la bissectrice : <span class="math-inline">${alpha}° ÷ 2 = <strong>${halfAlpha}°</strong></span>.<br>
+          • Angle complémentaire à 90° : <span class="math-inline">90° − ${alpha}° = <strong>${compAlpha}°</strong></span>.<br>
+          En accolant les deux mesures, le code secret du cadenas est <strong>${code}</strong> !`
       }
     ];
   }
