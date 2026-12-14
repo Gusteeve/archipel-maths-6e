@@ -69,15 +69,15 @@
             <div class="pin-dot">•</div>
           </div>
           <div class="pin-pad">
-            <button type="button" onclick="App.pressPin('1')">1</button>
-            <button type="button" onclick="App.pressPin('2')">2</button>
-            <button type="button" onclick="App.pressPin('3')">3</button>
-            <button type="button" onclick="App.pressPin('4')">4</button>
-            <button type="button" onclick="App.pressPin('5')">5</button>
-            <button type="button" onclick="App.pressPin('6')">6</button>
             <button type="button" onclick="App.pressPin('7')">7</button>
             <button type="button" onclick="App.pressPin('8')">8</button>
             <button type="button" onclick="App.pressPin('9')">9</button>
+            <button type="button" onclick="App.pressPin('4')">4</button>
+            <button type="button" onclick="App.pressPin('5')">5</button>
+            <button type="button" onclick="App.pressPin('6')">6</button>
+            <button type="button" onclick="App.pressPin('1')">1</button>
+            <button type="button" onclick="App.pressPin('2')">2</button>
+            <button type="button" onclick="App.pressPin('3')">3</button>
             <button type="button" class="del" onclick="App.clearPin()">Effacer</button>
             <button type="button" onclick="App.pressPin('0')">0</button>
             <button type="button" class="btn-primary" onclick="App.submitLogin()">Ouvrir ✓</button>
@@ -101,7 +101,7 @@
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn-gold" id="btnResumeMission" onclick="App.resumeNextMission()">Reprendre ma route →</button>
-          <button type="button" class="btn-outline" id="btnProfPreview" style="display:none;" onclick="App.toggleProfPreview()">🔒 Mode élève</button>
+          <button type="button" class="btn-god" id="btnGodMode" style="display:none;" onclick="App.toggleGodMode()">⚡ God Mode : ON</button>
           <button type="button" class="btn-outline" onclick="App.openLogbookModal()">⚓ Chantier Naval</button>
           <button type="button" class="btn-outline" onclick="App.refreshPilotage(true)">🔄 Actualiser</button>
         </div>
