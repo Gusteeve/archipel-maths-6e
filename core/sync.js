@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * CORE/SYNC.JS — Authentification PIN, Sauvegarde Locale & Google Sheets
+ * CORE/SYNC.JS — Authentification PIN, Suivi Détaillé (Qui/Quand/Quoi/Combien) & Google Sheets
  * ============================================================================
  */
 Object.assign(window.App, {
@@ -56,10 +56,10 @@ Object.assign(window.App, {
     if (!APPS_SCRIPT_URL) {
       if (!this.roster.length) {
         this.roster = [
-          { prenom: 'Alice', hasPin: false, totalEtoiles: 0, doublons: 0 },
-          { prenom: 'Bilal', hasPin: false, totalEtoiles: 0, doublons: 0 },
-          { prenom: 'Chloé', hasPin: false, totalEtoiles: 0, doublons: 0 },
-          { prenom: 'Élève Démo', hasPin: false, totalEtoiles: 0, doublons: 0 }
+          { prenom: 'Alice', hasPin: false, totalEtoiles: 0, autonomyStars: 0, doublons: 0 },
+          { prenom: 'Bilal', hasPin: false, totalEtoiles: 0, autonomyStars: 0, doublons: 0 },
+          { prenom: 'Chloé', hasPin: false, totalEtoiles: 0, autonomyStars: 0, doublons: 0 },
+          { prenom: 'Élève Démo', hasPin: false, totalEtoiles: 0, autonomyStars: 0, doublons: 0 }
         ];
       }
       this.populateStudentSelect();
@@ -207,6 +207,7 @@ Object.assign(window.App, {
       islands: {},
       pirate: {},
       failedSkills: {},
+      activityLog: [],
       bonusDoublons: 0,
       spentDoublons: 0,
       unlockedShips: ['chaloupe'],
@@ -223,6 +224,7 @@ Object.assign(window.App, {
       islands: parsed.islands || {},
       pirate: parsed.pirate || {},
       failedSkills: parsed.failedSkills || {},
+      activityLog: Array.isArray(parsed.activityLog) ? parsed.activityLog : [],
       bonusDoublons: Number(parsed.bonusDoublons || 0),
       spentDoublons: Number(parsed.spentDoublons || 0),
       unlockedShips: Array.isArray(parsed.unlockedShips) && parsed.unlockedShips.length ? parsed.unlockedShips : ['chaloupe'],
@@ -244,6 +246,8 @@ Object.assign(window.App, {
             validated: Boolean(ls?.validated || ss?.validated),
             bestScore: Math.max(ls?.bestScore || 0, ss?.bestScore || 0),
             total: ls?.total || ss?.total || 0,
+            bestAutonomy: Math.max(ls?.bestAutonomy || 0, ss?.bestAutonomy || 0),
+            maxAutonomy: Math.max(ls?.maxAutonomy || 0, ss?.maxAutonomy || 0),
             fastBadge: Boolean(ls?.fastBadge || ss?.fastBadge),
             doublons: Math.max(ls?.doublons || 0, ss?.doublons || 0),
             lastTimeSec: ls?.lastTimeSec || ss?.lastTimeSec || 0
@@ -253,6 +257,14 @@ Object.assign(window.App, {
     });
     merged.pirate = Object.assign({}, serverP.pirate, localP.pirate);
     merged.failedSkills = Object.assign({}, serverP.failedSkills, localP.failedSkills);
+
+    const logMap = new Map();
+    [...(serverP.activityLog || []), ...(localP.activityLog || [])].forEach(entry => {
+      const key = `${entry.timestamp || entry.date}|${entry.islandId}|${entry.stageNum}|${entry.score}`;
+      logMap.set(key, entry);
+    });
+    merged.activityLog = Array.from(logMap.values()).slice(-40);
+
     merged.bonusDoublons = Math.max(Number(localP.bonusDoublons || 0), Number(serverP.bonusDoublons || 0));
     merged.spentDoublons = Math.max(Number(localP.spentDoublons || 0), Number(serverP.spentDoublons || 0));
     const shipsSet = new Set(['chaloupe', ...(serverP.unlockedShips || []), ...(localP.unlockedShips || [])]);
@@ -276,14 +288,17 @@ Object.assign(window.App, {
     return 'Mousse';
   },
 
-  computeStats() {
-    let totalStars = 0, fastCount = 0, gameDoublons = 0;
+  computeStatsForProfile(userObj) {
+    let totalStars = 0, fastCount = 0, gameDoublons = 0, autonomyStars = 0;
     const completedIslands = [];
     for (let i = 1; i <= 19; i++) {
-      const stg = this.currentUser?.islands?.[i]?.stages || {};
+      const stg = userObj?.islands?.[i]?.stages || {};
       let count = 0;
       for (let s = 1; s <= 4; s++) {
         if (stg[s]?.validated) count++;
+        if (s >= 2 && stg[s]?.bestAutonomy) {
+          autonomyStars += Number(stg[s].bestAutonomy || 0);
+        }
       }
       if (stg[1]?.fastBadge) fastCount++;
       totalStars += count;
@@ -291,15 +306,15 @@ Object.assign(window.App, {
         completedIslands.push(i);
         gameDoublons += 2;
       }
-      const pDoub = Number(this.currentUser?.pirate?.['p' + i] || stg[5]?.doublons || 0);
+      const pDoub = Number(userObj?.pirate?.['p' + i] || stg[5]?.doublons || 0);
       gameDoublons += pDoub;
     }
-    const bonusDoublons = Number(this.currentUser?.bonusDoublons || 0);
+    const bonusDoublons = Number(userObj?.bonusDoublons || 0);
     const earnedDoublons = gameDoublons + bonusDoublons;
-    const spentDoublons = Number(this.currentUser?.spentDoublons || 0);
+    const spentDoublons = Number(userObj?.spentDoublons || 0);
     const availableDoublons = Math.max(0, earnedDoublons - spentDoublons);
 
-    const weakSkills = Object.entries(this.currentUser?.failedSkills || {})
+    const weakSkills = Object.entries(userObj?.failedSkills || {})
       .filter(([, cnt]) => cnt > 0)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 6)
@@ -308,6 +323,7 @@ Object.assign(window.App, {
     return {
       totalStars,
       fastCount,
+      autonomyStars,
       gameDoublons,
       bonusDoublons,
       earnedDoublons,
@@ -320,16 +336,29 @@ Object.assign(window.App, {
     };
   },
 
+  computeStats() {
+    return this.computeStatsForProfile(this.currentUser);
+  },
+
   updateHeaderStats() {
     if (!this.currentUser) return;
     const stats = this.computeStats();
-    document.getElementById('playerPill').style.display = 'inline-flex';
+    const isProf = this.isProfUser();
+    const pill = document.getElementById('playerPill');
+    pill.style.display = 'inline-flex';
+    pill.classList.toggle('is-prof-pill', isProf);
     document.getElementById('btnLogout').style.display = 'inline-flex';
-    document.getElementById('playerRankDisplay').textContent = stats.rank;
+    document.getElementById('playerRankDisplay').textContent = isProf ? 'Enseignant' : stats.rank;
     document.getElementById('playerNameDisplay').textContent = this.currentUser.prenom;
     document.getElementById('playerStarsDisplay').textContent = stats.totalStars;
-    document.getElementById('playerFastDisplay').textContent = stats.fastCount;
+    document.getElementById('playerAutonomyDisplay').textContent = stats.autonomyStars;
     document.getElementById('playerDoublonsDisplay').textContent = stats.availableDoublons;
+
+    const chip = document.getElementById('playerPillActionChip');
+    if (chip) chip.textContent = isProf ? '👑 Classement & Suivi' : '⚓ Chantier';
+
+    const mapSecBtn = document.getElementById('btnMapSecondary');
+    if (mapSecBtn) mapSecBtn.textContent = isProf ? '👑 Classement & Suivi' : '⚓ Chantier Naval';
   },
 
   onLoggedIn() {
@@ -362,7 +391,7 @@ Object.assign(window.App, {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   },
 
-  enqueueSync() {
+  enqueueSync(latestLogEntry = null) {
     if (!this.currentUser) return;
     const stats = this.computeStats();
     const payload = {
@@ -370,13 +399,16 @@ Object.assign(window.App, {
       prenom: this.currentUser.prenom,
       pinHash: this.currentUser.pinHash,
       totalEtoiles: stats.totalStars,
+      autonomyStars: stats.autonomyStars,
       ilesValidees: stats.ilesValideesStr,
       doublons: stats.gameDoublons,
       notionsARevoir: stats.notionsARevoirStr,
+      latestLog: latestLogEntry,
       dataJson: JSON.stringify({
         islands: this.currentUser.islands,
         pirate: this.currentUser.pirate,
         failedSkills: this.currentUser.failedSkills,
+        activityLog: (this.currentUser.activityLog || []).slice(-40),
         bonusDoublons: this.currentUser.bonusDoublons || 0,
         spentDoublons: this.currentUser.spentDoublons || 0,
         unlockedShips: this.currentUser.unlockedShips || ['chaloupe'],
