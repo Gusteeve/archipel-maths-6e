@@ -1,8 +1,9 @@
 /**
  * ============================================================================
  * ÎLE 6 — NOMBRES ENTIERS ET DÉCIMAUX (2/2)
- * Programme 6ème (Cycle 3) — Standard V2 : Pioche stratifiée, Fiche Méthode,
- * Demi-droite graduée interactive et Énigme du Pirate en 2 actes.
+ * Programme 6ème (Cycle 3) — Standard V3 : Pioche stratifiée, Fiche Méthode,
+ * Coups de pouce progressifs (2 niveaux), Ponton 4 (Choisir / Écrire / Réaliser)
+ * et Énigme du Pirate en 2 actes (16 sondes pièges -> Cadenas 5 chiffres).
  * ============================================================================
  */
 window.ISLANDS_DATA[6] = {
@@ -32,10 +33,9 @@ window.ISLANDS_DATA[6] = {
 
   generators: {
     // ========================================================================
-    // PONTON 1 — AUTOMATISMES DIRECTS (Minuteur souple 08:00)
+    // PONTON 1 — AUTOMATISMES DIRECTS (Minuteur souple 08:00, sans coup de pouce)
     // ========================================================================
 
-    // 1. Lire l'abscisse d'un point sur une demi-droite graduée au dixième
     lectureAbscisseDirect() {
       const start = MathFmt.randInt(1, 14);
       const tenths = MathFmt.pick([1, 2, 3, 4, 6, 7, 8, 9]);
@@ -61,7 +61,6 @@ window.ISLANDS_DATA[6] = {
         keypad: 'decimal',
         answer: valStr,
         displayAnswer: valStr,
-        hint: `Chaque unité est partagée en 10 parts égales : chaque graduation vaut 0,1. Compte les dixièmes après ${start}.`,
         explanation: `Le point ${ptLabel} est placé <strong>${tenths} graduation(s)</strong> après ${start} : son abscisse est <strong>${valStr}</strong>.`,
         diagnose(raw) {
           const complement = MathFmt.formatDec(+(start + 1 - tenths * 0.1).toFixed(1));
@@ -73,7 +72,6 @@ window.ISLANDS_DATA[6] = {
       };
     },
 
-    // 2. Placer un point sur la demi-droite graduée interactive
     placerPointInteractif() {
       const start = MathFmt.randInt(2, 12);
       const tenths = MathFmt.pick([1, 2, 3, 4, 6, 7, 8, 9]);
@@ -98,12 +96,10 @@ window.ISLANDS_DATA[6] = {
         inputType: 'interactive',
         answer: valStr,
         displayAnswer: valStr,
-        hint: `Repère la grande graduation ${start}, puis avance de ${tenths} petite(s) graduation(s) vers la droite.`,
         explanation: `L’abscisse <span class="math-inline">${valStr}</span> se situe exactement <strong>${tenths} dixième(s)</strong> après ${start}.`
       };
     },
 
-    // 3. Comparaison directe de deux décimaux
     comparaisonSimpleDirect() {
       const u = MathFmt.randInt(4, 28);
       const d1 = MathFmt.randInt(1, 8);
@@ -126,12 +122,10 @@ window.ISLANDS_DATA[6] = {
         ]),
         answer: right,
         displayAnswer: `${n1} < ${n2}`,
-        hint: 'Les parties entières sont égales (' + u + ') : compare le chiffre des dixièmes.',
         explanation: `Les parties entières sont égales (${u}), et comme <span class="math-inline">${d1} &lt; ${d2}</span>, on a <strong>${n1} &lt; ${n2}</strong>.`
       };
     },
 
-    // 4. Encadrement à l'unité près
     encadrementUniteDirect() {
       const u = MathFmt.randInt(7, 45);
       const dec = MathFmt.randInt(12, 89);
@@ -152,12 +146,10 @@ window.ISLANDS_DATA[6] = {
         ]),
         answer: right,
         displayAnswer: right,
-        hint: `La partie entière de ${numStr} est ${u} : il est compris entre ${u} et l'entier juste après.`,
         explanation: `La partie entière est ${u}, donc <span class="math-inline"><strong>${right}</strong></span>.`
       };
     },
 
-    // 5. Arrondi à l'unité près
     arrondiUniteDirect() {
       const u = MathFmt.randInt(8, 54);
       const d = MathFmt.pick([1, 2, 3, 4, 6, 7, 8, 9]);
@@ -175,7 +167,6 @@ window.ISLANDS_DATA[6] = {
         keypad: 'number',
         answer: ans,
         displayAnswer: ans,
-        hint: `Regarde le chiffre des dixièmes (${d}) : s’il vaut 0, 1, 2, 3 ou 4 on garde ${u} ; s’il vaut 5, 6, 7, 8 ou 9 on passe à ${u + 1}.`,
         explanation: `Dans <span class="math-inline">${numStr}</span>, le chiffre des dixièmes est <strong>${d}</strong> (${roundUp ? '≥ 5, on arrondit au-dessus' : '< 5, on garde la partie entière'}) : l’arrondi à l’unité est <strong>${ans}</strong>.`,
         diagnose(raw) {
           if (roundUp && raw.trim() === String(u)) {
@@ -186,7 +177,6 @@ window.ISLANDS_DATA[6] = {
       };
     },
 
-    // 6. Zéros inutiles vs zéros utiles
     zerosInutilesDirect() {
       const u = MathFmt.randInt(12, 85);
       const d1 = MathFmt.randInt(1, 9);
@@ -202,16 +192,14 @@ window.ISLANDS_DATA[6] = {
         keypad: 'decimal',
         answer: cleanStr,
         displayAnswer: cleanStr,
-        hint: 'On peut supprimer les zéros placés tout au début de la partie entière et tout à la fin de la partie décimale.',
         explanation: `Le zéro devant ${u} et les deux zéros après ${d1} ne changent pas la valeur du nombre : <span class="math-inline">${rawStr} = <strong>${cleanStr}</strong></span>.`
       };
     },
 
     // ========================================================================
-    // PONTON 2 — APPROFONDISSEMENT, PIÈGES DE COMPARAISON & INTERCALATION
+    // PONTON 2 — APPROFONDISSEMENT & PIÈGES (2 coups de pouce progressifs)
     // ========================================================================
 
-    // 1. Comparaison piège de longueurs différentes (ex. 7,8 > 7,79)
     comparaisonPiegeLongueur() {
       const u = MathFmt.randInt(5, 29);
       const dShort = MathFmt.randInt(3, 9);
@@ -238,7 +226,10 @@ window.ISLANDS_DATA[6] = {
         ]),
         answer: right,
         displayAnswer: `${nShort} > ${nLong}`,
-        hint: `Complète ${nShort} avec des zéros utiles (${nShort}00) pour comparer le même nombre de décimales !`,
+        hints: [
+          'Le nombre qui a le plus de chiffres après la virgule n’est pas forcément le plus grand : compare rang par rang à partir des dixièmes.',
+          `Complète <span class="math-inline">${nShort}</span> avec des zéros utiles (<span class="math-inline">${nShort}00</span>) et compare avec <span class="math-inline">${nLong}</span>.`
+        ],
         explanation: `En ajoutant des zéros utiles, <span class="math-inline">${nShort} = ${nShort}00</span>. Comme <span class="math-inline">${dShort}00 &gt; ${dLong}${cLong}${mLong}</span> (ou dès le chiffre des dixièmes <span class="math-inline">${dShort} &gt; ${dLong}</span>), on a <strong>${nShort} &gt; ${nLong}</strong>.`,
         diagnose(raw) {
           if (raw === trap) {
@@ -249,7 +240,6 @@ window.ISLANDS_DATA[6] = {
       };
     },
 
-    // 2. Lecture d'abscisse sur demi-droite graduée zoomée au centième
     lectureAbscisseCentieme() {
       const u = MathFmt.randInt(2, 9);
       const d = MathFmt.randInt(1, 7);
@@ -278,7 +268,10 @@ window.ISLANDS_DATA[6] = {
         keypad: 'decimal',
         answer: targetStr,
         displayAnswer: targetStr,
-        hint: `Chaque petite graduation vaut 0,01 (un centième). Part de ${MathFmt.formatDec(minVal)} et ajoute ${c} centième(s).`,
+        hints: [
+          `L’intervalle de 0,1 entre ${MathFmt.formatDec(minVal)} et ${MathFmt.formatDec(+(minVal + 0.1).toFixed(1))} est partagé en 10 parts : chaque petite graduation vaut <strong>0,01</strong> (un centième).`,
+          `Pars de <span class="math-inline">${MathFmt.formatDec(minVal)}</span> et ajoute <strong>${c} centième(s)</strong> (<span class="math-inline">0,0${c}</span>).`
+        ],
         explanation: `<span class="math-inline">${MathFmt.formatDec(minVal)} + 0,0${c} = <strong>${targetStr}</strong></span>.`,
         diagnose(raw) {
           if (MathFmt.normalize(raw) === `${u},${c}`) {
@@ -289,7 +282,6 @@ window.ISLANDS_DATA[6] = {
       };
     },
 
-    // 3. Intercaler un nombre décimal au rang des millièmes
     intercalerDecimalPiege() {
       const u = MathFmt.randInt(4, 19);
       const d = MathFmt.randInt(2, 7);
@@ -313,7 +305,10 @@ window.ISLANDS_DATA[6] = {
         ]),
         answer: right,
         displayAnswer: right,
-        hint: `Écris les deux bornes avec trois chiffres après la virgule : ${low}00 et ${high}0 !`,
+        hints: [
+          'Il n’y a plus d’entier ni de centième disponible entre les deux bornes : il faut passer au rang des <strong>millièmes</strong>.',
+          `Écris les deux bornes avec trois chiffres après la virgule (<span class="math-inline">${low}00</span> et <span class="math-inline">${high}0</span>) pour repérer le nombre compris entre les deux.`
+        ],
         explanation: `En passant aux millièmes, on cherche un nombre entre <span class="math-inline">${low}00</span> et <span class="math-inline">${high}0</span> : le nombre <strong>${right}</strong> convient !`,
         diagnose(raw) {
           if (raw === trapOut) {
@@ -324,7 +319,6 @@ window.ISLANDS_DATA[6] = {
       };
     },
 
-    // 4. Encadrement au dixième près
     encadrementDixieme() {
       const u = MathFmt.randInt(6, 35);
       const d = MathFmt.randInt(1, 8);
@@ -349,12 +343,14 @@ window.ISLANDS_DATA[6] = {
         ]),
         answer: right,
         displayAnswer: right,
-        hint: `Un encadrement au dixième près utilise des bornes à 1 chiffre après la virgule (écart de 0,1).`,
+        hints: [
+          'Un encadrement au dixième près utilise des bornes à 1 chiffre après la virgule (écart de 0,1).',
+          `Coupe <span class="math-inline">${numStr}</span> juste après les dixièmes (<span class="math-inline">${low}</span>) pour la borne inférieure, puis ajoute 0,1 (<span class="math-inline">${high}</span>).`
+        ],
         explanation: `On coupe au rang des dixièmes (<span class="math-inline">${low}</span>) et on ajoute un dixième (<span class="math-inline">${high}</span>) : <span class="math-inline"><strong>${right}</strong></span>.`
       };
     },
 
-    // 5. Arrondi au dixième ou au centième (incluant retenue sur 9)
     arrondiDixiemeCentieme() {
       const mode = MathFmt.randInt(0, 2);
       if (mode === 0) {
@@ -373,7 +369,10 @@ window.ISLANDS_DATA[6] = {
           keypad: 'decimal',
           answer: ans,
           displayAnswer: ans,
-          hint: `Pour arrondir au dixième, regarde le chiffre des centièmes (${c}).`,
+          hints: [
+            `Pour arrondir au dixième, observe uniquement le chiffre situé juste à droite des dixièmes : celui des <strong>centièmes</strong> (${c}).`,
+            `Comme ${c} est ${c >= 5 ? '≥ 5, on ajoute 1 dixième à ' + u + ',' + d : '< 5, on conserve ' + u + ',' + d}.`
+          ],
           explanation: `Le chiffre des centièmes est <strong>${c}</strong> (${c >= 5 ? '≥ 5, on ajoute 1 dixième' : '< 5, on conserve ' + d + ' dixièmes'}) : l’arrondi au dixième est <strong>${ans}</strong>.`
         };
       } else if (mode === 1) {
@@ -392,7 +391,10 @@ window.ISLANDS_DATA[6] = {
           keypad: 'decimal',
           answer: ans,
           displayAnswer: ans,
-          hint: `Pour arrondir au centième, regarde le chiffre des millièmes (${m}).`,
+          hints: [
+            `Pour arrondir au centième, observe uniquement le chiffre situé juste à droite des centièmes : celui des <strong>millièmes</strong> (${m}).`,
+            `Comme ${m} est ${m >= 5 ? '≥ 5, on ajoute 1 centième à ' + u + ',' + d + c : '< 5, on conserve ' + u + ',' + d + c}.`
+          ],
           explanation: `Le chiffre des millièmes est <strong>${m}</strong> (${m >= 5 ? '≥ 5, on ajoute 1 centième' : '< 5, on conserve ' + c + ' centièmes'}) : l’arrondi au centième est <strong>${ans}</strong>.`
         };
       } else {
@@ -409,13 +411,15 @@ window.ISLANDS_DATA[6] = {
           keypad: 'decimal',
           answer: [ans, `${ans},0`],
           displayAnswer: `${ans},0 (soit ${ans})`,
-          hint: `Le chiffre des centièmes est ${c} (≥ 5) : ajouter 0,1 à ${u},9 donne l’unité suivante !`,
+          hints: [
+            `Le chiffre des centièmes est ${c} (≥ 5) : il faut ajouter 1 dixième (0,1) à <span class="math-inline">${u},9</span>.`,
+            `9 dixièmes + 1 dixième = 10 dixièmes = 1 unité : on passe à l’unité suivante (<span class="math-inline">${ans}</span>).`
+          ],
           explanation: `<span class="math-inline">${u},9 + 0,1 = ${ans},0 = <strong>${ans}</strong></span>.`
         };
       }
     },
 
-    // 6. Ordonner 4 décimaux pièges dans l'ordre croissant
     ordonnerDecimaux() {
       const u = MathFmt.randInt(4, 16);
       const d = MathFmt.randInt(3, 8);
@@ -441,12 +445,14 @@ window.ISLANDS_DATA[6] = {
         ]),
         answer: right,
         displayAnswer: right,
-        hint: `Écris les 4 nombres avec 3 chiffres après la virgule (${n1}0 ; ${n2}0 ; ${n3}00 ; ${n4}) pour les classer sans erreur.`,
+        hints: [
+          'Complète tous les nombres avec des zéros utiles à droite pour qu’ils aient tous 3 chiffres après la virgule.',
+          `Compare <span class="math-inline">${n1}0</span> ; <span class="math-inline">${n2}0</span> ; <span class="math-inline">${n3}00</span> ; <span class="math-inline">${n4}</span> du plus petit au plus grand.`
+        ],
         explanation: `En comparant au rang des millièmes : <span class="math-inline">${n1}0 &lt; ${n2}0 &lt; ${n3}00 &lt; ${n4}</span>, donc <strong>${right}</strong>.`
       };
     },
 
-    // 7. Encadrer une fraction décimale par deux entiers consécutifs
     encadrementFractionDecimale() {
       const ent = MathFmt.randInt(3, 18);
       const rem = MathFmt.randInt(14, 96);
@@ -467,7 +473,10 @@ window.ISLANDS_DATA[6] = {
         ]),
         answer: right,
         displayAnswer: right,
-        hint: `Convertis d'abord ${num}/100 en écriture à virgule (${ent},${rem}).`,
+        hints: [
+          `Commence par écrire la fraction ${num}/100 sous forme d’un nombre décimal à virgule.`,
+          `<span class="math-inline">${num}/100 = ${ent},${rem}</span> : repère sa partie entière pour l’encadrer entre deux entiers consécutifs.`
+        ],
         explanation: `<span class="math-inline">${num}/100 = ${ent},${rem}</span>, qui est compris entre <strong>${ent}</strong> et <strong>${ent + 1}</strong>.`
       };
     }
@@ -510,10 +519,11 @@ window.ISLANDS_DATA[6] = {
   },
 
   // ==========================================================================
-  // PONTON 4 — LE VOYAGE : LE DÉDALE DES BANCS DE SABLE (5 paliers paramétrés)
+  // PONTON 4 — LE VOYAGE : LE DÉDALE DES BANCS DE SABLE & PASSE DE ZANZIBAR
+  // (Bulletin hydrographique unique + Choisir / Écrire / Réaliser le calcul)
   // ==========================================================================
   generateStage4() {
-    const uSonde = MathFmt.randInt(3, 6);
+    const uSonde = MathFmt.randInt(4, 6);
     const dSonde = MathFmt.randInt(2, 6);
     const cSonde = MathFmt.pick([3, 4, 6, 7, 8]);
     const minN = +(uSonde + dSonde * 0.1).toFixed(1);
@@ -529,54 +539,73 @@ window.ISLANDS_DATA[6] = {
       points: [{ val: baliseVal, label: 'E', color: '#DC2626' }]
     });
 
-    const deepPass = `${uSonde + 1},7 m`;
+    // Sondes des 4 passes (la plus profonde est uSonde + 1,7 m)
+    const deepVal = +(uSonde + 1.7).toFixed(1);
+    const deepStr = MathFmt.formatDec(deepVal);
+    const passNord = `${uSonde + 1},68 m`;
+    const passEst = `${deepStr} m`;
+    const passSud = `${uSonde + 1},695 m`;
+    const passOuest = `${uSonde + 1},09 m`;
+
+    // Mouillage intercalé entre uSonde + 2,4 et uSonde + 2,41
     const mouillageStr = `${uSonde + 2},405`;
-    const distRaw = `${MathFmt.randInt(14, 28)},${MathFmt.randInt(2, 8)}${MathFmt.randInt(6, 9)}4`;
-    const partsD = distRaw.split(',');
-    const distRoundDix = `${partsD[0]},${Number(partsD[1][0]) + 1}`;
-    const taxeInt = MathFmt.randInt(32, 68);
-    const taxeRaw = `${taxeInt},${MathFmt.randInt(6, 9)}${MathFmt.randInt(1, 9)}`;
-    const taxeRoundUnit = String(taxeInt + 1);
+
+    // Tirant d'eau du navire et marge de houle pour calculer l'eau libre sous la quille
+    const draftVal = +(uSonde - 1 + MathFmt.pick([0.25, 0.35, 0.45])).toFixed(2);
+    const draftStr = MathFmt.formatDec(draftVal, 2);
+    const swellStr = '0,5';
+    const marginVal = +(deepVal - draftVal - 0.5).toFixed(2);
+    const marginStr = MathFmt.formatDec(marginVal, 2);
+
+    // Taxe portuaire brute et arrondi à l'unité
+    const taxeInt = MathFmt.randInt(34, 68);
+    const taxeDec = MathFmt.pick([62, 68, 74, 83, 86]);
+    const taxeRaw = `${taxeInt},${taxeDec}`;
+    const taxeRounded = taxeInt + 1;
+
+    // Données parasites du bulletin hydrographique
+    const tideCoeff = MathFmt.randInt(78, 105);
+    const waterTemp = MathFmt.randInt(24, 28);
+
+    const hydroCard = `
+      <div style="background:#FFFBEB; border:1.5px solid #D97706; border-radius:10px; padding:10px 12px; margin:8px 0; font-size:0.9rem; color:#132A3E;">
+        <strong>🌊 Bulletin hydrographique — Passe de Zanzibar (Marée : coeff. ${tideCoeff} · Eau : ${waterTemp} °C) :</strong><br>
+        • <strong>Sondes des 4 chenaux :</strong> Nord = <strong>${passNord}</strong> | Est = <strong>${passEst}</strong> | Sud = <strong>${passSud}</strong> | Ouest = <strong>${passOuest}</strong>.<br>
+        • <strong>Zone de mouillage autorisée :</strong> profondeur comprise strictement entre <strong>${uSonde + 2},4 m</strong> et <strong>${uSonde + 2},41 m</strong>.<br>
+        • <strong>Caractéristiques du navire :</strong> tirant d'eau = <strong>${draftStr} m</strong> | marge de houle = <strong>${swellStr} m</strong>.<br>
+        • <strong>Péage portuaire brut :</strong> <strong>${taxeRaw} €</strong> (arrondi à l'unité par le capitaine du port).
+      </div>
+    `;
+
+    const rightChoiceP3 = `${deepStr} − ${draftStr} − ${swellStr}`;
 
     return [
+      // PALIER 1 : Lecture d'abscisse zoomée au centième
       {
         id: `I6_VOY_1_${baliseStr}`,
         skillId: 'I6_DEMI_DROITE',
-        skillLabel: 'Palier 1/5 — Repérage de la balise d’entrée E',
+        skillLabel: 'Palier 1/5 — Repérer l’abscisse au centième de la balise E',
         storyContext: '🧭 <strong>Le Voyage — Le Dédale des Bancs de Sable (Palier 1/5) :</strong> À l’approche du récif, le pilote relève la position de la balise d’entrée <strong>E</strong> sur l’échelle graduée.',
-        prompt: 'Lis l’abscisse exacte de la balise <strong>E</strong> :',
+        prompt: 'Lis l’abscisse exacte de la balise <strong>E</strong> sur la demi-droite graduée au centième :',
         svgHtml: baliseSvg,
         inputType: 'number',
         keypad: 'decimal',
         answer: baliseStr,
         displayAnswer: baliseStr,
-        hint: `Chaque petite graduation entre ${MathFmt.formatDec(minN)} et ${MathFmt.formatDec(+(minN + 0.1).toFixed(1))} vaut 0,01.`,
+        hints: [
+          `Chaque petite graduation entre ${MathFmt.formatDec(minN)} et ${MathFmt.formatDec(+(minN + 0.1).toFixed(1))} vaut <strong>0,01</strong> (un centième).`,
+          `Avance de ${cSonde} centième(s) après <span class="math-inline">${MathFmt.formatDec(minN)}</span> pour lire <span class="math-inline"><strong>${baliseStr}</strong></span>.`
+        ],
         explanation: `La balise E est à ${cSonde} centième(s) après ${MathFmt.formatDec(minN)} : <strong>${baliseStr}</strong>.`
       },
+
+      // PALIER 2 : Intercalation décimale au rang des millièmes
       {
-        id: `I6_VOY_2_${uSonde}`,
-        skillId: 'I6_COMPARER_RANGER',
-        skillLabel: 'Palier 2/5 — Choix de la passe la plus profonde',
-        storyContext: '⛵ <strong>Le Dédale des Bancs de Sable (Palier 2/5) :</strong> Pour ne pas toucher le fond, le navire doit emprunter le chenal ayant la <strong>plus grande profondeur d’eau</strong>.',
-        prompt: 'Quelle sonde indique la passe la plus profonde ?',
-        inputType: 'choice',
-        choices: MathFmt.shuffle([
-          deepPass,
-          `${uSonde + 1},68 m`,
-          `${uSonde + 1},695 m`,
-          `${uSonde + 1},09 m`
-        ]),
-        answer: deepPass,
-        displayAnswer: deepPass,
-        hint: `Compare les chiffres des dixièmes : 7 dixièmes (700 millièmes) contre 6 dixièmes (695 millièmes).`,
-        explanation: `<span class="math-inline">${uSonde + 1},700 m &gt; ${uSonde + 1},695 m &gt; ${uSonde + 1},680 m &gt; ${uSonde + 1},090 m</span> : la passe la plus profonde mesure <strong>${deepPass}</strong>.`
-      },
-      {
-        id: `I6_VOY_3_${mouillageStr}`,
+        id: `I6_VOY_2_${mouillageStr}`,
         skillId: 'I6_ENCADRER_INTERCALER',
-        skillLabel: 'Palier 3/5 — Mouillage intercalé entre deux hauts-fonds',
-        storyContext: `⚓ <strong>Le Dédale des Bancs de Sable (Palier 3/5) :</strong> L’ancre doit être jetée à une profondeur <strong>P</strong> strictement comprise entre <span class="math-inline">${uSonde + 2},4 m</span> et <span class="math-inline">${uSonde + 2},41 m</span>.`,
-        prompt: `Choisis la sonde valide (<span class="math-inline">${uSonde + 2},4 &lt; P &lt; ${uSonde + 2},41</span>) :`,
+        skillLabel: 'Palier 2/5 — Choisir un mouillage intercalé entre deux hauts-fonds',
+        storyContext: '⚓ <strong>Le Dédale des Bancs de Sable (Palier 2/5) :</strong> Avant d’engager la passe, le navire doit jeter l’ancre dans la zone autorisée.',
+        prompt: `${hydroCard}Parmi ces quatre sondes, choisis l'unique profondeur <strong>P</strong> qui respecte la zone de mouillage (<span class="math-inline">${uSonde + 2},4 &lt; P &lt; ${uSonde + 2},41</span>) :`,
         inputType: 'choice',
         choices: MathFmt.shuffle([
           `${mouillageStr} m`,
@@ -586,36 +615,72 @@ window.ISLANDS_DATA[6] = {
         ]),
         answer: `${mouillageStr} m`,
         displayAnswer: `${mouillageStr} m`,
-        hint: `Passe aux millièmes : entre ${uSonde + 2},400 et ${uSonde + 2},410.`,
+        hints: [
+          `Ignore le coefficient de marée (${tideCoeff}) et la température (${waterTemp} °C). Écris les deux bornes en millièmes : <span class="math-inline">${uSonde + 2},400</span> et <span class="math-inline">${uSonde + 2},410</span>.`,
+          `Entre <span class="math-inline">${uSonde + 2},400</span> et <span class="math-inline">${uSonde + 2},410</span>, la seule sonde valide est <strong>${mouillageStr} m</strong>.`
+        ],
         explanation: `<span class="math-inline">${uSonde + 2},400 &lt; <strong>${mouillageStr}</strong> &lt; ${uSonde + 2},410</span>.`
       },
+
+      // PALIER 3 : Modalité A — CHOISIR LE BON CALCUL (Tri des sondes + tri des données parasites)
       {
-        id: `I6_VOY_4_${distRoundDix}`,
-        skillId: 'I6_ARRONDI',
-        skillLabel: 'Palier 4/5 — Rapport radio arrondi au dixième',
-        storyContext: `📡 <strong>Le Dédale des Bancs de Sable (Palier 4/5) :</strong> Le loch du navire indique une distance parcourue de <span class="math-inline">${distRaw} milles</span>.`,
-        prompt: 'Donne l’<strong>arrondi au dixième</strong> de cette distance (en milles) :',
+        id: `I6_VOY_3_${deepStr}_${draftStr}`,
+        skillId: 'I6_COMPARER_RANGER',
+        skillLabel: 'Palier 3/5 — Choisir le bon calcul de marge d’eau sous la quille',
+        storyContext: '⛵ <strong>Le Dédale des Bancs de Sable (Palier 3/5) :</strong> Le navire emprunte le <strong>chenal ayant la plus grande profondeur d’eau</strong> parmi les 4 sondes, puis on retire son tirant d’eau et la marge de houle.',
+        prompt: `${hydroCard}Parmi ces quatre expressions, <strong>choisis le bon calcul</strong> qui donne la <strong>marge d'eau nette sous la quille</strong> (en m) dans la passe la plus profonde :`,
+        inputType: 'choice',
+        choices: MathFmt.shuffle([
+          rightChoiceP3,
+          `${uSonde + 1},695 − ${draftStr} − ${swellStr}`,
+          `${deepStr} + ${draftStr} + ${swellStr}`,
+          `${deepStr} − ${draftStr} − ${waterTemp}`
+        ]),
+        answer: rightChoiceP3,
+        displayAnswer: rightChoiceP3,
+        hints: [
+          `Compare d'abord les 4 sondes au dixième : <span class="math-inline">${passEst} (${deepStr}00 m)</span> est plus profond que ${passSud} et ${passNord} !`,
+          `Retire ensuite le tirant d'eau (${draftStr} m) et la marge de houle (${swellStr} m) à la profondeur ${deepStr} m : <span class="math-inline">${deepStr} − ${draftStr} − ${swellStr}</span>.`
+        ],
+        explanation: `La passe la plus profonde est la <strong>Passe Est (${passEst})</strong> car <span class="math-inline">${deepStr}00 &gt; ${uSonde + 1},695</span>. En retirant le tirant d'eau et la houle : <span class="math-inline"><strong>${rightChoiceP3}</strong></span>.`
+      },
+
+      // PALIER 4 : Modalité C — RÉALISER LE CALCUL AFFICHÉ
+      {
+        id: `I6_VOY_4_${marginStr}`,
+        skillId: 'I6_COMPARER_RANGER',
+        skillLabel: 'Palier 4/5 — Réaliser le calcul affiché',
+        storyContext: '📏 <strong>Le Dédale des Bancs de Sable (Palier 4/5) :</strong> L’expression retenue à l’étape précédente s’affiche ci-dessous.',
+        prompt: `Réalise le calcul affiché sur ton ardoise pour vérifier la marge d'eau sous la quille (en m) :<br><span class="math-inline">${rightChoiceP3} = ?</span>`,
         inputType: 'number',
         keypad: 'decimal',
-        unitSuffix: 'milles',
-        answer: distRoundDix,
-        displayAnswer: `${distRoundDix} milles`,
-        hint: `Regarde le chiffre des centièmes (${partsD[1][1]}) : il est supérieur ou égal à 5.`,
-        explanation: `Le chiffre des centièmes est ${partsD[1][1]} (≥ 5), donc l’arrondi au dixième est <strong>${distRoundDix} milles</strong>.`
+        unitSuffix: 'm',
+        answer: [marginStr, MathFmt.formatDec(marginVal)],
+        displayAnswer: `${marginStr} m`,
+        hints: [
+          `Écris <span class="math-inline">${deepStr}0</span> avec deux chiffres après la virgule pour poser <span class="math-inline">${deepStr}0 − ${draftStr} = ${MathFmt.formatDec(+(deepVal - draftVal).toFixed(2), 2)}</span>.`,
+          `Soustrais encore <span class="math-inline">${swellStr}0</span> : <span class="math-inline">${MathFmt.formatDec(+(deepVal - draftVal).toFixed(2), 2)} − 0,50 = <strong>${marginStr} m</strong></span>.`
+        ],
+        explanation: `<span class="math-inline">${deepStr} − ${draftStr} − ${swellStr} = ${MathFmt.formatDec(+(deepVal - draftVal).toFixed(2), 2)} − 0,50 = <strong>${marginStr} m</strong></span>.`
       },
+
+      // PALIER 5 : Modalité B — ÉCRIRE LE CALCUL À FAIRE (Écart d'arrondi à l'unité)
       {
-        id: `I6_VOY_5_${taxeRoundUnit}`,
+        id: `I6_VOY_5_${taxeRaw}`,
         skillId: 'I6_ARRONDI',
-        skillLabel: 'Palier 5/5 — Taxe portuaire arrondie à l’unité',
-        storyContext: `🪙 <strong>Le Dédale des Bancs de Sable (Palier 5/5) :</strong> Le péage du port s’élève à <span class="math-inline">${taxeRaw} €</span>, arrondi à l’euro le plus proche.`,
-        prompt: 'Donne l’<strong>arrondi à l’unité</strong> de cette somme (en €) :',
-        inputType: 'number',
-        keypad: 'number',
-        unitSuffix: '€',
-        answer: taxeRoundUnit,
-        displayAnswer: `${taxeRoundUnit} €`,
-        hint: `Le chiffre des dixièmes est ${taxeRaw.split(',')[1][0]} (≥ 5).`,
-        explanation: `L’arrondi à l’unité de <span class="math-inline">${taxeRaw} €</span> est <strong>${taxeRoundUnit} €</strong>.`
+        skillLabel: 'Palier 5/5 — Écrire le calcul de l’écart dû à l’arrondi portuaire',
+        storyContext: `🪙 <strong>Le Dédale des Bancs de Sable (Palier 5/5) :</strong> À l'arrivée au port, le péage brut de <span class="math-inline">${taxeRaw} €</span> est <strong>arrondi à l'unité</strong> (soit <strong>${taxeRounded} €</strong>).`,
+        prompt: `<strong>Écris le calcul à faire</strong> (avec les signes opératoires, sans le calculer) pour obtenir le <strong>supplément payé</strong> (la différence entre le montant arrondi <strong>${taxeRounded} €</strong> et le montant exact <strong>${taxeRaw} €</strong>) :`,
+        inputType: 'expression',
+        keypad: 'expression',
+        mustContain: [String(taxeRounded), taxeRaw],
+        answer: `${taxeRounded} − ${taxeRaw}`,
+        displayAnswer: `${taxeRounded} − ${taxeRaw}`,
+        hints: [
+          'Une différence (un écart) entre deux montants se traduit par une soustraction : du plus grand nombre vers le plus petit.',
+          `Utilise la touche <strong>−</strong> du pavé : écris <span class="math-inline">${taxeRounded} − ${taxeRaw}</span>.`
+        ],
+        explanation: `L'écart entre le péage arrondi (${taxeRounded} €) et le péage exact (${taxeRaw} €) s'écrit : <span class="math-inline"><strong>${taxeRounded} − ${taxeRaw}</strong></span>.`
       }
     ];
   },
@@ -626,12 +691,11 @@ window.ISLANDS_DATA[6] = {
   generateStage5() {
     const u = MathFmt.randInt(11, 24);
     const d = MathFmt.randInt(2, 7);
-    const oddThousandth = MathFmt.pick([5, 7, 9]); // garantit arrondi au centième = u,d2 et millième impair
+    const oddThousandth = MathFmt.pick([5, 7, 9]);
     const lowBound = `${u},${d}`;
     const highBound = `${u},${d}2`;
-    const targetSonde = `${u},${d}1${oddThousandth}`; // ex. 14,617
+    const targetSonde = `${u},${d}1${oddThousandth}`;
 
-    // 15 sondes pièges calibrées sur les confusions d'encadrement, parité et arrondi
     const trapDiagMap = {};
     const addTrap = (valStr, diagMsg) => {
       if (valStr !== targetSonde && !trapDiagMap[valStr]) {
@@ -675,15 +739,13 @@ window.ISLANDS_DATA[6] = {
       y: coords[idx][1]
     }));
 
-    const mapSvg = SVGTools.treasureMap({ width: 600, height: 340, targets });
+    const mapSvg = SVGTools.treasureMap({ theme: 2, width: 600, height: 340, targets });
 
-    // Acte II : Code à 5 chiffres = arrondi à l'unité de targetSonde (2 chiffres) suivi du nombre de dixièmes de son arrondi au dixième (3 chiffres)
-    const roundUnit = d >= 5 ? u + 1 : u; // 2 chiffres (11 à 25)
-    const roundTenthInt = u * 10 + d;    // 3 chiffres (112 à 247)
+    const roundUnit = d >= 5 ? u + 1 : u;
+    const roundTenthInt = u * 10 + d;
     const code = `${roundUnit}${roundTenthInt}`;
 
     return [
-      // ACTE I — LA CARTE (3 coups de pelle parmi 16 bouées)
       {
         id: `I6_PIR_ACT1_${targetSonde}`,
         skillId: 'I6_ENCADRER_INTERCALER',
@@ -709,7 +771,6 @@ window.ISLANDS_DATA[6] = {
           • Arrondi au centième égal à <span class="math-inline">${highBound}</span> → <span class="math-inline">S = ${u},${d}1...</span> avec un chiffre des millièmes ≥ 5.<br>
           • Millième impair → <strong>${targetSonde} m</strong> !`
       },
-      // ACTE II — LE CADENAS DU COFFRE (3 essais)
       {
         id: `I6_PIR_ACT2_${code}`,
         skillId: 'I6_ARRONDI',
