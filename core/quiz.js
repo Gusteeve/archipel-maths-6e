@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * CORE/QUIZ.JS — Moteur d'Exercices, Minuteur, Bouée de Sauvetage & Bilans
+ * CORE/QUIZ.JS — Moteur d'Exercices, Pavé Clavier PC, Minuteur & Bilans
  * ============================================================================
  */
 Object.assign(window.App, {
@@ -302,31 +302,31 @@ Object.assign(window.App, {
     `;
   },
 
+  // Pavé numérique uniforme 4x4 (ordre clavier d'ordinateur : 7-8-9 / 4-5-6 / 1-2-3 / 0)
   buildKeypadHtml(mode) {
-    const digits = [
-      { label: '7', val: '7' }, { label: '8', val: '8' }, { label: '9', val: '9' },
-      { label: '4', val: '4' }, { label: '5', val: '5' }, { label: '6', val: '6' },
-      { label: '1', val: '1' }, { label: '2', val: '2' }, { label: '3', val: '3' },
-      { label: '0', val: '0' }
+    const keys = [
+      { label: '7', val: '7' }, { label: '8', val: '8' }, { label: '9', val: '9' }, { label: '⌫', action: 'del', cls: 'del' },
+      { label: '4', val: '4' }, { label: '5', val: '5' }, { label: '6', val: '6' }, { label: 'Vider', action: 'clear', cls: 'del' },
+      { label: '1', val: '1' }, { label: '2', val: '2' }, { label: '3', val: '3' }, { label: ',', val: ',', cls: 'sym' },
+      { label: '0', val: '0' }, { label: 'Espace', val: ' ', cls: 'sym' }, { label: '/', val: '/', cls: 'sym' }, { label: '✓', action: 'submit', cls: 'sym' }
     ];
-    const extras = [];
-    if (mode === 'fraction') extras.push({ label: '/', val: '/', cls: 'sym' });
-    else extras.push({ label: ',', val: ',', cls: 'sym' });
 
     if (mode === 'measure') {
-      extras.push({ label: '°', val: '°', cls: 'sym' }, { label: 'cm', val: ' cm', cls: 'sym' }, { label: 'cm²', val: ' cm²', cls: 'sym' }, { label: 'cm³', val: ' cm³', cls: 'sym' });
-    } else {
-      extras.push({ label: '/', val: '/', cls: 'sym' }, { label: 'Espace', val: ' ', cls: 'sym' });
+      keys.push(
+        { label: '°', val: '°', cls: 'sym' },
+        { label: 'cm', val: ' cm', cls: 'sym' },
+        { label: 'cm²', val: ' cm²', cls: 'sym' },
+        { label: 'cm³', val: ' cm³', cls: 'sym' }
+      );
     }
-    extras.push({ label: '⌫', action: 'del', cls: 'del' }, { label: 'Vider', action: 'clear', cls: 'del' });
 
-    const allKeys = [...digits, ...extras];
     return `
       <div class="keypad-grid">
-        ${allKeys.map(k => {
+        ${keys.map(k => {
           if (k.action === 'del') return `<button type="button" class="keypad-btn del" onclick="App.keypadBackspace()">${k.label}</button>`;
           if (k.action === 'clear') return `<button type="button" class="keypad-btn del" onclick="App.keypadClear()">${k.label}</button>`;
-          return `<button type="button" class="keypad-btn ${k.cls||''}" onclick="App.keypadInsert('${k.val}')">${k.label}</button>`;
+          if (k.action === 'submit') return `<button type="button" class="keypad-btn sym" onclick="App.validateAnswer()" title="Valider">${k.label}</button>`;
+          return `<button type="button" class="keypad-btn ${k.cls || ''}" onclick="App.keypadInsert('${k.val}')">${k.label}</button>`;
         }).join('')}
       </div>
     `;
@@ -429,6 +429,7 @@ Object.assign(window.App, {
       return;
     }
 
+    // Épreuve 5 : Énigme du Pirate en 3 essais par acte
     if (s.stageNum === 5) {
       if (verdict.isCorrect) {
         const actReward = Math.max(1, q.attemptsLeft - 1);
@@ -445,6 +446,12 @@ Object.assign(window.App, {
           if (targetGrp) {
             targetGrp.classList.remove('is-selected');
             targetGrp.classList.add('is-dug');
+          }
+          const targetRing = document.querySelector(`.geo-target-ring[data-target-id="${verdict.rawDisplay}"]`);
+          if (targetRing) {
+            targetRing.setAttribute('fill', 'rgba(220,38,38,0.2)');
+            targetRing.setAttribute('stroke', '#DC2626');
+            targetRing.style.pointerEvents = 'none';
           }
           this._interactiveVal = null;
           const statusEl = document.getElementById('interactiveStatusDisplay');
@@ -470,6 +477,7 @@ Object.assign(window.App, {
       return;
     }
 
+    // Joker "Bouée de sauvetage" (3 Doublons d'or) sur le Ponton 4 (Le Voyage) en cas d'erreur
     const stats = this.computeStats();
     if (s.stageNum === 4 && !verdict.isCorrect && !q.lifebuoyUsed && stats.availableDoublons >= 3) {
       this._pendingLifebuoyVerdict = verdict;
