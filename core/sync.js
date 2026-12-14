@@ -4,6 +4,10 @@
  * ============================================================================
  */
 Object.assign(window.App, {
+  isProfUser() {
+    return this.currentUser?.prenom?.trim().toLowerCase() === 'prof';
+  },
+
   init() {
     this.loadLocalCache();
     this.fetchInitialData();
@@ -203,6 +207,7 @@ Object.assign(window.App, {
       islands: {},
       pirate: {},
       failedSkills: {},
+      bonusDoublons: 0,
       spentDoublons: 0,
       unlockedShips: ['chaloupe'],
       equippedShip: 'chaloupe'
@@ -218,6 +223,7 @@ Object.assign(window.App, {
       islands: parsed.islands || {},
       pirate: parsed.pirate || {},
       failedSkills: parsed.failedSkills || {},
+      bonusDoublons: Number(parsed.bonusDoublons || 0),
       spentDoublons: Number(parsed.spentDoublons || 0),
       unlockedShips: Array.isArray(parsed.unlockedShips) && parsed.unlockedShips.length ? parsed.unlockedShips : ['chaloupe'],
       equippedShip: parsed.equippedShip || 'chaloupe'
@@ -247,6 +253,7 @@ Object.assign(window.App, {
     });
     merged.pirate = Object.assign({}, serverP.pirate, localP.pirate);
     merged.failedSkills = Object.assign({}, serverP.failedSkills, localP.failedSkills);
+    merged.bonusDoublons = Math.max(Number(localP.bonusDoublons || 0), Number(serverP.bonusDoublons || 0));
     merged.spentDoublons = Math.max(Number(localP.spentDoublons || 0), Number(serverP.spentDoublons || 0));
     const shipsSet = new Set(['chaloupe', ...(serverP.unlockedShips || []), ...(localP.unlockedShips || [])]);
     merged.unlockedShips = Array.from(shipsSet);
@@ -270,7 +277,7 @@ Object.assign(window.App, {
   },
 
   computeStats() {
-    let totalStars = 0, fastCount = 0, earnedDoublons = 0;
+    let totalStars = 0, fastCount = 0, gameDoublons = 0;
     const completedIslands = [];
     for (let i = 1; i <= 19; i++) {
       const stg = this.currentUser?.islands?.[i]?.stages || {};
@@ -282,11 +289,13 @@ Object.assign(window.App, {
       totalStars += count;
       if (count === 4) {
         completedIslands.push(i);
-        earnedDoublons += 2;
+        gameDoublons += 2;
       }
       const pDoub = Number(this.currentUser?.pirate?.['p' + i] || stg[5]?.doublons || 0);
-      earnedDoublons += pDoub;
+      gameDoublons += pDoub;
     }
+    const bonusDoublons = Number(this.currentUser?.bonusDoublons || 0);
+    const earnedDoublons = gameDoublons + bonusDoublons;
     const spentDoublons = Number(this.currentUser?.spentDoublons || 0);
     const availableDoublons = Math.max(0, earnedDoublons - spentDoublons);
 
@@ -299,6 +308,8 @@ Object.assign(window.App, {
     return {
       totalStars,
       fastCount,
+      gameDoublons,
+      bonusDoublons,
       earnedDoublons,
       spentDoublons,
       availableDoublons,
@@ -322,6 +333,9 @@ Object.assign(window.App, {
   },
 
   onLoggedIn() {
+    if (this.isProfUser()) {
+      this.godMode = true;
+    }
     this.updateHeaderStats();
     this.flushOutbox();
     this.startBackgroundPolling();
@@ -334,7 +348,7 @@ Object.assign(window.App, {
     localStorage.removeItem('archipel_remembered_user');
     this.currentUser = null;
     this.session = null;
-    this.profPreviewAll = false;
+    this.godMode = false;
     this.clearPin();
     document.getElementById('playerPill').style.display = 'none';
     document.getElementById('btnLogout').style.display = 'none';
@@ -357,12 +371,13 @@ Object.assign(window.App, {
       pinHash: this.currentUser.pinHash,
       totalEtoiles: stats.totalStars,
       ilesValidees: stats.ilesValideesStr,
-      doublons: stats.earnedDoublons,
+      doublons: stats.gameDoublons,
       notionsARevoir: stats.notionsARevoirStr,
       dataJson: JSON.stringify({
         islands: this.currentUser.islands,
         pirate: this.currentUser.pirate,
         failedSkills: this.currentUser.failedSkills,
+        bonusDoublons: this.currentUser.bonusDoublons || 0,
         spentDoublons: this.currentUser.spentDoublons || 0,
         unlockedShips: this.currentUser.unlockedShips || ['chaloupe'],
         equippedShip: this.currentUser.equippedShip || 'chaloupe'
