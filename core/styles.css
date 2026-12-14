@@ -130,7 +130,7 @@ html, body {
 .sync-dot.pending { background: #FBBF24; }
 .sync-dot.offline { background: #F87171; }
 
-/* Boutons tactiles 3D modernes (min-height 48px) */
+/* Boutons tactiles 3D modernes */
 button, .btn {
   font-family: inherit;
   font-size: 0.98rem;
@@ -152,6 +152,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
 .btn-gold { background: linear-gradient(180deg, #FBBF24 0%, #F59E0B 100%); color: #132A3E; box-shadow: 0 4px 0 #B45309; }
 .btn-gold:hover:not(:disabled) { filter: brightness(1.05); }
+.btn-god { background: linear-gradient(180deg, #7C3AED 0%, #5B21B6 100%); color: #FFFFFF; box-shadow: 0 4px 0 #3B0764; }
+.btn-god.off { background: var(--parchment-card); color: var(--ink-dark); border-color: var(--parchment-border); box-shadow: 0 3px 0 var(--parchment-border); }
 .btn-method { background: #EEF2FF; color: #3730A3; border-color: #A5B4FC; box-shadow: 0 3px 0 #818CF8; }
 .btn-method:hover:not(:disabled) { background: #E0E7FF; }
 .btn-outline { background: var(--parchment-card); color: var(--ink-dark); border-color: var(--parchment-border); box-shadow: 0 3px 0 var(--parchment-border); }
@@ -203,9 +205,32 @@ select.student-select {
   display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 800;
   color: #78350F; box-shadow: inset 0 2px 5px rgba(120, 53, 15, 0.12);
 }
-.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 320px; margin: 0 auto 14px; }
-.pin-pad button { min-height: 52px; font-size: 1.28rem; background: #FAF6EE; border: 2px solid #D2C09E; box-shadow: 0 3px 0 #BFA980; color: var(--ink-dark); }
+
+/* Pavé PIN : 3 colonnes strictement égales, ordre clavier ordinateur */
+.pin-pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 330px;
+  margin: 0 auto 14px;
+}
+.pin-pad button {
+  width: 100%;
+  height: 54px;
+  min-height: 54px;
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 1.18rem;
+  background: #FAF6EE;
+  border: 2px solid #D2C09E;
+  box-shadow: 0 3px 0 #BFA980;
+  color: var(--ink-dark);
+  white-space: nowrap;
+}
 .pin-pad button:hover { background: var(--lagoon-light); border-color: var(--lagoon-deep); }
+.pin-pad button.del { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; box-shadow: 0 3px 0 #FCA5A5; font-size: 1rem; }
+.pin-pad button.btn-primary { background: linear-gradient(180deg, #0891B2 0%, #0E7490 100%); color: #FFFFFF; border-color: transparent; box-shadow: 0 3px 0 #083344; font-size: 1rem; }
+
 .remember-row { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.92rem; color: var(--ink-muted); margin-top: 8px; }
 .remember-row input { width: 18px; height: 18px; accent-color: var(--lagoon-deep); }
 
@@ -310,7 +335,7 @@ select.student-select {
   padding: 12px; margin: 14px 0; display: flex; justify-content: center; overflow-x: auto;
 }
 
-/* Zone de réponse et pavé contextuel */
+/* Zone de réponse et pavé numérique uniforme (4 colonnes strictement égales) */
 .math-input-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
 .math-input {
   flex: 1; min-width: 210px; min-height: 54px; font-family: inherit; font-size: 1.28rem; font-weight: 700;
@@ -318,14 +343,34 @@ select.student-select {
   background: #FFFFFF; color: var(--ink-dark);
 }
 .keypad-grid {
-  display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
-  background: var(--parchment-soft); padding: 12px; border-radius: var(--radius-md);
-  border: 1px solid var(--parchment-border); max-width: 620px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  background: var(--parchment-soft);
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--parchment-border);
+  max-width: 440px;
 }
-@media (max-width: 600px) { .keypad-grid { grid-template-columns: repeat(4, 1fr); } }
-.keypad-btn { min-height: 48px; padding: 8px 6px; font-size: 1.12rem; background: #FFFFFF; border: 2px solid #CBD5E1; box-shadow: 0 3px 0 #CBD5E1; color: var(--ink-dark); border-radius: 10px; }
-.keypad-btn.sym { background: #E0F2FE; color: #0369A1; border-color: #7DD3FC; box-shadow: 0 3px 0 #7DD3FC; }
-.keypad-btn.del { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; box-shadow: 0 3px 0 #FCA5A5; }
+.keypad-btn {
+  width: 100%;
+  height: 52px;
+  min-height: 52px;
+  min-width: 0;
+  padding: 0 4px;
+  font-size: 1.14rem;
+  font-weight: 700;
+  background: #FFFFFF;
+  border: 2px solid #CBD5E1;
+  box-shadow: 0 3px 0 #CBD5E1;
+  color: var(--ink-dark);
+  border-radius: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.keypad-btn.sym { background: #E0F2FE; color: #0369A1; border-color: #7DD3FC; box-shadow: 0 3px 0 #7DD3FC; font-size: 1rem; }
+.keypad-btn.del { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; box-shadow: 0 3px 0 #FCA5A5; font-size: 0.98rem; }
 
 .choices-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
 .choice-btn { min-height: 56px; background: #FFFFFF; border: 2px solid #CBD5E1; box-shadow: 0 3px 0 #CBD5E1; color: var(--ink-dark); font-size: 1.02rem; padding: 12px 16px; text-align: center; }
@@ -378,6 +423,9 @@ select.student-select {
   background: var(--parchment-card); border: 3px solid var(--lagoon-deep); border-radius: var(--radius-lg);
   max-width: 720px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 24px; box-shadow: 0 22px 45px rgba(0,0,0,0.28);
 }
+.god-panel {
+  background: #F5F3FF; border: 2px dashed #7C3AED; border-radius: 14px; padding: 14px; margin-bottom: 16px;
+}
 .shipyard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; }
 .ship-item { background: #FFFFFF; border: 2px solid var(--parchment-border); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ship-item.equipped { border-color: var(--success-border); background: #F0FDF4; }
@@ -402,4 +450,3 @@ select.student-select {
   box-shadow: 0 8px 24px rgba(0,0,0,0.22); opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
 }
 .toast.show { opacity: 1; }
-                      
