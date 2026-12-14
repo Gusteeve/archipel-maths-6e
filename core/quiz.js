@@ -429,7 +429,6 @@ Object.assign(window.App, {
       return;
     }
 
-    // Épreuve 5 : Énigme du Pirate en 3 essais par acte
     if (s.stageNum === 5) {
       if (verdict.isCorrect) {
         const actReward = Math.max(1, q.attemptsLeft - 1);
@@ -471,7 +470,6 @@ Object.assign(window.App, {
       return;
     }
 
-    // Joker "Bouée de sauvetage" (3 Doublons d'or) sur le Ponton 4 (Le Voyage) en cas d'erreur
     const stats = this.computeStats();
     if (s.stageNum === 4 && !verdict.isCorrect && !q.lifebuoyUsed && stats.availableDoublons >= 3) {
       this._pendingLifebuoyVerdict = verdict;
@@ -509,4 +507,213 @@ Object.assign(window.App, {
     this.saveUserLocal();
     this.enqueueSync();
 
-    document.getEl
+    document.getElementById('lifebuoyOfferBox').style.display = 'none';
+    document.getElementById('btnValidateAnswer').style.display = 'inline-flex';
+
+    const hintBox = document.getElementById('hintBox');
+    hintBox.classList.add('visible');
+    hintBox.innerHTML = `<strong>🛟 Bouée activée (−3 ${coinSvg(14)}) — Coup de pouce :</strong> ${q.hint || 'Vérifie ton calcul sur ton ardoise.'}`;
+
+    if (q.inputType === 'choice' || q.inputType === 'symbol') {
+      document.querySelectorAll('.choice-btn').forEach((btn, idx) => {
+        if (idx === verdict?.chosenIdx) {
+          btn.classList.remove('selected');
+          btn.classList.add('wrong-highlight');
+          btn.disabled = true;
+        }
+      });
+      this._selectedChoice = null;
+    } else {
+      const inp = document.getElementById('studentAnswerInput');
+      if (inp) { inp.value = ''; inp.disabled = false; }
+    }
+
+    AudioFX.success();
+    this.showToast('🛟 Bouée de sauvetage activée ! Retente ce palier.');
+  },
+
+  declineLifebuoy() {
+    const s = this.session;
+    if (!s || !this._pendingLifebuoyVerdict) return;
+    const q = s.questions[s.index];
+    const verdict = this._pendingLifebuoyVerdict;
+    this._pendingLifebuoyVerdict = null;
+    document.getElementById('lifebuoyOfferBox').style.display = 'none';
+    const inp = document.getElementById('studentAnswerInput');
+    this.finalizeAnswerFeedback(q, verdict, inp);
+  },
+
+  finalizeAnswerFeedback(q, verdict, inp) {
+    const s = this.session;
+    s.answeredCurrent = true;
+    if (inp) inp.disabled = true;
+    document.getElementById('btnValidateAnswer').style.display = 'none';
+    const nextBtn = document.getElementById('btnNextQuestion');
+    nextBtn.style.display = 'inline-flex';
+    nextBtn.textContent = (s.index + 1 < s.questions.length)
+      ? (s.stageNum === 5 ? 'Passer à l’Acte II (Le Coffre) →' : 'Question suivante →')
+      : 'Voir le bilan ★';
+
+    if (!this.currentUser.failedSkills) this.currentUser.failedSkills = {};
+    if (verdict.isCorrect) {
+      AudioFX.success();
+      if (this.currentUser.failedSkills[q.skillId] > 0) this.currentUser.failedSkills[q.skillId]--;
+    } else {
+      AudioFX.wrong();
+      this.triggerShake();
+      this.currentUser.failedSkills[q.skillId] = (this.currentUser.failedSkills[q.skillId] || 0) + 1;
+    }
+
+    if (q.inputType === 'choice' || q.inputType === 'symbol') {
+      document.querySelectorAll('.choice-btn').forEach((btn, idx) => {
+        btn.disabled = true;
+        const cVal = q.choices[idx].value !== undefined ? q.choices[idx].value : q.choices[idx];
+        if (MathFmt.normalize(cVal) === MathFmt.normalize(q.answer)) btn.classList.add('correct-highlight');
+        else if (idx === verdict.chosenIdx && !verdict.isCorrect) btn.classList.add('wrong-highlight');
+      });
+    }
+
+    const fb = document.getElementById('logbookFeedback');
+    fb.className = 'logbook-feedback visible ' + (verdict.isCorrect ? 'is-correct' : 'is-wrong');
+    document.getElementById('logbookTitle').innerHTML = verdict.isCorrect
+      ? `<span class="ink-stamp">Cap validé ✓</span> Excellent cap ! Réponse enregistrée`
+      : `<span class="ink-stamp">Cap à revoir 🧭</span> Lis attentivement le Journal de bord`;
+    const displayAns = q.displayAnswer || (Array.isArray(q.answer) ? q.answer[0] : q.answer);
+    document.getElementById('logbookAnswerLine').innerHTML = `Réponse attendue : <span class="math-inline">${displayAns}</span>`;
+
+    let diagHtml = '';
+    if (!verdict.isCorrect && typeof q.diagnose === 'function') {
+      const diagMsg = q.diagnose(verdict.rawDisplay);
+      if (diagMsg) {
+        diagHtml = `<div style="background:#FEF3C7; border-left:4px solid #D97706; padding:8px 10px; margin-bottom:8px; border-radius:6px;"><strong>🔍 Diagnostic de ton erreur :</strong> ${diagMsg}</div>`;
+      }
+    }
+    document.getElementById('logbookExplanation').innerHTML = `${diagHtml}<strong>📖 Méthode du cours :</strong> ${q.explanation}`;
+    this.saveUserLocal();
+  },
+
+  triggerShake() {
+    const card = document.getElementById('questionCard');
+    card.classList.remove('shake-anim');
+    void card.offsetWidth;
+    card.classList.add('shake-anim');
+  },
+
+  nextQuestion() {
+    const s = this.session;
+    if (!s) return;
+    if (s.index + 1 < s.questions.length) {
+      s.index++;
+      s.answeredCurrent = false;
+      this.renderCurrentQuestion();
+    } else {
+      this.finishStage();
+    }
+  },
+
+  launchConfetti() {
+    const colors = ['#F59E0B', '#0E7490', '#16A34A', '#38BDF8', '#FDE047'];
+    for (let i = 0; i < 36; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.background = colors[i % colors.length];
+      el.style.animationDelay = (Math.random() * 0.5) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+  },
+
+  finishStage() {
+    this.Timer.stop();
+    const s = this.session;
+    const total = s.questions.length;
+    const pct = Math.round((s.score / total) * 100);
+    const passed = pct >= 70;
+    const fastEarned = s.stageNum === 1 && passed && !s.timeOver;
+
+    const prevIslandDone = this.getIslandProgress(s.islandId);
+
+    if (!this.currentUser.islands[s.islandId]) {
+      this.currentUser.islands[s.islandId] = { stages: {} };
+    }
+    const prev = this.currentUser.islands[s.islandId].stages[s.stageNum];
+    this.currentUser.islands[s.islandId].stages[s.stageNum] = {
+      validated: Boolean(prev?.validated || passed),
+      bestScore: Math.max(prev?.bestScore || 0, s.score),
+      total,
+      fastBadge: Boolean(prev?.fastBadge || fastEarned),
+      doublons: Math.max(prev?.doublons || 0, s.doublons || 0),
+      lastTimeSec: s.elapsedSec || 0
+    };
+
+    if (s.stageNum === 5 && s.doublons > 0) {
+      if (!this.currentUser.pirate) this.currentUser.pirate = {};
+      const key = 'p' + s.islandId;
+      this.currentUser.pirate[key] = Math.max(Number(this.currentUser.pirate[key] || 0), s.doublons);
+    }
+
+    const newIslandDone = this.getIslandProgress(s.islandId);
+    const lighthouseJustLit = prevIslandDone < 4 && newIslandDone === 4;
+
+    this._lastFinishedStage = { islandId: s.islandId, stageNum: s.stageNum };
+    this.session = null;
+    this.saveUserLocal();
+    this.enqueueSync();
+
+    if (passed) {
+      AudioFX.fanfare();
+      this.launchConfetti();
+    }
+
+    const chestRewardHtml = (passed && s.stageNum === 5)
+      ? `<img src="assets/coffre.jpg" alt="Trésor" style="width:92px; height:92px; border-radius:18px; border:3px solid #D97706; object-fit:cover; margin-bottom:6px;" onerror="this.outerHTML='💰'" />`
+      : (passed ? '🏆⛵' : '⚓🧭');
+
+    document.getElementById('summaryEmoji').innerHTML = chestRewardHtml;
+    document.getElementById('summaryHeading').textContent = passed
+      ? (s.stageNum === 5 ? 'Énigme du Pirate résolue !' : 'Ponton validé ! Cap sur la suite !')
+      : 'Presque ! Il faut au moins 70 % pour valider cette épreuve.';
+    const circle = document.getElementById('summaryScoreCircle');
+    circle.className = 'score-circle' + (passed ? ' passed' : '');
+    document.getElementById('summaryScoreText').textContent = `${s.score}/${total}`;
+    document.getElementById('summaryPercentText').textContent = `${pct} %`;
+
+    let msg = passed
+      ? '<p>Bravo ! Ton avancement est enregistré et synchronisé.</p>'
+      : '<p>Relis la <strong>Fiche Méthode</strong> et les explications du Journal de bord puis retente avec de nouvelles valeurs.</p>';
+    msg += `<p><strong>⏱ Temps réalisé :</strong> ${this.Timer.format(s.elapsedSec || 0)}`;
+    if (fastEarned) {
+      msg += ` &nbsp;·&nbsp; <span style="background:#FEF3C7; color:#92400E; padding:3px 10px; border-radius:999px; font-weight:800;">⚡ Badge Éclair obtenu !</span>`;
+    }
+    if (lighthouseJustLit) {
+      msg += `<br>🗼 <strong>Phare de l'Île ${s.islandId} allumé (4/4) :</strong> +2 ${coinSvg(16)} Doublons d'or bonus !`;
+    }
+    if (s.stageNum === 5 && s.doublons > 0) {
+      msg += `<br>${coinSvg(17)} <strong>Butin du Pirate :</strong> ${s.doublons}/4 Doublons d'or`;
+    }
+    msg += `</p>`;
+
+    document.getElementById('summaryMessage').innerHTML = msg;
+    this.switchView('viewSummary');
+  },
+
+  retryStage() {
+    if (this._lastFinishedStage) {
+      this.startStage(this._lastFinishedStage.islandId, this._lastFinishedStage.stageNum);
+    }
+  },
+
+  backToIsland() {
+    if (this._lastFinishedStage) this.openIsland(this._lastFinishedStage.islandId);
+    else this.showMap();
+  },
+
+  exitStage() {
+    this.Timer.stop();
+    const id = this.session?.islandId;
+    this.session = null;
+    if (id) this.openIsland(id);
+    else this.showMap();
+  }
+});
