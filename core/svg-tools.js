@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * CORE/SVG-TOOLS.JS — Boîte à outils graphique SVG réutilisable
+ * CORE/SVG-TOOLS.JS — Boîte à outils graphique SVG & 4 Cartes au Trésor variées
  * ============================================================================
  */
 window.SVGTools = {
@@ -263,13 +263,71 @@ window.SVGTools = {
     AudioFX.playTone(620, 0.06, 'triangle');
   },
 
+  // Décor maritime varié selon le thème (1: Lagon corallien, 2: Crique des falaises, 3: Atoll volcanique, 4: Bancs de sable & épave)
+  _renderTreasureThemeBg(themeId, w, h) {
+    if (themeId === 2) {
+      // Thème 2 : Crique des Falaises & Phare ancien
+      return `
+        <rect x="0" y="0" width="${w}" height="${h}" fill="#BAE6FD"/>
+        <path d="M 410,0 L 600,0 L 600,155 Q 525,135 480,85 Q 435,55 410,0 Z" fill="#D6D3D1" stroke="#78716C" stroke-width="2"/>
+        <path d="M 455,0 L 600,0 L 600,115 Q 540,95 505,55 Z" fill="#A8A29E"/>
+        <path d="M 0,245 Q 65,235 105,285 Q 130,315 145,340 L 0,340 Z" fill="#FDE68A" stroke="#B45309" stroke-width="1.6"/>
+        <path d="M 190,305 Q 310,290 430,305" fill="none" stroke="#0284C7" stroke-width="2" stroke-dasharray="6,6" opacity="0.45"/>
+        <text x="548" y="38" font-size="18" opacity="0.85">🗼</text>
+      `;
+    }
+    if (themeId === 3) {
+      // Thème 3 : Atoll Volcanique & Lagune Émeraude
+      return `
+        <rect x="0" y="0" width="${w}" height="${h}" fill="#CCFBF1"/>
+        <ellipse cx="300" cy="175" rx="255" ry="138" fill="none" stroke="#5EEAD4" stroke-width="14" opacity="0.55"/>
+        <path d="M 35,85 C 25,35 95,20 140,42 C 110,65 85,95 62,125 C 40,120 38,102 35,85 Z" fill="#86EFAC" stroke="#15803D" stroke-width="1.6"/>
+        <path d="M 485,245 C 515,215 575,230 578,280 C 580,315 530,328 492,310 C 475,295 472,262 485,245 Z" fill="#BBF7D0" stroke="#15803D" stroke-width="1.6"/>
+        <text x="72" y="68" font-size="16" opacity="0.85">🌴</text>
+        <text x="530" y="285" font-size="16" opacity="0.85">🌋</text>
+      `;
+    }
+    if (themeId === 4) {
+      // Thème 4 : Bancs de Sable & Épave
+      return `
+        <rect x="0" y="0" width="${w}" height="${h}" fill="#E0F2FE"/>
+        <ellipse cx="145" cy="275" rx="115" ry="38" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.4" opacity="0.85"/>
+        <ellipse cx="475" cy="72" rx="95" ry="32" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.4" opacity="0.85"/>
+        <path d="M 220,315 Q 305,280 395,315" fill="none" stroke="#0369A1" stroke-width="1.8" stroke-dasharray="5,5" opacity="0.45"/>
+        <text x="505" y="78" font-size="16" opacity="0.8">⚓</text>
+        <text x="78" y="282" font-size="16" opacity="0.8">🐚</text>
+      `;
+    }
+    // Thème 1 (défaut) : Lagon Corallien
+    return `
+      <rect x="0" y="0" width="${w}" height="${h}" fill="#D9F5FA"/>
+      <path d="M 0,0 L 135,0 Q 115,65 55,88 Q 25,98 0,105 Z" fill="#FDE68A" stroke="#B45309" stroke-width="1.6"/>
+      <path d="M 0,0 L 95,0 Q 75,45 32,62 L 0,70 Z" fill="#86EFAC"/>
+      <ellipse cx="525" cy="292" rx="52" ry="26" fill="none" stroke="#FB7185" stroke-width="4" stroke-dasharray="6,4" opacity="0.6"/>
+      <text x="28" y="42" font-size="16" opacity="0.85">🌴</text>
+    `;
+  },
+
   treasureMap(opts = {}) {
     const w = opts.width || 600, h = opts.height || 340;
+    const islId = App.session?.islandId || 1;
+    const themeId = opts.theme || (((islId - 1) % 4) + 1);
+    const themeNames = {
+      1: 'Lagon Corallien',
+      2: 'Crique des Falaises',
+      3: 'Atoll Volcanique',
+      4: 'Bancs de Sable'
+    };
+
     let svg = `<svg id="pirateTreasureSvg" viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px; border-radius:12px; border:2px solid #B45309; background:#D9F5FA;" xmlns="http://www.w3.org/2000/svg">`;
 
-    svg += `<rect x="0" y="0" width="${w}" height="${h}" fill="#D9F5FA"/>`;
-    svg += `<image href="assets/carte_tresor_mer.jpg" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" onerror="this.style.display='none'"/>`;
-    svg += `<rect x="24" y="20" width="${w - 48}" height="${h - 40}" rx="12" fill="rgba(255, 253, 248, 0.56)" stroke="#B45309" stroke-width="1.2" stroke-dasharray="5,4"/>`;
+    svg += this._renderTreasureThemeBg(themeId, w, h);
+    svg += `<image href="assets/carte_tresor_${themeId}.jpg" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" onerror="this.style.display='none'"/>`;
+    svg += `<rect x="24" y="20" width="${w - 48}" height="${h - 40}" rx="12" fill="rgba(255, 253, 248, 0.52)" stroke="#B45309" stroke-width="1.2" stroke-dasharray="5,4"/>`;
+
+    // Cartouche du nom de la carte en bas à droite
+    svg += `<rect x="${w - 168}" y="${h - 24}" width="144" height="18" rx="6" fill="rgba(19, 42, 62, 0.82)"/>`;
+    svg += `<text x="${w - 96}" y="${h - 11}" text-anchor="middle" font-family="Lexend, sans-serif" font-size="10" font-weight="700" fill="#FDE68A">🧭 ${themeNames[themeId]}</text>`;
 
     if (opts.grid) {
       const { cols = 8, rows = 5, x0 = 56, y0 = 44, dx = 68, dy = 60, colLabels = ['A','B','C','D','E','F','G','H'], rowLabels = ['1','2','3','4','5'] } = opts.grid;
