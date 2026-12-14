@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * CORE/MODALS.JS — Fiche Méthode, Carnet du Capitaine et Chantier Naval
+ * CORE/MODALS.JS — Fiche Méthode, Carnet du Capitaine, Chantier Naval & God Mode
  * ============================================================================
  */
 Object.assign(window.App, {
@@ -24,8 +24,23 @@ Object.assign(window.App, {
     if (!Array.isArray(this.currentUser.unlockedShips)) this.currentUser.unlockedShips = ['chaloupe'];
     if (!this.currentUser.equippedShip) this.currentUser.equippedShip = 'chaloupe';
 
+    const isProf = this.isProfUser();
     const stats = this.computeStats();
     const pct = Math.round((stats.totalStars / 76) * 100);
+
+    const godPanelHtml = isProf ? `
+      <div class="god-panel">
+        <div style="font-weight:800; color:#5B21B6; margin-bottom:6px;">⚡ God Mode Enseignant — Outils de test</div>
+        <div style="font-size:0.86rem; color:#4C1D95; margin-bottom:10px;">
+          Ajoute des Doublons d'or fictifs pour tester l'achat des navires et la Bouée de sauvetage, ou réinitialise ton porte-monnaie.
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn-god" style="min-height:40px; padding:6px 12px; font-size:0.86rem;" onclick="App.addProfDoublons(10)">+10 ${coinSvg(15)}</button>
+          <button type="button" class="btn-god" style="min-height:40px; padding:6px 12px; font-size:0.86rem;" onclick="App.addProfDoublons(50)">+50 ${coinSvg(15)}</button>
+          <button type="button" class="btn-outline" style="min-height:40px; padding:6px 12px; font-size:0.86rem;" onclick="App.resetProfWallet()">🔄 Réinitialiser pièces & achats</button>
+        </div>
+      </div>
+    ` : '';
 
     const shipsHtml = window.SHIPS_CATALOG.map(ship => {
       const unlocked = this.currentUser.unlockedShips.includes(ship.id);
@@ -58,6 +73,7 @@ Object.assign(window.App, {
     }).join('');
 
     document.getElementById('logbookModalBody').innerHTML = `
+      ${godPanelHtml}
       <div style="display:flex; align-items:center; gap:14px; background:#FEF3C7; padding:14px; border-radius:14px; border:2px solid #F59E0B; margin-bottom:14px;">
         <img src="assets/capitaine.jpg" alt="Capitaine" class="captain-avatar-sm" onerror="this.style.display='none'"/>
         <div>
@@ -88,6 +104,29 @@ Object.assign(window.App, {
       <div class="shipyard-grid">${shipsHtml}</div>
     `;
     document.getElementById('logbookModalBackdrop').classList.add('open');
+  },
+
+  addProfDoublons(amount) {
+    if (!this.isProfUser() || !this.currentUser) return;
+    this.currentUser.bonusDoublons = (this.currentUser.bonusDoublons || 0) + amount;
+    AudioFX.success();
+    this.saveUserLocal();
+    this.enqueueSync();
+    this.openLogbookModal();
+    this.showToast(`⚡ +${amount} Doublons d'or ajoutés pour vos tests !`);
+  },
+
+  resetProfWallet() {
+    if (!this.isProfUser() || !this.currentUser) return;
+    this.currentUser.bonusDoublons = 0;
+    this.currentUser.spentDoublons = 0;
+    this.currentUser.unlockedShips = ['chaloupe'];
+    this.currentUser.equippedShip = 'chaloupe';
+    this.saveUserLocal();
+    this.enqueueSync();
+    this.openLogbookModal();
+    if (document.getElementById('viewMap').classList.contains('active')) this.renderMap();
+    this.showToast('🔄 Porte-monnaie et navires Prof réinitialisés.');
   },
 
   buyShip(shipId) {
