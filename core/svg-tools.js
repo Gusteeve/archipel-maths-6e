@@ -4,6 +4,14 @@
  * ============================================================================
  */
 window.SVGTools = {
+  _escAttr(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  },
+
   numberLine(opts) {
     const min = opts.min ?? 0, max = opts.max ?? 10, step = opts.step ?? 1, subDiv = opts.subDiv ?? 1;
     const width = 620, height = 115, padL = 40, padR = 45;
@@ -134,6 +142,11 @@ window.SVGTools = {
     const w = opts.width || 540, h = opts.height || 300;
     let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;" xmlns="http://www.w3.org/2000/svg">`;
 
+    (opts.circles || []).forEach(c => {
+      const dash = c.dashed ? `stroke-dasharray="6,5"` : '';
+      svg += `<circle cx="${c.cx}" cy="${c.cy}" r="${c.r}" fill="${c.fill || 'none'}" stroke="${c.color || '#0E7490'}" stroke-width="${c.width || 2.2}" ${dash}/>`;
+    });
+
     (opts.lines || []).forEach(l => {
       const dash = l.dashed ? `stroke-dasharray="7,5"` : '';
       svg += `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" stroke="${l.color || '#1E293B'}" stroke-width="${l.width || 2.5}" stroke-linecap="round" ${dash}/>`;
@@ -206,8 +219,10 @@ window.SVGTools = {
         svg += `<text x="${p.x + (p.dx ?? 0)}" y="${p.y + (p.dy ?? -12)}" text-anchor="middle" font-family="Lexend, sans-serif" font-size="16" font-weight="800" fill="${col}">${p.label}</text>`;
       }
       if (p.clickableId) {
+        const escId = this._escAttr(p.clickableId);
+        const escLbl = this._escAttr(p.label || p.clickableId);
         svg += `<circle class="geo-target-ring" cx="${p.x}" cy="${p.y}" r="17" fill="rgba(245,158,11,0.14)" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4,2"
-          style="cursor:pointer" onclick="SVGTools._selectGeoTarget(this, '${p.clickableId}', '${p.label || p.clickableId}')"/>`;
+          data-target-id="${escId}" data-target-display="${escLbl}" style="cursor:pointer" onclick="SVGTools._selectGeoTarget(this)"/>`;
       }
     });
 
@@ -216,6 +231,9 @@ window.SVGTools = {
   },
 
   _selectGeoTarget(el, idVal, labelStr) {
+    if (!el) return;
+    if (el.classList && el.classList.contains('is-dug')) return;
+
     document.querySelectorAll('.geo-target-ring').forEach(r => {
       r.setAttribute('fill', 'rgba(245,158,11,0.14)');
       r.setAttribute('stroke', '#D97706');
@@ -226,7 +244,6 @@ window.SVGTools = {
     });
 
     if (el.classList && el.classList.contains('treasure-target-group')) {
-      if (el.classList.contains('is-dug')) return;
       el.classList.add('is-selected');
     } else {
       el.setAttribute('fill', 'rgba(220,38,38,0.3)');
@@ -234,10 +251,13 @@ window.SVGTools = {
       el.setAttribute('stroke-width', '3');
     }
 
-    App._interactiveVal = idVal;
+    const finalId = idVal || el.getAttribute('data-target-id') || '';
+    const finalLabel = labelStr || el.getAttribute('data-target-display') || finalId;
+
+    App._interactiveVal = finalId;
     const statusEl = document.getElementById('interactiveStatusDisplay');
     if (statusEl) {
-      statusEl.textContent = `📍 Emplacement sélectionné : ${labelStr} — Clique sur « Valider ma réponse » pour creuser !`;
+      statusEl.textContent = `📍 Emplacement sélectionné : ${finalLabel} — Clique sur « Valider ma réponse » pour creuser !`;
       statusEl.style.color = '#0E7490';
     }
     AudioFX.playTone(620, 0.06, 'triangle');
@@ -269,6 +289,14 @@ window.SVGTools = {
       }
     }
 
+    (opts.circles || []).forEach(c => {
+      svg += `<circle cx="${c.cx}" cy="${c.cy}" r="${c.r}" fill="${c.fill || 'none'}" stroke="${c.color || '#0E7490'}" stroke-width="2" ${c.dashed ? 'stroke-dasharray="6,4"' : ''}/>`;
+    });
+
+    (opts.lines || []).forEach(l => {
+      svg += `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" stroke="${l.color || '#132A3E'}" stroke-width="2" ${l.dashed ? 'stroke-dasharray="6,4"' : ''}/>`;
+    });
+
     (opts.segments || []).forEach(s => {
       svg += `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${s.color || '#132A3E'}" stroke-width="2.4" ${s.dashed ? 'stroke-dasharray="6,4"' : ''}/>`;
     });
@@ -277,14 +305,17 @@ window.SVGTools = {
       const col = lm.color || '#0E7490';
       svg += `<circle cx="${lm.x}" cy="${lm.y}" r="6" fill="${col}" stroke="#FFFFFF" stroke-width="2"/>`;
       if (lm.label) {
-        svg += `<rect x="${lm.x - 14}" y="${lm.y - 26}" width="28" height="17" rx="5" fill="#132A3E"/>`;
+        const lw = Math.max(28, String(lm.label).length * 8 + 10);
+        svg += `<rect x="${lm.x - lw / 2}" y="${lm.y - 26}" width="${lw}" height="17" rx="5" fill="#132A3E"/>`;
         svg += `<text x="${lm.x}" y="${lm.y - 14}" text-anchor="middle" font-family="Lexend, sans-serif" font-size="11.5" font-weight="800" fill="#FFFFFF">${lm.label}</text>`;
       }
     });
 
     (opts.targets || []).forEach(t => {
-      const labelW = Math.max(34, (t.label || '').length * 8 + 10);
-      svg += `<g class="treasure-target-group" data-target-id="${t.id}" onclick="SVGTools._selectGeoTarget(this, '${t.id}', '${t.display || t.label || t.id}')">`;
+      const labelW = Math.max(34, String(t.label || '').length * 8 + 10);
+      const escId = this._escAttr(t.id);
+      const escDisp = this._escAttr(t.display || t.label || t.id);
+      svg += `<g class="treasure-target-group" data-target-id="${escId}" data-target-display="${escDisp}" onclick="SVGTools._selectGeoTarget(this)">`;
       svg += `<circle class="target-ring" cx="${t.x}" cy="${t.y}" r="15" fill="rgba(255, 253, 248, 0.88)" stroke="#D97706" stroke-width="2" stroke-dasharray="3,2"/>`;
       svg += `<circle cx="${t.x}" cy="${t.y}" r="3.5" fill="#B45309"/>`;
       svg += `<g class="dug-cross" stroke="#DC2626" stroke-width="3.2" stroke-linecap="round">
