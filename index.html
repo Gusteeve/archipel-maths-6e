@@ -28,13 +28,13 @@
         <span class="sync-dot" id="syncDot"></span>
         <span id="syncText">Synchronisé ✓</span>
       </span>
-      <button type="button" class="pill-stat pill-captain" id="playerPill" style="display:none;" onclick="App.openLogbookModal()" title="Ouvrir mon Carnet de Bord et le Chantier Naval">
+      <button type="button" class="pill-stat pill-captain" id="playerPill" style="display:none;" onclick="App.openLogbookModal()" title="Ouvrir mon Profil, le Classement ou le Chantier Naval">
         <span class="rank-tag" id="playerRankDisplay">Mousse</span>
         <strong id="playerNameDisplay"></strong>
         &nbsp;·&nbsp; ⭐ <strong id="playerStarsDisplay">0</strong>
-        &nbsp;·&nbsp; ⚡ <strong id="playerFastDisplay">0</strong>
+        &nbsp;·&nbsp; ★ <strong id="playerAutonomyDisplay">0</strong>
         &nbsp;·&nbsp; <svg width="17" height="17" viewBox="0 0 24 24" style="vertical-align:-3px;" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10.5" fill="#F59E0B" stroke="#78350F" stroke-width="1.8"/><circle cx="12" cy="12" r="7.5" fill="#FBBF24" stroke="#FEF08A" stroke-width="1.2"/><polygon points="12,6.8 13.5,10.2 17.2,10.5 14.4,12.9 15.2,16.5 12,14.6 8.8,16.5 9.6,12.9 6.8,10.5 10.5,10.2" fill="#FFFBEB"/></svg> <strong id="playerDoublonsDisplay">0</strong>
-        <span class="shipyard-chip">⚓ Chantier</span>
+        <span class="shipyard-chip" id="playerPillActionChip">⚓ Chantier</span>
       </button>
       <button type="button" class="btn-topbar" id="btnLogout" style="display:none;" onclick="App.logout()">Quitter</button>
     </div>
@@ -102,7 +102,7 @@
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn-gold" id="btnResumeMission" onclick="App.resumeNextMission()">Reprendre ma route →</button>
           <button type="button" class="btn-god" id="btnGodMode" style="display:none;" onclick="App.toggleGodMode()">⚡ God Mode : ON</button>
-          <button type="button" class="btn-outline" onclick="App.openLogbookModal()">⚓ Chantier Naval</button>
+          <button type="button" class="btn-outline" id="btnMapSecondary" onclick="App.openLogbookModal()">⚓ Chantier Naval</button>
           <button type="button" class="btn-outline" onclick="App.refreshPilotage(true)">🔄 Actualiser</button>
         </div>
       </div>
@@ -162,16 +162,27 @@
           ⏳ <strong>Temps de référence (8 min) écoulé :</strong> continue sereinement sur ton ardoise pour valider ce ponton !
         </div>
         <div id="storyBanner" class="story-banner" style="display:none;"></div>
-        <div style="font-size:0.84rem; font-weight:700; color:var(--lagoon-deep); margin-bottom:6px;" id="skillTagDisplay"></div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+          <div style="font-size:0.84rem; font-weight:700; color:var(--lagoon-deep);" id="skillTagDisplay"></div>
+          <div id="autonomyPreviewBadge" style="display:none; font-size:0.84rem; font-weight:800; color:#B45309; background:#FEF3C7; padding:2px 10px; border-radius:999px; border:1px solid #F59E0B;">★★★ (3/3)</div>
+        </div>
         <div class="question-prompt" id="questionPrompt"></div>
+
+        <!-- Barre d'agrandissement & outils géométriques (affichée dès qu'une figure SVG est présente) -->
+        <div id="svgToolbarRow" style="display:none; justify-content:flex-end; margin-bottom:6px;">
+          <button type="button" class="btn-outline" style="min-height:38px; padding:4px 12px; font-size:0.86rem;" onclick="Tracer.open()">
+            🔍 Agrandir &amp; Tracer (Règle · Compas · Équerre)
+          </button>
+        </div>
         <div class="svg-stage-box" id="questionSvgBox" style="display:none;"></div>
 
+        <!-- Zone de réponse -->
         <div id="answerArea" style="margin-top:14px;"></div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:18px; align-items:center;">
-          <button type="button" class="btn-primary" id="btnValidateAnswer" onclick="App.validateAnswer()">Valider ma réponse ✓</button>
-          <button type="button" class="btn-gold" id="btnShowHint" onclick="App.toggleHint()">💡 Coup de pouce</button>
-          <button type="button" class="btn-primary" id="btnNextQuestion" style="display:none;" onclick="App.nextQuestion()">Continuer →</button>
+        <!-- Boutons d'action à position FIXE (le bouton principal reste toujours à gauche) -->
+        <div class="quiz-actions-row">
+          <button type="button" class="btn-primary action-main-btn" id="btnPrimaryAction" onclick="App.handlePrimaryAction()">Valider ma réponse ✓</button>
+          <button type="button" class="btn-gold" id="btnShowHint" onclick="App.revealNextHint()">💡 Coup de pouce (1/2)</button>
         </div>
 
         <div class="lifebuoy-box" id="lifebuoyOfferBox"></div>
@@ -215,14 +226,35 @@
     </div>
   </div>
 
-  <!-- MODALE CARNET DU CAPITAINE & CHANTIER NAVAL -->
+  <!-- MODALE PROFIL / CLASSEMENT PROF / CHANTIER NAVAL -->
   <div class="modal-backdrop" id="logbookModalBackdrop" onclick="if(event.target===this) App.closeLogbookModal()">
-    <div class="modal-card">
+    <div class="modal-card modal-card-wide">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:2px solid var(--parchment-border); padding-bottom:10px; margin-bottom:14px;">
-        <h3 style="margin:0; color:var(--lagoon-deep);">🎖️ Carnet de Bord & Chantier Naval</h3>
+        <h3 id="logbookModalTitle" style="margin:0; color:var(--lagoon-deep);">🎖️ Carnet de Bord &amp; Chantier Naval</h3>
         <button type="button" class="btn-outline" style="min-height:40px; padding:4px 12px;" onclick="App.closeLogbookModal()">Fermer ✕</button>
       </div>
       <div id="logbookModalBody" style="font-size:0.98rem;"></div>
+    </div>
+  </div>
+
+  <!-- MODALE ZOOM & TABLE À TRACER GÉOMÉTRIQUE -->
+  <div class="modal-backdrop" id="tracerModalBackdrop" onclick="if(event.target===this) Tracer.close()">
+    <div class="modal-card modal-card-wide">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; border-bottom:2px solid var(--parchment-border); padding-bottom:10px; margin-bottom:12px;">
+        <h3 style="margin:0; color:var(--lagoon-deep);">📐 Table à tracer — Agrandissement &amp; Instruments</h3>
+        <button type="button" class="btn-outline" style="min-height:40px; padding:4px 12px;" onclick="Tracer.close()">Fermer ✕</button>
+      </div>
+      <div class="tracer-toolbar">
+        <button type="button" class="btn-outline tracer-tool-btn active" id="toolBtnLine" onclick="Tracer.setTool('line')">📏 Règle / Droite</button>
+        <button type="button" class="btn-outline tracer-tool-btn" id="toolBtnCompass" onclick="Tracer.setTool('compass')">🧭 Compas (Cercle)</button>
+        <button type="button" class="btn-outline tracer-tool-btn" id="toolBtnSquare" onclick="Tracer.setTool('square')">📐 Équerre</button>
+        <button type="button" class="btn-primary" style="min-height:42px; padding:6px 14px; font-size:0.88rem;" id="btnStampTrace" onclick="Tracer.stampCurrent()">✏️ Fixer ce tracé</button>
+        <button type="button" class="btn-outline" style="min-height:42px; padding:6px 12px; font-size:0.88rem; color:#991B1B; border-color:#FCA5A5;" onclick="Tracer.clearDrawings()">🗑️ Effacer tracés</button>
+      </div>
+      <div id="tracerHelpText" style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:10px;">
+        Déplace les deux poignées bleues pour aligner ta droite (ou ta bissectrice/médiatrice), puis clique sur <strong>Fixer ce tracé</strong>.
+      </div>
+      <div class="tracer-canvas-wrap" id="tracerCanvasWrap"></div>
     </div>
   </div>
 
@@ -232,6 +264,7 @@
   <script src="core/config.js"></script>
   <script src="core/utils.js"></script>
   <script src="core/svg-tools.js"></script>
+  <script src="core/tracer.js"></script>
   <script src="core/sync.js"></script>
   <script src="core/map.js"></script>
   <script src="core/quiz.js"></script>
