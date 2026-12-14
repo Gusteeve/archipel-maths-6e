@@ -1,12 +1,13 @@
 /**
  * ============================================================================
  * ÎLE 1 — NOMBRES ENTIERS ET DÉCIMAUX (1/2)
- * Programme 6ème (Cycle 3) — Standard V2 : Pioche stratifiée, Fiche Méthode,
- * Diagnostic d'erreurs et Énigme du Pirate en 2 actes (Carte 16 îlots -> Code).
+ * Programme 6ème (Cycle 3) — Standard V3 : Pioche stratifiée, Fiche Méthode,
+ * Coups de pouce progressifs (2 niveaux), Ponton 4 (Choisir / Écrire / Réaliser)
+ * et Énigme du Pirate en 2 actes (Carte 16 îlots -> Cadenas 5 chiffres).
  * ============================================================================
  */
 window.ISLANDS_DATA[1] = {
-  voyageTitle: "L'Expédition des Abysses et le Trésor de Zanzibar",
+  voyageTitle: "L'Expédition des Abysses et le Manifeste de Zanzibar",
   pirateTitle: "Le Coffre de Barberousse : Acte I, localise l'îlot sur la carte (3 coups de pelle) ; Acte II, déchiffre le code à 5 chiffres (3 essais).",
 
   methodSheet: `
@@ -31,6 +32,10 @@ window.ISLANDS_DATA[1] = {
   `,
 
   generators: {
+    // ========================================================================
+    // PONTON 1 — AUTOMATISMES DIRECTS (Minuteur souple 08:00, sans coup de pouce)
+    // ========================================================================
+
     grandsNombresDirect() {
       const mrd = MathFmt.randInt(2, 48);
       const mln = MathFmt.randInt(112, 895);
@@ -48,7 +53,6 @@ window.ISLANDS_DATA[1] = {
         keypad: 'number',
         answer: [formatted, String(val)],
         displayAnswer: formatted,
-        hint: 'Écris chaque classe de 3 chiffres de gauche à droite en les séparant par un espace.',
         explanation: `• Milliards : <strong>${mrd}</strong> | Millions : <strong>${mln}</strong> | Mille : <strong>${mil}</strong> | Unités : <strong>${uni}</strong>.<br>On écrit : <strong>${formatted}</strong>.`,
         diagnose(raw) {
           if (raw.replace(/\s+/g, '') === String(val) && !raw.includes(' ')) {
@@ -77,7 +81,6 @@ window.ISLANDS_DATA[1] = {
         keypad: 'number',
         answer: digits[idx],
         displayAnswer: digits[idx],
-        hint: 'Repère la virgule rouge : à gauche se trouvent les unités, dizaines, centaines ; à droite les dixièmes, centièmes, millièmes.',
         explanation: `Dans <span class="math-inline">${numStr}</span>, la colonne des <strong>${labels[idx]}</strong> contient le chiffre <strong>${digits[idx]}</strong>.`,
         diagnose(raw) {
           const mirrorIdx = 5 - idx;
@@ -93,7 +96,6 @@ window.ISLANDS_DATA[1] = {
       const den = MathFmt.pick([10, 100, 1000]);
       const num = MathFmt.randInt(1, 9);
       const ans = MathFmt.formatDec(num / den);
-      const rankName = den === 10 ? 'dixièmes' : den === 100 ? 'centièmes' : 'millièmes';
 
       return {
         id: `I1_P1_EQ_${num}_${den}`,
@@ -104,7 +106,6 @@ window.ISLANDS_DATA[1] = {
         keypad: 'decimal',
         answer: ans,
         displayAnswer: ans,
-        hint: `Le dénominateur est ${MathFmt.formatInt(den)} : place ${num} au rang des ${rankName}.`,
         explanation: `${MathFmt.fracHtml(num, den)} = ${num} × ${MathFmt.formatDec(1 / den)} = <strong>${ans}</strong>.`
       };
     },
@@ -124,7 +125,6 @@ window.ISLANDS_DATA[1] = {
         keypad: 'decimal',
         answer: ans,
         displayAnswer: ans,
-        hint: `Place le dernier chiffre de ${num} au rang des ${den === 10 ? 'dixièmes' : 'centièmes'}.`,
         explanation: `${MathFmt.fracHtml(num, den)} = <strong>${ans}</strong>.`
       };
     },
@@ -147,7 +147,6 @@ window.ISLANDS_DATA[1] = {
         keypad: 'fraction',
         answer: `${num}/${den}`,
         displayAnswer: `${num}/${den}`,
-        hint: `Compte les chiffres après la virgule : 1 chiffre → /10 ; 2 chiffres → /100.`,
         explanation: `Dans <span class="math-inline">${decStr}</span>, le dernier chiffre est au rang des ${den === 10 ? 'dixièmes' : 'centièmes'} : ${MathFmt.fracHtml(num, den)} (<strong>${num}/${den}</strong>).`
       };
     },
@@ -168,10 +167,13 @@ window.ISLANDS_DATA[1] = {
         keypad: 'decimal',
         answer: ans,
         displayAnswer: ans,
-        hint: `${ent} est la partie entière et ${MathFmt.fracHtml(num, den)} forme la partie décimale.`,
         explanation: `<span class="math-inline">${ent} + ${MathFmt.formatDec(num / den)} = <strong>${ans}</strong></span>.`
       };
     },
+
+    // ========================================================================
+    // PONTON 2 — APPROFONDISSEMENT & PIÈGES (2 coups de pouce progressifs)
+    // ========================================================================
 
     grandsNombresZeros() {
       const mrd = MathFmt.randInt(4, 65);
@@ -190,7 +192,10 @@ window.ISLANDS_DATA[1] = {
         keypad: 'number',
         answer: [formatted, String(val)],
         displayAnswer: formatted,
-        hint: `Chaque classe contient 3 chiffres : ${mln} millions s'écrit 00${mln}, ${mil} mille s'écrit 00${mil} et ${uni} unités s'écrit 0${uni} !`,
+        hints: [
+          'Chaque classe (millions, mille, unités) doit obligatoirement contenir 3 chiffres : complète les cases vides avec des zéros à gauche.',
+          `Écris ${mln} millions sous la forme <strong>00${mln}</strong>, ${mil} mille sous la forme <strong>00${mil}</strong> et ${uni} unités sous la forme <strong>0${uni}</strong>.`
+        ],
         explanation: `En complétant chaque tranche à 3 chiffres : <strong>${formatted}</strong>.`,
         diagnose(raw) {
           if (raw.replace(/\s+/g, '').length < String(val).length) {
@@ -223,9 +228,14 @@ window.ISLANDS_DATA[1] = {
         inputType: 'interactive',
         answer: ansStr,
         displayAnswer: ansStr,
-        hint: isMul10
-          ? 'Multiplier par 10 donne un nombre 10 fois plus grand : chaque chiffre glisse d’une colonne vers la gauche ◀.'
-          : 'Multiplier par 0,1 (diviser par 10) donne un nombre 10 fois plus petit : chaque chiffre glisse d’une colonne vers la droite ▶.',
+        hints: [
+          isMul10
+            ? 'Multiplier par 10 donne un nombre 10 fois plus grand : chaque chiffre change de rang.'
+            : 'Multiplier par 0,1 (diviser par 10) donne un nombre 10 fois plus petit : chaque chiffre change de rang.',
+          isMul10
+            ? 'Clique une fois sur <strong>◀ Décaler à gauche (×10)</strong> pour faire glisser tous les chiffres d’une colonne vers la gauche.'
+            : 'Clique une fois sur <strong>▶ Décaler à droite (÷10)</strong> pour faire glisser tous les chiffres d’une colonne vers la droite.'
+        ],
         explanation: `La virgule reste fixe et tous les chiffres se décalent d’un rang vers ${isMul10 ? 'la gauche' : 'la droite'} : on obtient <strong>${ansStr}</strong>.`
       };
     },
@@ -246,7 +256,10 @@ window.ISLANDS_DATA[1] = {
         keypad: 'number',
         answer: String(q),
         displayAnswer: String(q),
-        hint: `Cherche combien il y a de paquets complets de 100 dans ${nFmt}.`,
+        hints: [
+          `Soustrais d'abord le reste ${r} : on cherche combien de paquets de 100 forment ${MathFmt.formatInt(q * 100)}.`,
+          `Dans le tableau de numération, lis le nombre entier formé depuis la gauche jusqu'à la colonne des centaines de ${nFmt}.`
+        ],
         explanation: `<span class="math-inline">${nFmt} = (<strong>${q}</strong> × 100) + ${r}</span> : il y a donc <strong>${q}</strong> centaines.`,
         diagnose(raw) {
           if (raw.trim() === digitCent) {
@@ -273,7 +286,10 @@ window.ISLANDS_DATA[1] = {
         keypad: 'number',
         answer: [String(ans), ansFmt],
         displayAnswer: ansFmt,
-        hint: `Écris ${numStr} avec trois chiffres après la virgule (${numStr}00) pour lire jusqu'aux millièmes.`,
+        hints: [
+          `Ajoute des zéros utiles à droite de ${numStr} pour afficher les trois rangs après la virgule (dixièmes, centièmes, millièmes).`,
+          `Écris <span class="math-inline">${numStr} = ${numStr}00</span>, puis lis le nombre entier de millièmes sans la virgule.`
+        ],
         explanation: `<span class="math-inline">${numStr} = ${numStr}00 = ${MathFmt.fracHtml(ans, 1000)}</span> : il contient <strong>${ansFmt} millièmes</strong>.`,
         diagnose(raw) {
           if (raw.replace(/\s+/g, '') === `${u}${d}`) {
@@ -304,7 +320,10 @@ window.ISLANDS_DATA[1] = {
         keypad: 'decimal',
         answer: ansStr,
         displayAnswer: ansStr,
-        hint: 'Il n’y a aucune fraction sur 100 : pense à placer un 0 au rang des centièmes !',
+        hints: [
+          'Classe les termes par rang : partie entière, puis dixièmes (/10), centièmes (/100) et millièmes (/1000).',
+          `Il n’y a aucune fraction sur 100 : écris un <strong>0</strong> au rang des centièmes entre ${d1} et ${d3}.`
+        ],
         explanation: `${ent} unités + ${d1} dixièmes + <strong>0 centième</strong> + ${d3} millièmes = <strong>${ansStr}</strong>.`,
         diagnose(raw) {
           if (raw.trim() === `${ent},${d1}${d3}`) {
@@ -333,7 +352,10 @@ window.ISLANDS_DATA[1] = {
         keypad: 'number',
         answer: [ansFmt, ansRaw],
         displayAnswer: ansFmt,
-        hint: `Réserve le plus petit chiffre impair (${minOdd}) pour le rang des unités, puis range les 5 autres du plus grand au plus petit.`,
+        hints: [
+          'Pour qu’un nombre entier soit impair, son dernier chiffre (aux unités) doit être impair (1, 3, 5, 7 ou 9).',
+          `Réserve le plus petit chiffre impair (<strong>${minOdd}</strong>) pour le rang des unités, puis range les 5 autres chiffres du plus grand au plus petit.`
+        ],
         explanation: `On place le plus petit chiffre impair (<strong>${minOdd}</strong>) aux unités, puis on classe les autres par ordre décroissant : <strong>${ansFmt}</strong>.`
       };
     },
@@ -361,7 +383,10 @@ window.ISLANDS_DATA[1] = {
         ]),
         answer: right,
         displayAnswer: right,
-        hint: 'Repère le rang du dernier chiffre à droite (3 chiffres après la virgule = millièmes).',
+        hints: [
+          'Compte le nombre de chiffres après la virgule pour connaître le rang du dernier chiffre.',
+          'Il y a 3 chiffres après la virgule : le dernier chiffre est au rang des <strong>millièmes</strong>.'
+        ],
         explanation: `Comme le dernier chiffre (${d3}) est au rang des millièmes, <span class="math-inline">${numStr}</span> se lit : <strong>${right}</strong>.`
       };
     }
@@ -403,102 +428,149 @@ window.ISLANDS_DATA[1] = {
     return App.buildStratifiedDeck(fns.map(fn => fn.bind(g)), count);
   },
 
+  // ==========================================================================
+  // PONTON 4 — LE VOYAGE : PROBLÈME CHAÎNÉ AVEC MANIFESTE & 3 MODALITÉS
+  // (Choisir le calcul / Réaliser le calcul affiché / Écrire le calcul)
+  // ==========================================================================
   generateStage4() {
+    // Données paramétrées cohérentes sur les 5 paliers
     const cent = MathFmt.randInt(2, 4);
     const diz = MathFmt.randInt(3, 8);
-    const nbDiz = 300 + cent * 10 + diz;
-    const uni = cent * 2;
-    const prof = nbDiz * 10 + uni;
+    const nbDiz = 300 + cent * 10 + diz; // ex: 346
+    const uni = cent * 2;                // double des centaines -> ex: 8
+    const prof = nbDiz * 10 + uni;       // ex: 3468
     const profFmt = MathFmt.formatInt(prof);
 
-    const latEnt = MathFmt.randInt(24, 58);
-    const latD = MathFmt.randInt(4, 9);
-    const latCM = MathFmt.randInt(15, 85);
-    const latAns = `${latEnt},${latD}${latCM}`;
-
-    const tonEnt = MathFmt.randInt(12, 35);
+    const tonEnt = MathFmt.randInt(12, 24);
     const tonC = MathFmt.randInt(2, 9);
-    const tonDec = `${tonEnt},0${tonC}`;
-    const quintaux = tonEnt * 100 + tonC;
+    const quintaux = tonEnt * 100 + tonC; // nb de sacs de 0,01 t -> ex: 1408
     const quintauxFmt = MathFmt.formatInt(quintaux);
+
+    const extraBoxes = MathFmt.randInt(2, 6); // caisses de 100 sacs ajoutées à l'escale
+    const crewCount = MathFmt.randInt(22, 34); // donnée parasite 1
+    const capDeg = MathFmt.randInt(115, 245);  // donnée parasite 2
 
     const mrd = MathFmt.randInt(3, 8);
     const mil = MathFmt.randInt(14, 75);
     const cumulVal = mrd * 1e9 + mil * 1e3 + prof;
     const cumulFmt = MathFmt.formatInt(cumulVal);
 
+    const manifestCard = `
+      <div style="background:#FFFBEB; border:1.5px solid #D97706; border-radius:10px; padding:10px 12px; margin:8px 0; font-size:0.9rem; color:#132A3E;">
+        <strong>📋 Manifeste de bord — Navire <em>L'Astrolabe</em> :</strong><br>
+        • Équipage : <strong>${crewCount} marins</strong> &nbsp;|&nbsp; Cap magnétique : <strong>${capDeg}°</strong><br>
+        • Sonde de l'épave <strong>P</strong> : comprise entre <strong>3 000 m et 4 000 m</strong> (nombre de dizaines : <strong>${nbDiz}</strong> ; unités = double des centaines)<br>
+        • Cargaison d'épices : <strong>${tonEnt} + ${tonC}/100 tonnes</strong> (1 sac pèse <strong>0,01 t</strong>, soit 1 centième de tonne)
+      </div>
+    `;
+
+    const rightChoiceP2 = `${tonEnt} × 100 + ${tonC}`;
+
     return [
+      // PALIER 1 : Tri de données parasites et déduction numérique
       {
         id: `I1_VOY_1_${prof}`,
         skillId: 'I1_NOMBRE_DE',
-        skillLabel: 'Palier 1/5 — Sonde des abysses (déduction à 3 indices)',
-        storyContext: '🤿 <strong>Le Voyage — L’Expédition des Abysses (Palier 1/5) :</strong> Le sonar repère une épave à une profondeur entière <strong>P</strong> comprise entre <strong>3 000 m et 4 000 m</strong>.',
-        prompt: `Retrouve la profondeur <strong>P</strong> (en mètres) sachant que :<br>• Son <strong>nombre de dizaines</strong> est égal à <span class="math-inline">${nbDiz}</span><br>• Son chiffre des <strong>unités</strong> est le double de son chiffre des <strong>centaines</strong>.`,
+        skillLabel: 'Palier 1/5 — Déduire la profondeur P depuis le manifeste',
+        storyContext: '🤿 <strong>Le Voyage — L’Expédition des Abysses (Palier 1/5) :</strong> Lis le manifeste de bord et sélectionne uniquement les indices utiles.',
+        prompt: `${manifestCard}Quelle est la profondeur exacte <strong>P</strong> (en mètres) de l'épave ?`,
         inputType: 'number',
         keypad: 'number',
         unitSuffix: 'm',
         answer: [profFmt, String(prof)],
         displayAnswer: `${profFmt} m`,
-        hint: `Un nombre de dizaines égal à ${nbDiz} signifie que P commence par les chiffres ${nbDiz}. Repère le chiffre des centaines (${cent}) pour calculer son double.`,
+        hints: [
+          `Ignore le nombre de marins (${crewCount}) et le cap (${capDeg}°) : utilise uniquement le nombre de dizaines (${nbDiz}) et le chiffre des centaines.`,
+          `Un nombre de dizaines égal à ${nbDiz} signifie que P commence par <strong>${nbDiz}</strong> (centaines = ${cent}). Ajoute aux unités le double de ${cent} (${uni}).`
+        ],
         explanation: `P commence par <strong>${nbDiz}</strong> (centaines = ${cent}). Le double de ${cent} est <strong>${uni}</strong> → <span class="math-inline">P = <strong>${profFmt} m</strong></span>.`
       },
+
+      // PALIER 2 : Modalité A — CHOISIR LE BON CALCUL
       {
-        id: `I1_VOY_2_${latAns}`,
-        skillId: 'I1_DECOMPOSITION',
-        skillLabel: 'Palier 2/5 — Coordonnées de la balise',
-        storyContext: '🧭 <strong>L’Expédition des Abysses (Palier 2/5) :</strong> Reconstitue la latitude décimale de la balise de remontée.',
-        prompt: `Écris sous forme décimale la latitude :<br><span class="math-inline">${latEnt} + ${MathFmt.fracHtml(latD, 10)} + ${MathFmt.fracHtml(latCM, 1000)}</span>`,
-        inputType: 'number',
-        keypad: 'decimal',
-        answer: latAns,
-        displayAnswer: latAns,
-        hint: `${latCM} millièmes = 0,0${latCM}.`,
-        explanation: `<span class="math-inline">${latEnt} + 0,${latD} + 0,0${latCM} = <strong>${latAns}</strong></span>.`
-      },
-      {
-        id: `I1_VOY_3_${tonDec}`,
-        skillId: 'I1_FRAC_DECIMALE',
-        skillLabel: 'Palier 3/5 — Cargaison d’épices (écriture mixte)',
-        storyContext: `⛵ <strong>L’Expédition des Abysses (Palier 3/5) :</strong> Le manifeste indique une cargaison de <span class="math-inline">${tonEnt} + ${MathFmt.fracHtml(tonC, 100)}</span> tonnes de clous de girofle.`,
-        prompt: 'Écris cette masse en écriture décimale (en tonnes) :',
-        inputType: 'number',
-        keypad: 'decimal',
-        unitSuffix: 't',
-        answer: tonDec,
-        displayAnswer: `${tonDec} t`,
-        hint: `${tonC} centièmes s'écrit 0,0${tonC} (n'oublie pas le 0 aux dixièmes).`,
-        explanation: `<span class="math-inline">${tonEnt} + 0,0${tonC} = <strong>${tonDec} t</strong></span>.`
-      },
-      {
-        id: `I1_VOY_4_${quintaux}`,
+        id: `I1_VOY_2_${quintaux}`,
         skillId: 'I1_NOMBRE_DE',
-        skillLabel: 'Palier 4/5 — Conversion de la cargaison en centièmes de tonne',
-        storyContext: `⚖️ <strong>L’Expédition des Abysses (Palier 4/5) :</strong> La cargaison pèse donc <span class="math-inline">${tonDec} tonnes</span>.`,
-        prompt: `Sachant qu'un sac pèse <strong>un centième de tonne</strong> (<span class="math-inline">0,01 t</span>), combien de sacs (<strong>nombre de centièmes</strong>) contient cette cargaison ?`,
+        skillLabel: 'Palier 2/5 — Choisir le bon calcul (modélisation)',
+        storyContext: '📦 <strong>L’Expédition des Abysses (Palier 2/5) :</strong> On veut connaître le <strong>nombre total de sacs</strong> de <span class="math-inline">0,01 t</span> contenus dans la cargaison d’épices (<span class="math-inline">' + tonEnt + ' + ' + tonC + '/100 t</span>).',
+        prompt: `${manifestCard}Parmi ces quatre expressions, <strong>choisis le bon calcul</strong> qui donne le nombre total de sacs (en centièmes de tonne) :`,
+        inputType: 'choice',
+        choices: MathFmt.shuffle([
+          rightChoiceP2,
+          `${tonEnt} × 10 + ${tonC}`,
+          `${tonEnt} × 100 + ${tonC} × ${crewCount}`,
+          `(${tonEnt} + ${tonC}) × 100`
+        ]),
+        answer: rightChoiceP2,
+        displayAnswer: rightChoiceP2,
+        hints: [
+          'Dans 1 tonne, il y a 100 centièmes de tonne (100 sacs). Ne tiens pas compte du nombre de marins.',
+          `Convertis les <strong>${tonEnt} tonnes</strong> en centièmes (<span class="math-inline">${tonEnt} × 100</span>), puis ajoute les <strong>${tonC} centièmes</strong> déjà donnés.`
+        ],
+        explanation: `Chaque tonne contient <strong>100 centièmes</strong> : les ${tonEnt} tonnes donnent <span class="math-inline">${tonEnt} × 100</span> sacs, auxquels on ajoute les ${tonC} sacs de ${tonC}/100 t → <span class="math-inline"><strong>${rightChoiceP2}</strong></span>.`
+      },
+
+      // PALIER 3 : Modalité C — RÉALISER LE CALCUL AFFICHÉ
+      {
+        id: `I1_VOY_3_${quintaux}_CALC`,
+        skillId: 'I1_NOMBRE_DE',
+        skillLabel: 'Palier 3/5 — Réaliser le calcul affiché',
+        storyContext: '⚖️ <strong>L’Expédition des Abysses (Palier 3/5) :</strong> Le calcul validé à l’étape précédente s’affiche ci-dessous.',
+        prompt: `Calcule l'expression affichée pour obtenir le nombre de sacs déjà chargés en cale :<br><span class="math-inline">${rightChoiceP2} = ?</span>`,
         inputType: 'number',
         keypad: 'number',
+        unitSuffix: 'sacs',
         answer: [String(quintaux), quintauxFmt],
-        displayAnswer: quintauxFmt,
-        hint: `Lis le nombre entier formé jusqu'au rang des centièmes dans ${tonDec}.`,
-        explanation: `<span class="math-inline">${tonDec} = ${MathFmt.fracHtml(quintaux, 100)}</span> : il y a <strong>${quintauxFmt}</strong> sacs.`
+        displayAnswer: `${quintauxFmt} sacs`,
+        hints: [
+          `Commence par la multiplication <span class="math-inline">${tonEnt} × 100</span> (ajoute deux zéros à droite de ${tonEnt}).`,
+          `<span class="math-inline">${tonEnt * 100} + ${tonC} = <strong>${quintauxFmt}</strong></span>.`
+        ],
+        explanation: `<span class="math-inline">${tonEnt} × 100 + ${tonC} = ${tonEnt * 100} + ${tonC} = <strong>${quintauxFmt} sacs</strong></span>.`
       },
+
+      // PALIER 4 : Modalité B — ÉCRIRE LE CALCUL À FAIRE
+      {
+        id: `I1_VOY_4_${quintaux}_${extraBoxes}`,
+        skillId: 'I1_DECOMPOSITION',
+        skillLabel: 'Palier 4/5 — Écrire le calcul à faire (modélisation)',
+        storyContext: `⚓ <strong>L’Expédition des Abysses (Palier 4/5) :</strong> La cale contient maintenant <strong>${quintauxFmt} sacs</strong>. À l’escale de Zanzibar, on charge en plus <strong>${extraBoxes} grandes caisses</strong> contenant chacune <strong>100 sacs</strong>.`,
+        prompt: `<strong>Écris le calcul à faire</strong> (avec les signes opératoires, sans le calculer) pour trouver le <strong>nouveau nombre total de sacs</strong> à bord :`,
+        inputType: 'expression',
+        keypad: 'expression',
+        mustContain: [String(quintaux), String(extraBoxes), '100'],
+        answer: `${quintaux} + ${extraBoxes} × 100`,
+        displayAnswer: `${quintauxFmt} + ${extraBoxes} × 100`,
+        hints: [
+          `Utilise les touches <strong>+</strong> et <strong>×</strong> du pavé : pars des ${quintauxFmt} sacs déjà en cale et ajoute le contenu des ${extraBoxes} caisses.`,
+          `Chaque caisse contient 100 sacs (<span class="math-inline">${extraBoxes} × 100</span>). Écris : <span class="math-inline">${quintaux} + ${extraBoxes} × 100</span>.`
+        ],
+        explanation: `Aux <strong>${quintauxFmt}</strong> sacs en cale, on ajoute <span class="math-inline">${extraBoxes} × 100</span> sacs : le calcul à écrire est <span class="math-inline"><strong>${quintauxFmt} + ${extraBoxes} × 100</strong></span>.`
+      },
+
+      // PALIER 5 : Modalité C — RÉALISER LE CALCUL AFFICHÉ (Grands nombres)
       {
         id: `I1_VOY_5_${cumulVal}`,
         skillId: 'I1_GRANDS_NOMBRES',
-        skillLabel: 'Palier 5/5 — Distance cumulée du navire',
-        storyContext: `📜 <strong>L’Expédition des Abysses (Palier 5/5) :</strong> Additionne les <span class="math-inline">${profFmt} m</span> de plongée aux <span class="math-inline">${mrd} milliards ${mil} mille mètres</span> déjà parcourus.`,
-        prompt: 'Écris cette distance totale en chiffres en séparant correctement les classes :',
+        skillLabel: 'Palier 5/5 — Réaliser le calcul de distance cumulée',
+        storyContext: `📜 <strong>L’Expédition des Abysses (Palier 5/5) :</strong> Pour clore le journal de bord, effectue le calcul de la distance totale parcourue par la flotte (en mètres).`,
+        prompt: `Réalise le calcul affiché et écris le résultat en séparant les classes par un espace :<br><span class="math-inline">${mrd} × 1 000 000 000 + ${mil} × 1 000 + ${prof} = ?</span>`,
         inputType: 'number',
         keypad: 'number',
         unitSuffix: 'm',
         answer: [cumulFmt, String(cumulVal)],
         displayAnswer: `${cumulFmt} m`,
-        hint: 'Il n’y a aucun million : écris 000 dans la classe des millions !',
+        hints: [
+          `Repère chaque classe : ${mrd} milliards, aucun million, ${mil} mille et ${prof} unités.`,
+          `Comme il n’y a aucun million, écris <strong>000</strong> dans la classe des millions et <strong>0${mil}</strong> dans celle des mille.`
+        ],
         explanation: `${mrd} milliards | 000 millions | 0${mil} mille | ${String(prof).slice(-3)} unités → <strong>${cumulFmt} m</strong>.`
       }
     ];
   },
 
+  // ==========================================================================
+  // ÉPREUVE 5 (BONUS) — L'ÉNIGME DU PIRATE EN 2 ACTES (16 îlots -> Cadenas)
+  // ==========================================================================
   generateStage5() {
     const A = MathFmt.pick([2, 4, 6, 8]);
     let B = MathFmt.randInt(1, 8);
