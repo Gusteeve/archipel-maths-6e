@@ -719,7 +719,7 @@ window.ISLANDS_DATA[10] = {
       ],
       sideTicks: [2, 0, 2],
       sideLabels: [`${sideLen} km`, `${baseLen} km`, `${sideLen} km`],
-      sideLabelOffsets: [28, -20, 28],
+      sideLabelOffsets: [-34, -22, -34],
       angleLabels: [{ idx: 0, text: `${topDeg}°`, dist: 38 }],
       circumcircle: { cx: 240, cy: 138, r: 98, showMediatrices: true, showRadii: true, label: 'O (Phare)', dx: 40, dy: -6 }
     });
@@ -845,16 +845,17 @@ window.ISLANDS_DATA[10] = {
   // ÉPREUVE 5 (BONUS) — L'ÉNIGME DU PIRATE EN 2 ACTES (Crique des Falaises -> Cadenas)
   // ==========================================================================
   generateStage5() {
-    // 3 récifs A, B, C sur le cercle de centre O(300, 175) et de rayon R = 115 px
-    const A = { x: 226, y: 87 };
-    const B = { x: 404, y: 126 };
-    const C = { x: 261, y: 283 };
-    const O = { x: 300, y: 175 };
+    // 3 récifs A, B, C sur le cercle de centre O(280, 180) et de rayon R = 128 px (angles -146°, -16°, +46°)
+    // AUCUNE médiatrice pré-tracée ! Triangle asymétrique pour bien séparer O(280,180), G(315,175), milieux et leurres.
+    const A = { x: 174, y: 108 };
+    const B = { x: 403, y: 145 };
+    const C = { x: 369, y: 272 };
+    const O = { x: 280, y: 180 };
 
-    // Milieux exacts des 3 côtés (pièges classiques)
-    const mAB = { x: Math.round((A.x + B.x) / 2), y: Math.round((A.y + B.y) / 2) }; // (315, 107)
-    const mAC = { x: Math.round((A.x + C.x) / 2), y: Math.round((A.y + C.y) / 2) }; // (244, 185)
-    const mBC = { x: Math.round((B.x + C.x) / 2), y: Math.round((B.y + C.y) / 2) }; // (333, 205)
+    // Milieux exacts des 3 côtés + centre de gravité G (pièges classiques)
+    const mAB = { x: Math.round((A.x + B.x) / 2), y: Math.round((A.y + B.y) / 2) }; // (289, 127)
+    const mBC = { x: Math.round((B.x + C.x) / 2), y: Math.round((B.y + C.y) / 2) }; // (386, 209)
+    const G   = { x: Math.round((A.x + B.x + C.x) / 3), y: Math.round((A.y + B.y + C.y) / 3) }; // (315, 175)
 
     // Code à 4 chiffres pour l'Acte II (angle manquant 2 chiffres + périmètre 2 chiffres)
     const angA = MathFmt.pick([46, 52, 58, 64]);
@@ -867,18 +868,18 @@ window.ISLANDS_DATA[10] = {
     const code = `${angC}${perim}`;
 
     const buoys = [
-      { id: 'O1', label: 'B1', x: O.x, y: O.y, diag: null }, // BONNE RÉPONSE : centre O du cercle circonscrit !
-      { id: 'O2', label: 'B2', x: mAB.x, y: mAB.y, diag: 'Cette bouée est le milieu du côté [AB] : elle est équidistante de A et B, mais beaucoup plus loin de C !' },
-      { id: 'O3', label: 'B3', x: mAC.x, y: mAC.y, diag: 'Cette bouée est le milieu du côté [AC] : elle est bien plus proche de A et C que de B !' },
-      { id: 'O4', label: 'B4', x: mBC.x, y: mBC.y, diag: 'Cette bouée est le milieu du côté [BC] : elle n’est pas sur la médiatrice de [AB].' },
-      { id: 'O5', label: 'B5', x: 285, y: 245, diag: 'Cette bouée est sur la médiatrice de [AB], mais pas sur celle de [AC] : elle est bien plus proche de C que de A !' },
-      { id: 'O6', label: 'B6', x: 356, y: 165, diag: 'Cette bouée est sur la médiatrice de [AC], mais trop à l’Est (plus proche de B que de A).' },
-      { id: 'O7', label: 'B7', x: 170, y: 165, diag: 'Cette bouée est trop à l’Ouest : le récif B est beaucoup trop loin.' },
-      { id: 'O8', label: 'B8', x: 455, y: 215, diag: 'Cette bouée est trop à l’Est : le récif A est beaucoup trop loin.' },
-      { id: 'O9', label: 'B9', x: 145, y: 265, diag: 'Cette bouée est au Sud-Ouest, hors du triangle et loin de B.' },
-      { id: 'O10', label: 'B10', x: 385, y: 65, diag: 'Cette bouée est au Nord-Est, bien plus proche de B que de C.' },
-      { id: 'O11', label: 'B11', x: 475, y: 105, diag: 'Cette bouée est beaucoup trop proche de B et loin de A et C.' },
-      { id: 'O12', label: 'B12', x: 205, y: 240, diag: 'Cette bouée est trop proche de C et loin de B.' }
+      { id: 'O1', label: 'B1', x: mAB.x, y: mAB.y, diag: 'Cette bouée est le milieu du côté [AB] : elle est équidistante de A et B, mais beaucoup plus loin de C !' },
+      { id: 'O2', label: 'B2', x: G.x,   y: G.y,   diag: 'Piège classique ! Cette bouée est au « centre visuel » (centre de gravité) du triangle, mais au compas elle est plus proche de B et C que de A !' },
+      { id: 'O3', label: 'B3', x: mBC.x, y: mBC.y, diag: 'Cette bouée est le milieu du côté [BC] : elle est bien plus proche de B et C que de A !' },
+      { id: 'O4', label: 'B4', x: 222,   y: 232,   diag: 'Cette bouée est proche de la médiatrice de [AC], mais elle est bien plus proche de A et C que de B !' },
+      { id: 'O5', label: 'B5', x: O.x,   y: O.y,   diag: null }, // BONNE RÉPONSE : centre O du cercle circonscrit (OA = OB = OC = 128 px) !
+      { id: 'O6', label: 'B6', x: 272,   y: 250,   diag: 'Cette bouée est sur la médiatrice de [AB], mais pas sur celle de [BC] : vérifie au compas, elle est plus proche de C que de B.' },
+      { id: 'O7', label: 'B7', x: 356,   y: 162,   diag: 'Cette bouée est trop à l’Est : elle est beaucoup plus proche de B que de A.' },
+      { id: 'O8', label: 'B8', x: 230,   y: 155,   diag: 'Cette bouée est trop à l’Ouest : le récif A est bien plus proche que le récif B.' },
+      { id: 'O9', label: 'B9', x: 145,   y: 245,   diag: 'Cette bouée est au Sud-Ouest, hors du triangle et très loin de B.' },
+      { id: 'O10', label: 'B10', x: 355, y: 78,    diag: 'Cette bouée est au Nord-Est, bien plus proche de B que de C.' },
+      { id: 'O11', label: 'B11', x: 472, y: 120,   diag: 'Cette bouée est beaucoup trop proche de B et loin de A et C.' },
+      { id: 'O12', label: 'B12', x: 460, y: 268,   diag: 'Cette bouée est trop proche de C et très loin de A.' }
     ];
 
     const mapSvg = SVGTools.treasureMap({
@@ -889,12 +890,6 @@ window.ISLANDS_DATA[10] = {
         { x1: A.x, y1: A.y, x2: B.x, y2: B.y, color: '#0E7490' },
         { x1: B.x, y1: B.y, x2: C.x, y2: C.y, color: '#0E7490' },
         { x1: C.x, y1: C.y, x2: A.x, y2: A.y, color: '#0E7490' }
-      ],
-      lines: [
-        // Médiatrice de [AB] passant par mAB(315,107) et O(300,175)
-        { x1: 325, y1: 62, x2: 277, y2: 278, color: '#7C3AED', dashed: true },
-        // Médiatrice de [AC] passant par mAC(244,185) et O(300,175)
-        { x1: 160, y1: 200, x2: 412, y2: 155, color: '#7C3AED', dashed: true }
       ],
       landmarks: [
         { x: A.x, y: A.y, label: 'A', color: '#0E7490' },
@@ -919,22 +914,22 @@ window.ISLANDS_DATA[10] = {
         id: `I10_PIR_ACT1_${code}`,
         skillId: 'I10_CERCLE_CIRCONSCRIT',
         skillLabel: 'Énigme du Pirate · Acte I : Localiser le centre du cercle circonscrit',
-        storyContext: '🏴‍☠️ <strong>Le Triangle des Récifs — Acte I : La Carte (3 coups de pelle) :</strong> Les deux droites violettes en pointillés sont les <strong>médiatrices</strong> des côtés <span class="math-inline">[AB]</span> et <span class="math-inline">[AC]</span>. Tu peux aussi utiliser <strong>🔍 Agrandir &amp; Tracer (Compas)</strong> !',
+        storyContext: '🏴‍☠️ <strong>Le Triangle des Récifs — Acte I : La Carte (3 coups de pelle) :</strong> Ouvre <strong>🔍 Agrandir &amp; Tracer (Compas ou Équerre)</strong> pour trouver le centre du cercle qui passe par les trois récifs <strong>A, B et C</strong> !',
         prompt: `Le trésor est enfoui au <strong>centre O du cercle circonscrit</strong> au triangle <span class="math-inline">ABC</span> (à égale distance des trois récifs A, B et C).<br>
           Clique sur l’unique bouée située à cet emplacement :`,
         svgHtml: mapSvg,
         inputType: 'interactive',
-        answer: 'O1',
-        displayAnswer: 'Bouée B1 (centre O du cercle circonscrit)',
+        answer: 'O5',
+        displayAnswer: 'Bouée B5 (centre O du cercle circonscrit)',
         diagnoseTarget(clickedId) {
           return diagMap[clickedId] || null;
         },
-        hint: 'Le centre du cercle circonscrit est le point où se croisent les médiatrices des côtés du triangle.',
+        hint: 'Le centre du cercle circonscrit est l’intersection des médiatrices des côtés du triangle : un cercle centré sur ce point et passant par A doit aussi passer exactement par B et C !',
         progressiveHints: [
-          'Suis les deux droites violettes en pointillés (médiatrices de [AB] et [AC]) jusqu’à leur point d’intersection.',
-          'Les deux médiatrices se croisent exactement sur la <strong>bouée B1</strong> (vérifiable au compas : B1A = B1B = B1C). Clique dessus !'
+          'Dans 🔍 Agrandir & Tracer, trace deux médiatrices (par exemple celles de [AB] et [BC]) ou teste avec le compas en piquant sur les bouées candidates (B2, B5, B8…) si le cercle passe à la fois par A, B et C.',
+          'Seule la <strong>bouée B5</strong> vérifie exactement B5A = B5B = B5C (le cercle centré en B5 passe par A, B et C). Clique sur B5 !'
         ],
-        explanation: `Le centre O du cercle circonscrit est l’intersection des médiatrices des côtés du triangle <span class="math-inline">ABC</span> : c’est la <strong>bouée B1</strong> !`
+        explanation: `Le centre O du cercle circonscrit est l’intersection des médiatrices des côtés du triangle <span class="math-inline">ABC</span> (vérifiant <span class="math-inline">OA = OB = OC</span>) : c’est la <strong>bouée B5</strong> !`
       },
 
       // ACTE II : Déverrouiller le cadenas à 4 chiffres (3 essais)
@@ -942,7 +937,7 @@ window.ISLANDS_DATA[10] = {
         id: `I10_PIR_ACT2_${code}`,
         skillId: 'I10_SOMME_ANGLES',
         skillLabel: 'Énigme du Pirate · Acte II : Déverrouiller le cadenas à 4 chiffres',
-        storyContext: '💰 <strong>Le Triangle des Récifs — Acte II : Le Cadenas (3 essais) :</strong> Tu as repêché le coffre au centre <strong>O (B1)</strong> du cercle circonscrit !',
+        storyContext: '💰 <strong>Le Triangle des Récifs — Acte II : Le Cadenas (3 essais) :</strong> Tu as repêché le coffre au centre <strong>O (B5)</strong> du cercle circonscrit !',
         prompt: `Sur le parchemin du coffre, le triangle <span class="math-inline">ABC</span> a pour angles <span class="math-inline">∠A = ${angA}°</span> et <span class="math-inline">∠B = ${angB}°</span>, et pour côtés <span class="math-inline">AB = ${side1} m</span>, <span class="math-inline">BC = ${side2} m</span> et <span class="math-inline">AC = ${side3} m</span>.<br>
           Compose le <strong>code à 4 chiffres</strong> du cadenas en accolant :<br>
           <strong>1.</strong> La mesure du 3<sup>e</sup> angle <strong>∠C</strong> (en degrés, 2 chiffres) ;<br>

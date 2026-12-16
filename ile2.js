@@ -501,41 +501,57 @@ window.ISLANDS_DATA[2] = {
 
     mediatriceEquidistance() {
       const [A, B, M] = GeoLabels.triplet();
-      const dist = MathFmt.pick([4.5, 5.2, 6.4, 7.5, 8.3, 9.6]);
-      const distStr = MathFmt.formatDec(dist);
+      const I = GeoLabels.otherPoint([A, B, M]);
+      const ma = MathFmt.pick([5.5, 6.5, 7.5, 8.5, 9.5]);
+      const ai = MathFmt.pick([3, 4, 5, 6]);
+      const maStr = MathFmt.formatDec(ma);
+      const ab = ai * 2;
+      const perim = Math.round(2 * ma + ab);
 
       const svg = SVGTools.geometryFigure({
-        width: 460, height: 220,
+        width: 460, height: 225,
         segments: [
-          { x1: 110, y1: 165, x2: 230, y2: 165, ticks: 1 },
-          { x1: 230, y1: 165, x2: 350, y2: 165, ticks: 1 },
-          { x1: 110, y1: 165, x2: 230, y2: 50, dashed: true, color: '#0284C7', label: `${distStr} cm`, labelPos: { x: 142, y: 98 }, noEndTicks: true }
+          { x1: 110, y1: 170, x2: 230, y2: 170, ticks: 1, label: `${ai} cm`, labelPos: { x: 170, y: 196 } },
+          { x1: 230, y1: 170, x2: 350, y2: 170, ticks: 1 },
+          { x1: 110, y1: 170, x2: 230, y2: 48, dashed: true, color: '#0284C7', label: `${maStr} cm`, labelPos: { x: 140, y: 100 }, noEndTicks: true },
+          { x1: 230, y1: 48, x2: 350, y2: 170, dashed: true, color: '#0284C7', noEndTicks: true }
         ],
-        lines: [{ x1: 230, y1: 20, x2: 230, y2: 205, label: '(m)', labelPos: { x: 242, y: 34 }, color: '#D97706' }],
-        rightAngles: [{ vx: 230, vy: 165, ax: 300, ay: 165, bx: 230, by: 90 }],
+        lines: [{ x1: 230, y1: 18, x2: 230, y2: 212, label: '(m)', labelPos: { x: 244, y: 32 }, color: '#D97706' }],
+        rightAngles: [{ vx: 230, vy: 170, ax: 300, ay: 170, bx: 230, by: 95 }],
         points: [
-          { x: 110, y: 165, label: A, dy: 24 },
-          { x: 350, y: 165, label: B, dy: 24 },
-          { x: 230, y: 50, label: M, dx: -16, dy: 4, color: '#DC2626' }
+          { x: 110, y: 170, label: A, dx: -12, dy: 20 },
+          { x: 230, y: 170, label: I, dx: -12, dy: 20, color: '#0E7490' },
+          { x: 350, y: 170, label: B, dx: 12, dy: 20 },
+          { x: 230, y: 48, label: M, dx: -16, dy: 4, color: '#DC2626' }
         ]
       });
 
       return {
-        id: `I2_P2_MEDEQ_${A}${B}${M}_${distStr}`,
+        id: `I2_P2_MEDEQ_${A}${B}${M}_${maStr}_${ai}`,
         skillId: 'I2_MEDIATRICE',
-        skillLabel: 'Utiliser la propriété d’équidistance de la médiatrice',
-        prompt: `La droite <strong>(m)</strong> est la <strong>médiatrice</strong> du segment <span class="math-inline">[${A}${B}]</span>, et le point <strong>${M}</strong> appartient à (m).<br>Sachant que <span class="math-inline">${M}${A} = ${distStr} cm</span>, quelle est la longueur <span class="math-inline">${M}${B}</span> (en cm) ?`,
+        skillLabel: 'Combiner médiatrice et milieu pour calculer un périmètre',
+        prompt: `La droite <strong>(m)</strong> est la <strong>médiatrice</strong> du segment <span class="math-inline">[${A}${B}]</span> (elle coupe <span class="math-inline">[${A}${B}]</span> en <strong>${I}</strong>), et le point <strong>${M}</strong> appartient à (m).<br>Sachant que <span class="math-inline">${M}${A} = ${maStr} cm</span> et <span class="math-inline">${A}${I} = ${ai} cm</span>, calcule le <strong>périmètre du triangle ${M}${A}${B}</strong> (en cm) :`,
         svgHtml: svg,
         inputType: 'number',
         keypad: 'decimal',
         unitSuffix: 'cm',
-        answer: distStr,
-        displayAnswer: `${distStr} cm`,
+        answer: String(perim),
+        displayAnswer: `${perim} cm`,
         hints: [
-          `Le point ${M} est situé sur l’axe de symétrie du segment [${A}${B}] (sa médiatrice).`,
-          `Tout point de la médiatrice de [${A}${B}] est à égale distance de ${A} et de ${B} : <span class="math-inline">${M}${B} = ${M}${A}</span>.`
+          `Étape 1 : Comme ${M} appartient à la médiatrice de [${A}${B}], <span class="math-inline">${M}${B} = ${M}${A} = ${maStr} cm</span>. Et comme ${I} est le milieu de [${A}${B}], <span class="math-inline">${A}${B} = 2 × ${ai} = ${ab} cm</span>.`,
+          `Étape 2 : Additionne les trois côtés : <span class="math-inline">${maStr} + ${maStr} + ${ab} = ${2 * ma} + ${ab}</span>.`
         ],
-        explanation: `Comme ${M} appartient à la médiatrice de [${A}${B}], il est équidistant de ${A} et ${B} : <span class="math-inline">${M}${B} = ${M}${A} = <strong>${distStr} cm</strong></span>.`
+        explanation: `• ${M} ∈ (m) ⇒ <span class="math-inline">${M}${B} = ${M}${A} = ${maStr} cm</span>.<br>• ${I} milieu de [${A}${B}] ⇒ <span class="math-inline">${A}${B} = 2 × ${ai} = ${ab} cm</span>.<br>• Périmètre : <span class="math-inline">${maStr} + ${maStr} + ${ab} = <strong>${perim} cm</strong></span>.`,
+        diagnose(raw) {
+          const v = Number(String(raw).replace(',', '.'));
+          if (Math.abs(v - (2 * ma + ai)) < 0.01) {
+            return `Tu as oublié de doubler ${A}${I} ! La base complète [${A}${B}] mesure 2 × ${ai} = ${ab} cm.`;
+          }
+          if (Math.abs(v - (ma + ab)) < 0.01) {
+            return `Un triangle a 3 côtés ! N'oublie pas d'ajouter aussi le côté ${M}${B} = ${maStr} cm.`;
+          }
+          return null;
+        }
       };
     },
 
@@ -804,22 +820,22 @@ window.ISLANDS_DATA[2] = {
     const distMA = halfAB + MathFmt.randInt(6, 15); // MA = MB (2 chiffres)
     const code = `${distAB}${distMA}`;
 
-    // Carte de la Crique des Falaises (theme 2) avec 12 bouées sur un quadrillage
-    // Segment [AB] horizontal en y = 210, A(140, 210), I(300, 210), B(460, 210)
-    // Médiatrice (m) verticale en x = 300 ; Perpendiculaire (p) en x = 460
+    // Carte de la Crique des Falaises (theme 2) — Segment [AB] incliné (vecteur (288, -120), longueur 312 px)
+    // A(146, 242), B(434, 122), milieu exact I(290, 182), aucune médiatrice pré-tracée !
+    // Médiatrice exacte : passe par I(290, 182) de vecteur normal (-5, -12) -> B3(250, 86) au Nord et B10(325, 266) au Sud
     const buoys = [
-      { id: 'B1',  label: 'B1',  x: 140, y: 90,  diag: 'Cette bouée est à la verticale de A, pas sur la médiatrice de [AB] !' },
-      { id: 'B2',  label: 'B2',  x: 220, y: 90,  diag: 'Cette bouée est trop à l’Ouest : elle est plus proche de A que de B.' },
-      { id: 'B3',  label: 'B3',  x: 300, y: 90,  diag: null }, // BONNE RÉPONSE (sur la médiatrice (m) au Nord de [AB])
-      { id: 'B4',  label: 'B4',  x: 380, y: 90,  diag: 'Cette bouée est trop à l’Est : elle est plus proche de B que de A.' },
-      { id: 'B5',  label: 'B5',  x: 460, y: 90,  diag: 'Piège ! Cette bouée est sur la perpendiculaire (p) passant par B, et non sur la médiatrice passant par le milieu I.' },
-      { id: 'B6',  label: 'B6',  x: 220, y: 150, diag: 'Ici la distance à A est plus petite que la distance à B.' },
-      { id: 'B7',  label: 'B7',  x: 380, y: 150, diag: 'Ici la distance à B est plus petite que la distance à A.' },
-      { id: 'B8',  label: 'B8',  x: 220, y: 210, diag: 'Cette bouée est sur le segment [AB], mais pas au milieu I.' },
-      { id: 'B9',  label: 'B9',  x: 300, y: 210, diag: 'C’est le milieu I de [AB] : le parchemin précise que M est situé au NORD du segment [AB] (et non sur [AB]).' },
-      { id: 'B10', label: 'B10', x: 380, y: 210, diag: 'Cette bouée est sur [IB] : elle est bien plus proche de B que de A.' },
-      { id: 'B11', label: 'B11', x: 300, y: 280, diag: 'Cette bouée est bien sur la médiatrice (m), mais au SUD de [AB] alors que l’indice indique au NORD !' },
-      { id: 'B12', label: 'B12', x: 460, y: 280, diag: 'Cette bouée est sur la droite (p) passant par B et au Sud de [AB].' }
+      { id: 'B1',  label: 'B1',  x: 290, y: 86,  diag: 'Piège visuel ! Cette bouée est à la verticale au-dessus du milieu I, mais comme [AB] est incliné, elle n’est pas sur la perpendiculaire (elle est plus proche de B que de A) !' },
+      { id: 'B2',  label: 'B2',  x: 210, y: 102, diag: 'Cette bouée est trop à l’Ouest : mesure avec le compas, elle est plus proche de A que de B.' },
+      { id: 'B3',  label: 'B3',  x: 250, y: 86,  diag: null }, // BONNE RÉPONSE (MA = MB = 187,5 px, au Nord de [AB])
+      { id: 'B4',  label: 'B4',  x: 335, y: 76,  diag: 'Cette bouée est trop à l’Est : elle est nettement plus proche de B que de A.' },
+      { id: 'B5',  label: 'B5',  x: 106, y: 146, diag: 'Piège ! Cette bouée est sur la perpendiculaire passant par A, et non par le milieu I.' },
+      { id: 'B6',  label: 'B6',  x: 404, y: 50,  diag: 'Piège ! Cette bouée est proche de la perpendiculaire passant par B, et non par le milieu I.' },
+      { id: 'B7',  label: 'B7',  x: 218, y: 212, diag: 'Cette bouée est sur [AI] : elle est bien plus proche de A que de B.' },
+      { id: 'B8',  label: 'B8',  x: 290, y: 182, diag: 'C’est le milieu I de [AB] : il vérifie bien IA = IB, mais l’indice précise que M est situé STRICTEMENT au Nord du segment [AB] !' },
+      { id: 'B9',  label: 'B9',  x: 362, y: 152, diag: 'Cette bouée est sur [IB] : elle est bien plus proche de B que de A.' },
+      { id: 'B10', label: 'B10', x: 325, y: 266, diag: 'Cette bouée est bien sur la médiatrice de [AB] (MA = MB), mais au SUD de [AB] alors que l’indice indique au NORD !' },
+      { id: 'B11', label: 'B11', x: 265, y: 275, diag: 'Cette bouée est au Sud de [AB] et plus proche de A que de B.' },
+      { id: 'B12', label: 'B12', x: 425, y: 235, diag: 'Cette bouée est au Sud de [AB] et bien plus proche de B que de A.' }
     ];
 
     const mapSvg = SVGTools.treasureMap({
@@ -827,15 +843,11 @@ window.ISLANDS_DATA[2] = {
       width: 600,
       height: 340,
       segments: [
-        { x1: 140, y1: 210, x2: 460, y2: 210, color: '#132A3E' }
-      ],
-      lines: [
-        { x1: 300, y1: 35, x2: 300, y2: 315, color: '#D97706', dashed: true },
-        { x1: 460, y1: 35, x2: 460, y2: 315, color: '#64748B', dashed: true }
+        { x1: 146, y1: 242, x2: 434, y2: 122, color: '#132A3E' }
       ],
       landmarks: [
-        { x: 140, y: 210, label: 'A', color: '#0E7490' },
-        { x: 460, y: 210, label: 'B', color: '#0E7490' }
+        { x: 146, y: 242, label: 'A', color: '#0E7490' },
+        { x: 434, y: 122, label: 'B', color: '#0E7490' }
       ],
       targets: buoys.map(b => ({
         id: b.id,
@@ -855,7 +867,7 @@ window.ISLANDS_DATA[2] = {
         id: `I2_PIR_ACT1_${code}`,
         skillId: 'I2_MEDIATRICE',
         skillLabel: 'Énigme du Pirate · Acte I : Localiser un point équidistant sur la carte',
-        storyContext: '🏴‍☠️ <strong>Les Quatre Balises — Acte I : La Carte (3 coups de pelle) :</strong> Utilise l’outil <strong>🔍 Agrandir &amp; Tracer</strong> si besoin pour repérer le milieu de <span class="math-inline">[AB]</span> et sa médiatrice !',
+        storyContext: '🏴‍☠️ <strong>Les Quatre Balises — Acte I : La Carte (3 coups de pelle) :</strong> Ouvre <strong>🔍 Agrandir &amp; Tracer</strong> (règle, équerre ou compas) pour construire la médiatrice de <span class="math-inline">[AB]</span> ou comparer les distances <span class="math-inline">MA</span> et <span class="math-inline">MB</span> !',
         prompt: `Le coffre est amarré à la bouée <strong>M</strong> qui vérifie les deux conditions suivantes :<br>
           <strong>• Indice 1 :</strong> Le point <strong>M</strong> est à égale distance des deux rochers <strong>A</strong> et <strong>B</strong> (<span class="math-inline">MA = MB</span>).<br>
           <strong>• Indice 2 :</strong> Le point <strong>M</strong> est situé strictement au <strong>Nord</strong> (au-dessus) du segment <span class="math-inline">[AB]</span>.<br>
@@ -867,12 +879,12 @@ window.ISLANDS_DATA[2] = {
         diagnoseTarget(clickedId) {
           return diagMap[clickedId] || null;
         },
-        hint: 'Un point équidistant de A et B (MA = MB) appartient obligatoirement à la médiatrice du segment [AB], qui passe par le milieu de [AB].',
+        hint: 'Un point équidistant de A et B (MA = MB) appartient à la médiatrice de [AB] : elle passe par le milieu de [AB] et est PERPENDICULAIRE à [AB] (attention, [AB] est incliné !).',
         progressiveHints: [
-          'Repère le milieu du segment [AB] (à mi-chemin entre A et B, sur la droite pointillée orange) et élimine la droite grise passant par B.',
-          'Sur la droite pointillée orange, seule la bouée <strong>B3</strong> est située au-dessus (au Nord) du segment [AB] !'
+          'Dans 🔍 Agrandir & Tracer, repère le milieu de [AB] (bouée B8) puis pose l’équerre le long de [AB] en B8 — ou vérifie au compas quelle bouée au Nord vérifie MA = MB.',
+          'La perpendiculaire à [AB] passant par son milieu B8 passe exactement par la <strong>bouée B3</strong> au Nord de [AB] (et non B1 qui est à la verticale) !'
         ],
-        explanation: `Comme <span class="math-inline">MA = MB</span>, le point M appartient à la <strong>médiatrice</strong> de [AB] (la droite verticale passant par le milieu de [AB]). Au Nord de [AB], c'est la <strong>bouée B3</strong> !`
+        explanation: `Comme <span class="math-inline">MA = MB</span>, le point M appartient à la <strong>médiatrice</strong> du segment incliné [AB] (perpendiculaire à [AB] en son milieu). Au Nord de [AB], l’unique bouée équidistante est la <strong>bouée B3</strong> !`
       },
 
       // ACTE II : Déverrouiller le cadenas à 4 chiffres (3 essais)

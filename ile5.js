@@ -274,7 +274,7 @@ window.ISLANDS_DATA[5] = {
           })}
         </div>
       `;
-      const ans = `${deg}° (la mesure d’un angle ne dépend pas de la longueur tracée de ses côtés)`;
+      const ans = `${deg}°`;
 
       return {
         id: `I5_P2_LONG_${deg}`,
@@ -285,7 +285,7 @@ window.ISLANDS_DATA[5] = {
         inputType: 'choice',
         choices: MathFmt.shuffle([
           ans,
-          `${deg * 2}° (car ses côtés sont deux fois plus longs)`,
+          `${deg * 2}°`,
           `${Math.round(deg / 2)}°`,
           `180°`
         ]),
@@ -300,41 +300,51 @@ window.ISLANDS_DATA[5] = {
     },
 
     bissectriceAngleTotal() {
-      const [A, O, B] = GeoLabels.triplet();
-      const Z = GeoLabels.otherPoint([A, O, B]);
-      const half = MathFmt.pick([26, 32, 38, 54, 62, 68]); // aigu (<45) ou obtus (>45)
+      const half = MathFmt.pick([24, 28, 32, 36, 42, 46]);
       const total = half * 2;
-      const startDeg = 12;
+      const supp = 180 - total;
 
       const svg = window.ISLANDS_DATA[5]._buildAngleSvg({
-        vx: 240, vy: 205, vertexLabel: O,
+        vx: 240, vy: 200, vertexLabel: 'O',
         rays: [
-          { deg: startDeg, label: B },
-          { deg: startDeg + half, label: Z, color: '#D97706', dashed: true },
-          { deg: startDeg + total, label: A, color: '#0E7490' }
+          { deg: 0, label: 'E' },
+          { deg: half, label: 'Z', color: '#D97706', dashed: true },
+          { deg: total, label: 'P', color: '#0E7490' },
+          { deg: 180, label: 'W' }
         ],
         arcs: [
-          { startDeg: startDeg, endDeg: startDeg + half, r: 44, color: '#D97706', ticks: true },
-          { startDeg: startDeg + half, endDeg: startDeg + total, r: 52, color: '#0284C7', ticks: true, label: `${half}°`, labelR: 76 }
+          { startDeg: 0, endDeg: half, r: 42, color: '#D97706', ticks: true, label: `${half}°`, labelR: 68 },
+          { startDeg: half, endDeg: total, r: 50, color: '#D97706', ticks: true },
+          { startDeg: total, endDeg: 180, r: 44, color: '#DC2626', label: '?', labelR: 68 }
         ]
       });
 
       return {
-        id: `I5_P2_BISSTOT_${A}${O}${B}_${total}`,
+        id: `I5_P2_BISSTOT_${half}_${supp}`,
         skillId: 'I5_BISSECTRICE',
-        skillLabel: 'Calculer l’angle total à partir d’une demi-mesure de bissectrice',
-        prompt: `Sur la figure codée ci-dessous, la demi-droite <span class="math-inline">[${O}${Z})</span> est la <strong>bissectrice</strong> de l’angle de sommet <strong>${O}</strong> et l’un des deux petits angles mesure <span class="math-inline">${half}°</span>.<br>Calcule la mesure totale (en degrés) de l’angle formé par <span class="math-inline">[${O}${A})</span> et <span class="math-inline">[${O}${B})</span> :`,
+        skillLabel: 'Combiner bissectrice et angle plat (180°)',
+        prompt: `Les points <strong>W, O, E</strong> sont alignés dans cet ordre (angle plat de <span class="math-inline">180°</span>). La demi-droite orange <span class="math-inline">[OZ)</span> est la <strong>bissectrice</strong> de l’angle formé par <span class="math-inline">[OE)</span> et <span class="math-inline">[OP)</span>, et l’un des deux demi-angles mesure <span class="math-inline">${half}°</span>.<br>Calcule la mesure (en degrés) de l’angle rouge marqué <strong>?</strong> :`,
         svgHtml: svg,
         inputType: 'number',
         keypad: 'number',
         unitSuffix: '°',
-        answer: [String(total), `${total}°`],
-        displayAnswer: `${total}°`,
+        answer: [String(supp), `${supp}°`],
+        displayAnswer: `${supp}°`,
         hints: [
-          `Les petits traits sur les deux arcs indiquent que les deux angles adjacents ont la <strong>même mesure</strong> (${half}° chacun).`,
-          `Additionne les deux moitiés : <span class="math-inline">${half}° + ${half}° = 2 × ${half}°</span>.`
+          `Étape 1 : Comme [OZ) est la bissectrice, l’angle complet entre [OE) et [OP) mesure <span class="math-inline">2 × ${half}° = ${total}°</span>.`,
+          `Étape 2 : W, O, E sont alignés (180°), donc l’angle rouge vaut <span class="math-inline">180° − ${total}°</span>.`
         ],
-        explanation: `Comme <span class="math-inline">[${O}${Z})</span> est la bissectrice, les deux parts valent <span class="math-inline">${half}°</span> : l’angle total mesure <span class="math-inline">2 × ${half}° = <strong>${total}°</strong></span>.`
+        explanation: `1) Par la bissectrice [OZ), l’angle entre [OE) et [OP) vaut <span class="math-inline">2 × ${half}° = ${total}°</span>.<br>2) Comme (EW) est un angle plat (180°), l’angle rouge vaut <span class="math-inline">180° − ${total}° = <strong>${supp}°</strong></span>.`,
+        diagnose(raw) {
+          const v = Number(String(raw).replace('°', '').trim());
+          if (v === total) {
+            return `${total}° est l’angle complet à droite (entre [OE) et [OP)), mais on te demande l’angle rouge supplémentaire à gauche : calcule 180° − ${total}° !`;
+          }
+          if (v === 180 - half) {
+            return `Attention : tu n’as soustrait qu’une seule moitié (${half}°) à 180° ! L’angle de droite mesure 2 × ${half}° = ${total}°.`;
+          }
+          return null;
+        }
       };
     },
 
@@ -746,18 +756,18 @@ window.ISLANDS_DATA[5] = {
 
     const [ax, ay] = ptOnRay(degA, 225);
     const [bx, by] = ptOnRay(degB, 225);
-    const [mx, my] = ptOnRay(midDeg, 165);
-    const [n1x, n1y] = ptOnRay(degA + 12, 165);
-    const [n2x, n2y] = ptOnRay(degB - 12, 165);
+    const [mx, my] = ptOnRay(midDeg, 175);
+    const [n1x, n1y] = ptOnRay(midDeg - 13, 142);
+    const [n2x, n2y] = ptOnRay(midDeg + 13, 198);
     const [onAx, onAy] = ptOnRay(degA, 145);
     const [onBx, onBy] = ptOnRay(degB, 145);
     const [supX, supY] = ptOnRay(suppMidDeg, 160);
 
     const buoys = [
-      { id: 'B1',  label: 'B1',  x: mx,   y: my,   diag: null }, // BONNE RÉPONSE (sur la bissectrice [OM) de AOB)
+      { id: 'B1',  label: 'B1',  x: onAx, y: onAy, diag: 'Cette bouée est posée directement sur le côté [OA) de l’angle !' },
       { id: 'B2',  label: 'B2',  x: n1x,  y: n1y,  diag: 'Cette bouée est trop proche du côté [OA) : les deux angles formés ne sont pas égaux !' },
       { id: 'B3',  label: 'B3',  x: n2x,  y: n2y,  diag: 'Cette bouée est trop proche du côté [OB) : elle ne partage pas l’angle en deux parts égales.' },
-      { id: 'B4',  label: 'B4',  x: onAx, y: onAy, diag: 'Cette bouée est posée directement sur le côté [OA) de l’angle !' },
+      { id: 'B4',  label: 'B4',  x: mx,   y: my,   diag: null }, // BONNE RÉPONSE (sur la bissectrice [OM) de AOB)
       { id: 'B5',  label: 'B5',  x: onBx, y: onBy, diag: 'Cette bouée est posée directement sur le côté [OB) de l’angle !' },
       { id: 'B6',  label: 'B6',  x: supX, y: supY, diag: 'Piège ! Cette bouée est sur la bissectrice de l’angle supplémentaire (à gauche de [OB)), et non à l’intérieur de l’angle AOB !' },
       { id: 'B7',  label: 'B7',  x: 130,  y: 195,  diag: 'Cette bouée est à l’extérieur de l’angle AOB (du côté Ouest).' },
@@ -802,22 +812,22 @@ window.ISLANDS_DATA[5] = {
         id: `I5_PIR_ACT1_${code}`,
         skillId: 'I5_BISSECTRICE',
         skillLabel: 'Énigme du Pirate · Acte I : Repérer la bissectrice d’un angle sur la carte',
-        storyContext: '🏴‍☠️ <strong>Les Caps du Sextant — Acte I : La Carte (3 coups de pelle) :</strong> Tu peux cliquer sur <strong>🔍 Agrandir &amp; Tracer</strong> pour placer la règle depuis le sommet <strong>O</strong> et partager l’angle en deux parts égales !',
+        storyContext: '🏴‍☠️ <strong>Les Caps du Sextant — Acte I : La Carte (3 coups de pelle) :</strong> Ouvre <strong>🔍 Agrandir &amp; Tracer (Compas &amp; Règle)</strong> pour construire la bissectrice depuis le sommet <strong>O</strong> — attention, les bouées intérieures ne sont pas à la même distance de O !',
         prompt: `Le coffre est amarré à l’unique bouée <strong>M</strong> située à l’intérieur de l’angle bleu de sommet <strong>O</strong> (formé par <span class="math-inline">[OA)</span> et <span class="math-inline">[OB)</span>) telle que la demi-droite <span class="math-inline">[OM)</span> soit la <strong>bissectrice</strong> de cet angle.<br>
           Clique sur la bonne bouée :`,
         svgHtml: mapSvg,
         inputType: 'interactive',
-        answer: 'B1',
-        displayAnswer: 'Bouée B1',
+        answer: 'B4',
+        displayAnswer: 'Bouée B4',
         diagnoseTarget(clickedId) {
           return diagMap[clickedId] || null;
         },
-        hint: 'La bissectrice [OM) part du sommet O et passe exactement au milieu de l’ouverture entre les deux traits bleus [OA) et [OB).',
+        hint: 'Dans 🔍 Agrandir & Tracer, trace un arc de centre O coupant [OA) et [OB), puis deux arcs de même rayon depuis ces deux intersections : la droite reliant O à leur croisement est la bissectrice !',
         progressiveHints: [
-          'Élimine les bouées posées sur [OA), sur [OB) ou à gauche de [OB) (comme B6 qui partage l’angle extérieur).',
-          'La demi-droite partant de O vers la <strong>bouée B1</strong> partage exactement l’angle bleu en deux parts égales. Clique sur B1 !'
+          'Élimine les bouées posées sur [OA) (B1), sur [OB) (B5) ou à gauche de [OB) (B6 partage l’angle supplémentaire). Compare ensuite B2, B3 et B4 au compas.',
+          'La bissectrice partant de O passe exactement par la <strong>bouée B4</strong>. Clique sur B4 !'
         ],
-        explanation: `La demi-droite <span class="math-inline">[OM)</span> passant par la <strong>bouée B1</strong> partage l'angle bleu en deux angles adjacents de même mesure : c'est sa <strong>bissectrice</strong> !`
+        explanation: `La demi-droite <span class="math-inline">[OM)</span> passant par la <strong>bouée B4</strong> partage l’angle bleu en deux angles adjacents de même mesure : c’est sa <strong>bissectrice</strong> !`
       },
 
       // ACTE II : Déverrouiller le cadenas à 4 chiffres (3 essais)
@@ -825,7 +835,7 @@ window.ISLANDS_DATA[5] = {
         id: `I5_PIR_ACT2_${code}`,
         skillId: 'I5_ANGLES_CALCULS',
         skillLabel: 'Énigme du Pirate · Acte II : Déverrouiller le cadenas à 4 chiffres',
-        storyContext: `💰 <strong>Les Caps du Sextant — Acte II : Le Cadenas (3 essais) :</strong> Tu as repêché le coffre à la bouée <strong>M (B1)</strong> !`,
+        storyContext: `💰 <strong>Les Caps du Sextant — Acte II : Le Cadenas (3 essais) :</strong> Tu as repêché le coffre à la bouée <strong>M (B4)</strong> !`,
         prompt: `Sur le sextant gravé du coffre, l'angle complet entre <span class="math-inline">[OA)</span> et <span class="math-inline">[OB)</span> mesure <span class="math-inline">${alpha}°</span>.<br>
           Compose le <strong>code à 4 chiffres</strong> du cadenas en accolant :<br>
           <strong>1.</strong> La mesure (en degrés) de chacun des deux angles partagés par la <strong>bissectrice</strong> <span class="math-inline">[OM)</span> ;<br>

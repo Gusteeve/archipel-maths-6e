@@ -386,6 +386,10 @@ window.SVGTools = {
       }
     });
 
+    if (opts.customSvg) {
+      svg += opts.customSvg;
+    }
+
     (opts.targets || []).forEach(t => {
       const labelW = Math.max(34, String(t.label || '').length * 8 + 10);
       const escId = this._escAttr(t.id);

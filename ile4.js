@@ -381,8 +381,8 @@ window.ISLANDS_DATA[4] = {
       const d = MathFmt.pick([10, 12, 14, 16]);
       const r = d / 2;
       const om = r + 1; // r < om < d ! Piège : l'élève compare om à d au lieu de r
-      const ans = `À l'extérieur du disque (car son rayon vaut ${r} cm et ${om} > ${r})`;
-      const trap = `À l'intérieur du disque (car ${om} < ${d})`;
+      const ans = `À l’extérieur du disque`;
+      const trap = `Strictement à l’intérieur du disque`;
 
       return {
         id: `I4_P2_PIEGED_${d}_${om}`,
@@ -393,8 +393,8 @@ window.ISLANDS_DATA[4] = {
         choices: MathFmt.shuffle([
           ans,
           trap,
-          `Sur le cercle de diamètre ${d} cm`,
-          `Au milieu d'un rayon`
+          `Sur le cercle (bord du disque)`,
+          `Au centre O du disque`
         ]),
         answer: ans,
         displayAnswer: ans,
@@ -614,12 +614,12 @@ window.ISLANDS_DATA[4] = {
         svgHtml: chartSvg,
         inputType: 'choice',
         choices: MathFmt.shuffle([
-          `La balise B₃ (car ${MathFmt.formatDec(dB3)} km > ${rRecifStr} km)`,
-          `La balise B₁ (car ${MathFmt.formatDec(dB1)} km < ${diamRecif} km)`,
-          `La balise B₂ (car ${MathFmt.formatDec(dB2)} km = ${rRecifStr} km, donc elle est hors du disque)`,
-          `Les trois balises sont sûres car leurs distances sont inférieures à ${diamRecif} km`
+          `La balise B₃`,
+          `La balise B₁`,
+          `La balise B₂`,
+          `Les trois balises sont sûres`
         ]),
-        answer: `La balise B₃ (car ${MathFmt.formatDec(dB3)} km > ${rRecifStr} km)`,
+        answer: `La balise B₃`,
         displayAnswer: `La balise B₃ (${MathFmt.formatDec(dB3)} km)`,
         hints: [
           `Une balise est sûre si sa distance au phare O est <strong>strictement supérieure</strong> au rayon <span class="math-inline">${rRecifStr} km</span> (attention : B₂ est sur le contour, donc encore dans le disque !).`,
@@ -703,42 +703,52 @@ window.ISLANDS_DATA[4] = {
     const perimABM = distAB + rA + rB;  // 2 chiffres (19 à 29)
     const code = `${diamA}${perimABM}`;
 
-    // Carte Thème 4 (Bancs de Sable & Épave)
-    // Phare A(190, 195), Phare B(390, 195), AB = 200 px
-    // Cercle (C_A) : centre A(190, 195), r = 130 px
-    // Cercle (C_B) : centre B(390, 195), r = 115 px
-    // Intersection Nord des deux cercles : x = 190 + (200^2 + 130^2 - 115^2)/(2*200) = 190 + 109.2 = 299, y = 195 - sqrt(130^2 - 109.2^2) = 195 - 70.5 = 124.5
-    // Intersection Sud des deux cercles : (299, 265.5)
+    // Carte Thème 4 (Bancs de Sable & Épave) — AUCUN cercle pré-tracé !
+    // Phare A(195, 215), Phare B(395, 185), AB = 202.2 px
+    // Gabarits de rayons affichés en haut à gauche pour le compas : R_A = 125 px, R_B = 115 px
+    // Intersection Nord exacte : (291, 135) [dA = 125.0, dB = 115.4] ; Sud : (310, 263) ; sur [AB] à R_A : (319, 196)
     const buoys = [
-      { id: 'B1',  label: 'B1',  x: 299, y: 125, diag: null }, // BONNE RÉPONSE : sur (C_A) et sur le bord de (D_B), au Nord de (AB)
-      { id: 'B2',  label: 'B2',  x: 299, y: 266, diag: 'Cette bouée vérifie bien AM = R_A et BM ≤ R_B, mais elle est au SUD de (AB) alors que l’indice indique au NORD !' },
-      { id: 'B3',  label: 'B3',  x: 255, y: 145, diag: 'Cette bouée est bien à l’intérieur du disque (D_B), mais elle est à l’INTÉRIEUR du cercle (C_A) (AM < R_A) au lieu d’être SUR le cercle !' },
-      { id: 'B4',  label: 'B4',  x: 320, y: 195, diag: 'Cette bouée est sur le segment [AB] : elle vérifie AM = R_A, mais l’indice précise que M n’est pas aligné avec A et B !' },
-      { id: 'B5',  label: 'B5',  x: 190, y: 65,  diag: 'Cette bouée est bien sur le cercle (C_A), mais elle est beaucoup trop loin de B (à l’extérieur du disque (D_B)) !' },
-      { id: 'B6',  label: 'B6',  x: 390, y: 80,  diag: 'Cette bouée est sur le cercle (C_B), mais à l’extérieur du cercle (C_A) !' },
-      { id: 'B7',  label: 'B7',  x: 115, y: 90,  diag: 'Cette bouée est à l’extérieur des deux cercles.' },
-      { id: 'B8',  label: 'B8',  x: 470, y: 95,  diag: 'Cette bouée est à l’extérieur des deux cercles.' },
-      { id: 'B9',  label: 'B9',  x: 120, y: 295, diag: 'Cette bouée est au Sud et à l’extérieur des deux cercles.' },
-      { id: 'B10', label: 'B10', x: 475, y: 290, diag: 'Cette bouée est au Sud et à l’extérieur des deux cercles.' },
-      { id: 'B11', label: 'B11', x: 350, y: 145, diag: 'Cette bouée est à l’intérieur du disque (D_B), mais à l’extérieur du cercle (C_A).' },
-      { id: 'B12', label: 'B12', x: 240, y: 245, diag: 'Cette bouée est au Sud de (AB) et à l’intérieur de (C_A).' }
+      { id: 'B1',  label: 'B1',  x: 290, y: 62,  diag: 'Cette bouée est trop loin au Nord : mesure au compas, AM > R_A et BM > R_B !' },
+      { id: 'B2',  label: 'B2',  x: 310, y: 263, diag: 'Cette bouée vérifie bien AM = R_A et BM ≤ R_B, mais elle est au SUD de (AB) alors que l’indice indique au NORD !' },
+      { id: 'B3',  label: 'B3',  x: 285, y: 175, diag: 'Piège ! Cette bouée est dans le disque (D_B) (BM ≤ R_B), mais elle est strictement à l’INTÉRIEUR du cercle (C_A) (AM < R_A) au lieu d’être SUR le cercle !' },
+      { id: 'B4',  label: 'B4',  x: 319, y: 196, diag: 'Cette bouée vérifie bien AM = R_A et BM ≤ R_B, mais elle est sur le segment [AB] (alignée avec A et B) !' },
+      { id: 'B5',  label: 'B5',  x: 221, y: 93,  diag: 'Cette bouée est bien sur le cercle de centre A et de rayon R_A, mais elle est beaucoup trop loin de B (hors du disque D_B) !' },
+      { id: 'B6',  label: 'B6',  x: 391, y: 70,  diag: 'Cette bouée est à distance R_B de B, mais bien trop loin de A (hors du cercle C_A) !' },
+      { id: 'B7',  label: 'B7',  x: 291, y: 135, diag: null }, // BONNE RÉPONSE : AM = R_A et BM = R_B (donc ∈ D_B), au Nord de (AB)
+      { id: 'B8',  label: 'B8',  x: 475, y: 95,  diag: 'Cette bouée est trop à l’Est : elle est hors du cercle (C_A) et hors du disque (D_B).' },
+      { id: 'B9',  label: 'B9',  x: 110, y: 295, diag: 'Cette bouée est au Sud-Ouest, hors du disque (D_B).' },
+      { id: 'B10', label: 'B10', x: 485, y: 275, diag: 'Cette bouée est au Sud-Est, hors des deux zones.' },
+      { id: 'B11', label: 'B11', x: 348, y: 128, diag: 'Cette bouée est bien dans le disque (D_B), mais elle est à l’extérieur du cercle (C_A) (AM > R_A) !' },
+      { id: 'B12', label: 'B12', x: 235, y: 278, diag: 'Cette bouée est au Sud de (AB) et à l’intérieur de (C_A).' }
     ];
+
+    const gabaritSvg = `
+      <g>
+        <rect x="30" y="26" width="174" height="60" rx="8" fill="rgba(255,253,248,0.95)" stroke="#B45309" stroke-width="1.4"/>
+        <text x="117" y="40" text-anchor="middle" font-family="Lexend, sans-serif" font-size="10" font-weight="800" fill="#132A3E">🧭 Gabarits (Compas)</text>
+        <line x1="40" y1="54" x2="165" y2="54" stroke="#0E7490" stroke-width="2.6"/>
+        <line x1="40" y1="49" x2="40" y2="59" stroke="#0E7490" stroke-width="2.2"/>
+        <line x1="165" y1="49" x2="165" y2="59" stroke="#0E7490" stroke-width="2.2"/>
+        <text x="174" y="58" font-family="Lexend, sans-serif" font-size="11" font-weight="800" fill="#0E7490">R_A</text>
+        <line x1="40" y1="74" x2="155" y2="74" stroke="#D97706" stroke-width="2.6"/>
+        <line x1="40" y1="69" x2="40" y2="79" stroke="#D97706" stroke-width="2.2"/>
+        <line x1="155" y1="69" x2="155" y2="79" stroke="#D97706" stroke-width="2.2"/>
+        <text x="164" y="78" font-family="Lexend, sans-serif" font-size="11" font-weight="800" fill="#D97706">R_B</text>
+      </g>
+    `;
 
     const mapSvg = SVGTools.treasureMap({
       theme: 4,
       width: 600,
       height: 340,
-      circles: [
-        { cx: 190, cy: 195, r: 130, color: '#0E7490', dashed: false },
-        { cx: 390, cy: 195, r: 115, color: '#D97706', fill: 'rgba(245, 158, 11, 0.14)', dashed: true }
-      ],
       segments: [
-        { x1: 190, y1: 195, x2: 390, y2: 195, color: '#132A3E', dashed: true }
+        { x1: 195, y1: 215, x2: 395, y2: 185, color: '#132A3E', dashed: true }
       ],
       landmarks: [
-        { x: 190, y: 195, label: 'A', color: '#0E7490' },
-        { x: 390, y: 195, label: 'B', color: '#D97706' }
+        { x: 195, y: 215, label: 'A', color: '#0E7490' },
+        { x: 395, y: 185, label: 'B', color: '#D97706' }
       ],
+      customSvg: gabaritSvg,
       targets: buoys.map(b => ({
         id: b.id,
         label: b.label,
@@ -756,26 +766,26 @@ window.ISLANDS_DATA[4] = {
       {
         id: `I4_PIR_ACT1_${code}`,
         skillId: 'I4_CERCLE_DISQUE',
-        skillLabel: 'Énigme du Pirate · Acte I : Intersection d’un cercle et d’un disque',
-        storyContext: '🏴‍☠️ <strong>Les Cercles des Bancs de Sable — Acte I : La Carte (3 coups de pelle) :</strong> Le cercle bleu <span class="math-inline">(C<sub>A</sub>)</span> a pour centre A et le disque doré <span class="math-inline">(D<sub>B</sub>)</span> a pour centre B.',
+        skillLabel: 'Énigme du Pirate · Acte I : Intersection d’un cercle et d’un disque au compas',
+        storyContext: '🏴‍☠️ <strong>Les Cercles des Bancs de Sable — Acte I : La Carte (3 coups de pelle) :</strong> Ouvre <strong>🔍 Agrandir &amp; Tracer (Compas)</strong>, prends l’écartement des gabarits <strong>R<sub>A</sub></strong> et <strong>R<sub>B</sub></strong> en haut à gauche, puis trace les arcs depuis <strong>A</strong> et <strong>B</strong> !',
         prompt: `Le coffre est amarré à l’unique bouée <strong>M</strong> qui vérifie les trois conditions suivantes :<br>
-          <strong>• Condition 1 :</strong> <span class="math-inline">M ∈ (C<sub>A</sub>)</span> (M est <strong>sur</strong> le cercle bleu de centre A).<br>
-          <strong>• Condition 2 :</strong> <span class="math-inline">M ∈ (D<sub>B</sub>)</span> (M appartient au disque doré de centre B).<br>
+          <strong>• Condition 1 :</strong> <span class="math-inline">M</span> est <strong>sur</strong> le cercle <span class="math-inline">(C<sub>A</sub>)</span> de centre A et de rayon <span class="math-inline">R<sub>A</sub></span> (<span class="math-inline">AM = R<sub>A</sub></span>).<br>
+          <strong>• Condition 2 :</strong> <span class="math-inline">M</span> appartient au disque <span class="math-inline">(D<sub>B</sub>)</span> de centre B et de rayon <span class="math-inline">R<sub>B</sub></span> (<span class="math-inline">BM ≤ R<sub>B</sub></span>).<br>
           <strong>• Condition 3 :</strong> M n’est pas alignée avec A et B, et se trouve au <strong>Nord</strong> (au-dessus) de <span class="math-inline">(AB)</span>.<br>
           Clique sur la bonne bouée :`,
         svgHtml: mapSvg,
         inputType: 'interactive',
-        answer: 'B1',
-        displayAnswer: 'Bouée B1',
+        answer: 'B7',
+        displayAnswer: 'Bouée B7',
         diagnoseTarget(clickedId) {
           return diagMap[clickedId] || null;
         },
-        hint: 'Suis le contour bleu du cercle (C_A) dans sa partie supérieure (au-dessus de [AB]) et repère où il rencontre le disque doré (D_B).',
+        hint: 'Dans 🔍 Agrandir & Tracer, règle le compas sur la longueur du segment bleu R_A puis pique en A pour tracer le cercle (C_A) ; fais de même avec R_B depuis B.',
         progressiveHints: [
-          'La condition 1 impose que M soit exactement sur le trait plein bleu (élimine B3 et B11 qui ne sont pas sur le cercle bleu).',
-          'Au-dessus de [AB], le cercle bleu rencontre le contour du disque doré exactement à la <strong>bouée B1</strong>. Clique dessus !'
+          'La condition 1 impose AM = R_A (élimine B3 qui est à l’intérieur et B11 qui est trop loin de A). La condition 3 élimine B4 (sur [AB]) et B2 (au Sud).',
+          'Au Nord de (AB), l’arc de centre A (rayon R_A) et l’arc de centre B (rayon R_B) se coupent exactement sur la <strong>bouée B7</strong>. Clique dessus !'
         ],
-        explanation: `Au Nord de (AB), le seul point situé à la fois sur le cercle bleu <span class="math-inline">(C<sub>A</sub>)</span> et dans le disque doré <span class="math-inline">(D<sub>B</sub>)</span> est la <strong>bouée B1</strong> !`
+        explanation: `Au Nord de (AB), le seul point situé à la fois sur le cercle <span class="math-inline">(C<sub>A</sub>)</span> (<span class="math-inline">AM = R<sub>A</sub></span>) et dans le disque <span class="math-inline">(D<sub>B</sub>)</span> (<span class="math-inline">BM ≤ R<sub>B</sub></span>) est la <strong>bouée B7</strong> !`
       },
 
       // ACTE II : Déverrouiller le cadenas à 4 chiffres (3 essais)
@@ -783,7 +793,7 @@ window.ISLANDS_DATA[4] = {
         id: `I4_PIR_ACT2_${code}`,
         skillId: 'I4_RAYON_DIAMETRE',
         skillLabel: 'Énigme du Pirate · Acte II : Déverrouiller le cadenas à 4 chiffres',
-        storyContext: `💰 <strong>Les Cercles des Bancs de Sable — Acte II : Le Cadenas (3 essais) :</strong> Tu as remonté le coffre à la bouée <strong>M (B1)</strong> !`,
+        storyContext: `💰 <strong>Les Cercles des Bancs de Sable — Acte II : Le Cadenas (3 essais) :</strong> Tu as remonté le coffre à la bouée <strong>M (B7)</strong> !`,
         prompt: `Sur le parchemin, on lit : <span class="math-inline">AB = ${distAB} km</span>, le cercle bleu <span class="math-inline">(C<sub>A</sub>)</span> a pour rayon <span class="math-inline">R<sub>A</sub> = ${rA} km</span> et la bouée <strong>M</strong> se trouve sur le cercle frontière du disque doré de rayon <span class="math-inline">R<sub>B</sub> = ${rB} km</span>.<br>
           Compose le <strong>code à 4 chiffres</strong> du cadenas en accolant :<br>
           <strong>1.</strong> Le <strong>diamètre</strong> du cercle bleu <span class="math-inline">(C<sub>A</sub>)</span> (en km) ;<br>

@@ -533,7 +533,7 @@ window.ISLANDS_DATA[8] = {
         ],
         rightCorners: [0, 1, 2] // 3 angles droits codés sur 4 !
       });
-      const ans = `Un rectangle (un quadrilatère ayant 3 angles droits a forcément 4 angles droits)`;
+      const ans = `Un rectangle (et l’angle en ${D} mesure 90°)`;
 
       return {
         id: `I8_P2_3ANG_${A}${B}${C}${D}`,
@@ -544,9 +544,9 @@ window.ISLANDS_DATA[8] = {
         inputType: 'choice',
         choices: MathFmt.shuffle([
           ans,
-          `Un quadrilatère quelconque dont l’angle en ${D} est aigu`,
-          `Un losange dont l’angle en ${D} vaut 90°`,
-          `On ne peut pas connaître la mesure de l’angle en ${D}`
+          `Un carré (et l’angle en ${D} mesure 90°)`,
+          `Un losange (et l’angle en ${D} mesure 90°)`,
+          `Un quadrilatère quelconque (on ne peut pas connaître l’angle en ${D})`
         ]),
         answer: ans,
         displayAnswer: 'Un rectangle (angle en ' + D + ' = 90°)',
@@ -931,21 +931,21 @@ window.ISLANDS_DATA[8] = {
     const halfDiag = diag / 2; // 2 chiffres (11 à 15)
     const code = `${perim}${halfDiag}`;
 
-    // 3 balises fixées : A(150, 95), B(370, 95), C(370, 235)
-    // Le 4e sommet D pour former le rectangle ABCD est en (150, 235) !
+    // Rectangle incliné exact : A(160, 145), B(340, 65), C(400, 200) -> AB=(180,-80), BC=(60,135), AB·BC = 0 !
+    // Le 4e sommet D = A + BC est exactement en (220, 280) !
     const buoys = [
-      { id: 'B1',  label: 'B1',  x: 150, y: 235, diag: null }, // BONNE RÉPONSE : D(150, 235) -> rectangle ABCD
-      { id: 'B2',  label: 'B2',  x: 520, y: 235, diag: 'Piège ! Cette bouée forme un parallélogramme non rectangle (ABDC est croisé, et les angles ne sont pas droits).' },
-      { id: 'B3',  label: 'B3',  x: 260, y: 165, diag: 'Cette bouée est le centre O (intersection des diagonales), pas le 4e sommet du rectangle !' },
-      { id: 'B4',  label: 'B4',  x: 260, y: 95,  diag: 'Cette bouée est le milieu du côté [AB] !' },
-      { id: 'B5',  label: 'B5',  x: 370, y: 165, diag: 'Cette bouée est le milieu du côté [BC] !' },
-      { id: 'B6',  label: 'B6',  x: 260, y: 235, diag: 'Cette bouée est trop à l’Est : le côté [DC] serait plus court que [AB] (trapèze rectangle, pas rectangle).' },
-      { id: 'B7',  label: 'B7',  x: 150, y: 165, diag: 'Cette bouée est trop au Nord : le côté [AD] serait deux fois plus court que [BC].' },
-      { id: 'B8',  label: 'B8',  x: 150, y: 295, diag: 'Cette bouée est trop au Sud : le côté [AD] serait plus long que [BC] (ce ne serait pas un rectangle).' },
-      { id: 'B9',  label: 'B9',  x: 90,  y: 235, diag: 'Cette bouée est trop à l’Ouest : l’angle en A ne serait pas un angle droit !' },
-      { id: 'B10', label: 'B10', x: 90,  y: 95,  diag: 'Cette bouée est alignée avec A et B au Nord, pas au Sud.' },
-      { id: 'B11', label: 'B11', x: 460, y: 165, diag: 'Cette bouée est à l’Est du segment [BC].' },
-      { id: 'B12', label: 'B12', x: 370, y: 295, diag: 'Cette bouée est alignée avec B et C à l’Est.' }
+      { id: 'B1',  label: 'B1',  x: 160, y: 280, diag: 'Piège visuel ! Cette bouée est à la verticale sous A, mais comme [AB] est incliné, l’angle en A n’est pas un angle droit !' },
+      { id: 'B2',  label: 'B2',  x: 260, y: 262, diag: 'Cette bouée est trop proche de C : le côté [DC] serait plus court que [AB] (trapèze rectangle, pas rectangle).' },
+      { id: 'B3',  label: 'B3',  x: 280, y: 173, diag: 'Cette bouée est le centre O (intersection des diagonales), pas le 4e sommet du rectangle !' },
+      { id: 'B4',  label: 'B4',  x: 250, y: 105, diag: 'Cette bouée est le milieu du côté [AB] !' },
+      { id: 'B5',  label: 'B5',  x: 370, y: 133, diag: 'Cette bouée est le milieu du côté [BC] !' },
+      { id: 'B6',  label: 'B6',  x: 220, y: 280, diag: null }, // BONNE RÉPONSE : D(220, 280) -> rectangle ABCD exact
+      { id: 'B7',  label: 'B7',  x: 202, y: 238, diag: 'Cette bouée est bien sur la perpendiculaire à [AB] passant par A, mais elle est trop proche de A (AD < BC) !' },
+      { id: 'B8',  label: 'B8',  x: 155, y: 232, diag: 'Cette bouée est trop à l’Ouest et trop au Nord : ni l’angle en A ni la longueur AD ne conviennent.' },
+      { id: 'B9',  label: 'B9',  x: 105, y: 195, diag: 'Cette bouée est trop à l’Ouest : l’angle en A serait obtus et non droit.' },
+      { id: 'B10', label: 'B10', x: 460, y: 120, diag: 'Cette bouée est à l’Est du côté [BC] : le quadrilatère serait croisé !' },
+      { id: 'B11', label: 'B11', x: 330, y: 290, diag: 'Cette bouée est trop au Sud-Est : l’angle en C ne serait pas droit.' },
+      { id: 'B12', label: 'B12', x: 490, y: 240, diag: 'Cette bouée est bien trop à l’Est de C.' }
     ];
 
     const mapSvg = SVGTools.treasureMap({
@@ -953,13 +953,13 @@ window.ISLANDS_DATA[8] = {
       width: 600,
       height: 340,
       segments: [
-        { x1: 150, y1: 95, x2: 370, y2: 95,  color: '#0E7490' },
-        { x1: 370, y1: 95, x2: 370, y2: 235, color: '#0E7490' }
+        { x1: 160, y1: 145, x2: 340, y2: 65,  color: '#0E7490' },
+        { x1: 340, y1: 65,  x2: 400, y2: 200, color: '#0E7490' }
       ],
       landmarks: [
-        { x: 150, y: 95,  label: 'A', color: '#0E7490' },
-        { x: 370, y: 95,  label: 'B', color: '#0E7490' },
-        { x: 370, y: 235, label: 'C', color: '#0E7490' }
+        { x: 160, y: 145, label: 'A', color: '#0E7490' },
+        { x: 340, y: 65,  label: 'B', color: '#0E7490' },
+        { x: 400, y: 200, label: 'C', color: '#0E7490' }
       ],
       targets: buoys.map(b => ({
         id: b.id,
@@ -978,23 +978,23 @@ window.ISLANDS_DATA[8] = {
       {
         id: `I8_PIR_ACT1_${code}`,
         skillId: 'I8_RECONNAITRE_CODAGE',
-        skillLabel: 'Énigme du Pirate · Acte I : Placer le 4e sommet d’un rectangle sur la carte',
-        storyContext: '🏴‍☠️ <strong>Les Quatre Balises de l’Amirauté — Acte I : La Carte (3 coups de pelle) :</strong> Tu peux cliquer sur <strong>🔍 Agrandir &amp; Tracer</strong> pour utiliser l’équerre et la règle sur la carte !',
+        skillLabel: 'Énigme du Pirate · Acte I : Placer le 4e sommet d’un rectangle incliné',
+        storyContext: '🏴‍☠️ <strong>Les Quatre Balises de l’Amirauté — Acte I : La Carte (3 coups de pelle) :</strong> Attention, la figure est inclinée ! Ouvre <strong>🔍 Agrandir &amp; Tracer</strong> pour utiliser l’équerre (ou le compas) sur la carte !',
         prompt: `Les trois balises <strong>A, B, C</strong> forment déjà deux côtés consécutifs <span class="math-inline">[AB]</span> et <span class="math-inline">[BC]</span> d’un <strong>rectangle ABCD</strong>.<br>
           Clique sur l’unique bouée correspondant au <strong>4<sup>e</sup> sommet D</strong> de ce rectangle :`,
         svgHtml: mapSvg,
         inputType: 'interactive',
-        answer: 'B1',
-        displayAnswer: 'Bouée B1 (sommet D)',
+        answer: 'B6',
+        displayAnswer: 'Bouée B6 (sommet D)',
         diagnoseTarget(clickedId) {
           return diagMap[clickedId] || null;
         },
-        hint: 'Dans un rectangle ABCD, les côtés opposés [AD] et [BC] sont parallèles et de même longueur, et les 4 angles sont droits.',
+        hint: 'Dans un rectangle ABCD, les côtés [AD] et [DC] sont perpendiculaires à [AB] et [BC], et on a AD = BC et DC = AB.',
         progressiveHints: [
-          'Le point D doit être situé à la verticale sous le point A (pour former un angle droit en A) et aligné horizontalement avec C (pour former un angle droit en C).',
-          'À l’intersection de la verticale passant par A et de l’horizontale passant par C se trouve la <strong>bouée B1</strong>. Clique dessus !'
+          'Dans 🔍 Agrandir & Tracer, pose l’équerre sur [AB] en A pour tracer la perpendiculaire (attention : B1 est à la verticale mais ne fait pas 90° avec [AB] !), puis trace la perpendiculaire à [BC] en C — ou reporte les longueurs BC et AB au compas.',
+          'Les deux perpendiculaires (en A et en C) se coupent exactement sur la <strong>bouée B6</strong>. Clique dessus !'
         ],
-        explanation: `En complétant les deux côtés manquants [AD] et [DC] à angle droit et de même longueur que [BC] et [AB], le 4<sup>e</sup> sommet D du rectangle <span class="math-inline">ABCD</span> est la <strong>bouée B1</strong> !`
+        explanation: `En traçant la perpendiculaire à [AB] passant par A et la perpendiculaire à [BC] passant par C (ou au compas avec <span class="math-inline">AD = BC</span> et <span class="math-inline">CD = AB</span>), le 4<sup>e</sup> sommet D du rectangle <span class="math-inline">ABCD</span> est la <strong>bouée B6</strong> !`
       },
 
       // ACTE II : Déverrouiller le cadenas à 4 chiffres (3 essais)
@@ -1002,7 +1002,7 @@ window.ISLANDS_DATA[8] = {
         id: `I8_PIR_ACT2_${code}`,
         skillId: 'I8_DIAGONALES',
         skillLabel: 'Énigme du Pirate · Acte II : Déverrouiller le cadenas à 4 chiffres',
-        storyContext: `💰 <strong>Les Quatre Balises de l’Amirauté — Acte II : Le Cadenas (3 essais) :</strong> Tu as remonté le coffre au sommet <strong>D (B1)</strong> du rectangle <span class="math-inline">ABCD</span> !`,
+        storyContext: `💰 <strong>Les Quatre Balises de l’Amirauté — Acte II : Le Cadenas (3 essais) :</strong> Tu as remonté le coffre au sommet <strong>D (B6)</strong> du rectangle <span class="math-inline">ABCD</span> !`,
         prompt: `Sur le parchemin gravé du coffre, le rectangle <span class="math-inline">ABCD</span> a pour longueur <span class="math-inline">AB = ${L} m</span>, pour largeur <span class="math-inline">BC = ${l} m</span>, et sa diagonale <span class="math-inline">[AC]</span> mesure <span class="math-inline">${diag} m</span> (les diagonales se coupent en <strong>O</strong>).<br>
           Compose le <strong>code à 4 chiffres</strong> du cadenas en accolant :<br>
           <strong>1.</strong> Le <strong>périmètre</strong> du rectangle <span class="math-inline">ABCD</span> (en m) ;<br>
