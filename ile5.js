@@ -774,8 +774,8 @@ window.ISLANDS_DATA[5] = {
       { id: 'B8',  label: 'B8',  x: 110,  y: 275,  diag: 'Cette bouée est sur l’horizon Ouest [OW), en dehors de l’angle AOB.' },
       { id: 'B9',  label: 'B9',  x: 500,  y: 275,  diag: 'Cette bouée est sur l’horizon Est [OE), sous le côté [OA).' },
       { id: 'B10', label: 'B10', x: 300,  y: 65,   diag: 'Cette bouée est à la verticale de O (90°), à gauche du côté [OB).' },
-      { id: 'B11', label: 'B11', x: 210,  y: 315,  diag: 'Cette bouée est au Sud de l’horizon (EW).' },
-      { id: 'B12', label: 'B12', x: 410,  y: 315,  diag: 'Cette bouée est au Sud de l’horizon (EW).' }
+      { id: 'B11', label: 'B11', x: 210,  y: 296,  diag: 'Cette bouée est au Sud de l’horizon (EW).' },
+      { id: 'B12', label: 'B12', x: 388,  y: 296,  diag: 'Cette bouée est au Sud de l’horizon (EW).' }
     ];
 
     const mapSvg = SVGTools.treasureMap({

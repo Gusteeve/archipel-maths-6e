@@ -566,9 +566,9 @@ window.ISLANDS_DATA[4] = {
       ],
       points: [
         { x: 230, y: 130, label: 'O (Phare)', dy: -12, color: '#132A3E' },
-        { x: 268, y: 102, label: `B₁ (${MathFmt.formatDec(dB1)} km)`, dx: 42, dy: -4, color: '#DC2626' },
-        { x: 182, y: 90, label: `B₂ (${MathFmt.formatDec(dB2)} km)`, dx: -44, dy: -6, color: '#D97706' },
-        { x: 312, y: 168, label: `B₃ (${MathFmt.formatDec(dB3)} km)`, dx: 46, dy: 8, color: '#16A34A' }
+        { x: 268, y: 102, label: `B₁ (${MathFmt.formatDec(dB1)} km)`, dx: 52, dy: -8, color: '#DC2626' },
+        { x: 182, y: 90, label: `B₂ (${MathFmt.formatDec(dB2)} km)`, dx: -48, dy: -6, color: '#D97706' },
+        { x: 312, y: 168, label: `B₃ (${MathFmt.formatDec(dB3)} km)`, dx: 58, dy: 8, color: '#16A34A' }
       ]
     });
 

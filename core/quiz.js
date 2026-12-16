@@ -240,6 +240,35 @@ Object.assign(window.App, {
         storyEl.style.display = 'none';
       }
 
+      const sceneBox = document.getElementById('sceneIllustrationBox');
+      if (sceneBox) {
+        const islandMod = window.ISLANDS_DATA[s.islandId];
+        if (s.stageNum === 4) {
+          const title = (islandMod && islandMod.voyageTitle) ? islandMod.voyageTitle : `Mission — Île ${s.islandId}`;
+          sceneBox.className = 'scene-illustration-box is-voyage';
+          sceneBox.style.display = 'block';
+          sceneBox.innerHTML = `
+            <img src="assets/voyage_ile${s.islandId}.jpg" alt="${title.replace(/"/g, '&quot;')}" loading="lazy"
+              onerror="this.parentElement.style.display='none'" />
+            <div class="scene-caption">🗺️ ${title}</div>
+          `;
+        } else if (s.stageNum === 5 && s.index >= 1) {
+          sceneBox.className = 'scene-illustration-box is-pirate-chest';
+          sceneBox.style.display = 'flex';
+          sceneBox.innerHTML = `
+            <img src="assets/coffre.jpg" alt="Coffre du Pirate" loading="lazy"
+              onerror="this.parentElement.style.display='none'" />
+            <div class="chest-caption">
+              <strong>🔐 Coffre repêché — Cadenas secret</strong>
+              <span>Utilise les indices du parchemin ci-dessous pour composer la combinaison et ouvrir le coffre !</span>
+            </div>
+          `;
+        } else {
+          sceneBox.style.display = 'none';
+          sceneBox.innerHTML = '';
+        }
+      }
+
       document.getElementById('skillTagDisplay').textContent = q.skillLabel ? `Compétence : ${q.skillLabel}` : '';
       document.getElementById('questionPrompt').innerHTML = q.prompt;
 
