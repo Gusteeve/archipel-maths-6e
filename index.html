@@ -103,6 +103,7 @@
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn-gold" id="btnResumeMission" onclick="App.resumeNextMission()">Reprendre ma route →</button>
           <button type="button" class="btn-outline" id="btnRemediationMap" style="display:none; border-color:#D97706; color:#92400E; background:#FFFBEB;" onclick="App.startRemediationStage()">🎯 Mes erreurs</button>
+          <button type="button" class="btn-outline" id="btnRegateMap" style="border-color:#0E7490; color:#0E7490; background:#F0F9FF;" onclick="App.startRegateStage()">⛵ Régate (2 min)</button>
           <button type="button" class="btn-god" id="btnGodMode" style="display:none;" onclick="App.toggleGodMode()">⚡ God Mode : ON</button>
           <button type="button" class="btn-outline" id="btnMapSecondary" onclick="App.openLogbookModal()">⚓ Chantier Naval</button>
           <button type="button" class="btn-outline" onclick="App.refreshPilotage(true)">🔄 Actualiser</button>
@@ -295,6 +296,7 @@
   <script src="core/quiz.js"></script>
   <script src="core/modals.js"></script>
   <script src="core/tools-plus.js"></script>
+  <script src="core/class-tools.js"></script>
 
   <!-- 2. CONTENU PÉDAGOGIQUE DES 19 ÎLES -->
   <script src="ile1.js"></script>
