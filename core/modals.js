@@ -78,7 +78,8 @@ Object.assign(window.App, {
         fastCount: stats.fastCount,
         notionsARevoir: st.notionsARevoir || stats.notionsARevoirStr || '',
         derniereConnexion: st.derniereConnexion || 'Jamais connecté',
-        activityLog: Array.isArray(parsedData.activityLog) ? parsedData.activityLog : []
+        activityLog: Array.isArray(parsedData.activityLog) ? parsedData.activityLog : [],
+        failedSkills: parsedData.failedSkills || {}
       });
     });
 
@@ -100,6 +101,7 @@ Object.assign(window.App, {
       <div class="prof-tabs">
         <button type="button" class="prof-tab-btn ${this._profActiveTab === 'ranking' ? 'active' : ''}" onclick="App.setProfTab('ranking')">🏆 Classement &amp; Résultats (${students.length})</button>
         <button type="button" class="prof-tab-btn ${this._profActiveTab === 'detail' ? 'active' : ''}" onclick="App.setProfTab('detail')">📋 Suivi détaillé par élève</button>
+        <button type="button" class="prof-tab-btn ${this._profActiveTab === 'skills' ? 'active' : ''}" onclick="App.setProfTab('skills')">🎯 Compétences &amp; CSV</button>
         <button type="button" class="prof-tab-btn ${this._profActiveTab === 'god' ? 'active' : ''}" onclick="App.setProfTab('god')">⚡ God Mode &amp; Chantier</button>
       </div>
     `;
@@ -208,6 +210,8 @@ Object.assign(window.App, {
         </div>
         ${detailBody}
       `;
+    } else if (this._profActiveTab === 'skills') {
+      contentHtml = this.buildProfSkillsMatrixHtml(students);
     } else {
       contentHtml = this.buildShipyardHtml(true);
     }
@@ -270,8 +274,36 @@ Object.assign(window.App, {
       `;
     }).join('');
 
+    let remediationCardHtml = '';
+    if (!isProf) {
+      const failed = this.currentUser.failedSkills || {};
+      const topFailed = Object.entries(failed).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1]);
+      if (topFailed.length > 0) {
+        const badges = topFailed.slice(0, 5).map(([sid, c]) =>
+          `<span style="display:inline-block; background:#FFFFFF; border:1px solid #F59E0B; color:#92400E; padding:2px 8px; border-radius:999px; font-size:0.78rem; font-weight:700; margin:2px 4px 2px 0;">${sid} (${c})</span>`
+        ).join('');
+        remediationCardHtml = `
+          <div class="remediation-card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+              <div>
+                <div style="font-weight:800; color:#92400E; font-size:1rem;">🎯 Entraînement ciblé sur mes erreurs</div>
+                <div style="font-size:0.84rem; color:#78350F; margin-top:3px;">
+                  Tu as <strong>${topFailed.length} notion${topFailed.length > 1 ? 's' : ''}</strong> à consolider. Lance une séance sur-mesure de 6 questions !
+                </div>
+                <div style="margin-top:6px;">${badges}</div>
+              </div>
+              <button type="button" class="btn-gold" style="white-space:nowrap;" onclick="App.closeLogbookModal(); App.startRemediationStage();">
+                Lancer la séance →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
     return `
       ${godPanelHtml}
+      ${remediationCardHtml}
       <div style="display:flex; align-items:center; gap:14px; background:#FEF3C7; padding:14px; border-radius:14px; border:2px solid #F59E0B; margin-bottom:14px;">
         <img src="assets/capitaine.jpg" alt="Capitaine" class="captain-avatar-sm" onerror="this.style.display='none'"/>
         <div>
@@ -362,5 +394,118 @@ Object.assign(window.App, {
 
   closeLogbookModal() {
     document.getElementById('logbookModalBackdrop').classList.remove('open');
+  },
+
+  buildProfSkillsMatrixHtml(students) {
+    // Recense toutes les compétences fragiles (failedSkills > 0) + les libellés issus de activityLog
+    const skillCounts = {};
+    const skillLabels = {};
+    students.forEach(st => {
+      (st.activityLog || []).forEach(log => {
+        (log.details || []).forEach(d => {
+          if (d.skillId && d.skillLabel && !skillLabels[d.skillId]) {
+            skillLabels[d.skillId] = d.skillLabel;
+          }
+        });
+      });
+      Object.entries(st.failedSkills || {}).forEach(([sid, cnt]) => {
+        if (cnt > 0) {
+          if (!skillCounts[sid]) skillCounts[sid] = { totalErr: 0, students: 0 };
+          skillCounts[sid].totalErr += cnt;
+          skillCounts[sid].students += 1;
+        }
+      });
+    });
+
+    const rankedSkills = Object.entries(skillCounts)
+      .sort((a, b) => b[1].totalErr - a[1].totalErr || b[1].students - a[1].students);
+
+    const topHtml = rankedSkills.length
+      ? rankedSkills.slice(0, 8).map(([sid, info]) => `
+          <div style="background:#FFF7ED; border:1px solid #FDBA74; border-radius:10px; padding:8px 11px; font-size:0.84rem;">
+            <div style="font-weight:800; color:#9A3412;">${sid}</div>
+            <div style="color:#7C2D12; font-size:0.78rem; margin:2px 0;">${skillLabels[sid] || 'Compétence du programme'}</div>
+            <div style="font-weight:700; color:#DC2626; font-size:0.78rem;">${info.students} élève${info.students > 1 ? 's' : ''} · ${info.totalErr} erreur${info.totalErr > 1 ? 's' : ''}</div>
+          </div>
+        `).join('')
+      : `<p style="color:#166534; font-weight:700; background:#F0FDF4; padding:10px 14px; border-radius:10px; border:1px solid #86EFAC;">✓ Aucune compétence fragile enregistrée pour la classe actuellement.</p>`;
+
+    const cols = rankedSkills.slice(0, 12).map(([sid]) => sid);
+    let matrixHtml = '';
+    if (cols.length && students.length) {
+      const ths = cols.map(sid => `<th title="${(skillLabels[sid] || sid).replace(/"/g, '&quot;')}">${sid}</th>`).join('');
+      const trs = students.map(st => {
+        const tds = cols.map(sid => {
+          const val = (st.failedSkills && st.failedSkills[sid]) || 0;
+          if (val <= 0) return `<td class="skill-cell-ok">✓</td>`;
+          if (val === 1) return `<td class="skill-cell-warn">1</td>`;
+          return `<td class="skill-cell-bad">${val}</td>`;
+        }).join('');
+        return `<tr><td>${st.prenom}</td>${tds}</tr>`;
+      }).join('');
+      matrixHtml = `
+        <h4 style="margin:16px 0 8px; color:#0E7490;">Matrice Élève × Compétence (Top ${cols.length} notions fragiles)</h4>
+        <div class="skills-matrix-wrap">
+          <table class="skills-matrix-table">
+            <thead><tr><th>Élève</th>${ths}</tr></thead>
+            <tbody>${trs}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    return `
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+        <div>
+          <h4 style="margin:0; color:#0E7490;">🎯 Compétences fragiles de la classe</h4>
+          <div style="font-size:0.84rem; color:#475569;">Agrégation en direct des erreurs non encore consolidées par les élèves.</div>
+        </div>
+        <button type="button" class="btn-primary" style="min-height:40px; padding:6px 14px; font-size:0.86rem;" onclick="App.exportProfCsv()">
+          ⬇️ Exporter le bilan CSV (Excel)
+        </button>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px;">
+        ${topHtml}
+      </div>
+      ${matrixHtml}
+    `;
+  },
+
+  exportProfCsv() {
+    const students = this.getAllStudentsWithProfiles();
+    const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const headers = ['Eleve', 'Pontons_Valides_sur_76', 'Etoiles_Autonomie', 'Doublons', 'Badges_Eclair', 'Derniere_Connexion', 'Notions_a_Revoir'];
+    const lines = [headers.join(';')];
+    students.forEach(st => {
+      const skillsStr = Object.entries(st.failedSkills || {})
+        .filter(([, c]) => c > 0)
+        .sort((a, b) => b[1] - a[1])
+        .map(([sid, c]) => `${sid} (${c})`)
+        .join(', ') || st.notionsARevoir || '';
+      lines.push([
+        esc(st.prenom),
+        st.totalEtoiles,
+        st.autonomyStars,
+        st.doublons,
+        st.fastCount || 0,
+        esc(st.derniereConnexion),
+        esc(skillsStr)
+      ].join(';'));
+    });
+
+    const csvContent = '\uFEFF' + lines.join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const today = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `archipel-maths-6e-suivi-${today}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 200);
+    this.showToast('📊 Bilan CSV exporté (compatible Excel) !');
   }
 });

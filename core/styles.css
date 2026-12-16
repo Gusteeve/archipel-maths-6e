@@ -606,3 +606,173 @@ select.student-select {
     max-height: 155px;
   }
 }
+
+
+/* ============================================================================
+ * CONFORT DE LECTURE / DYS, SYNTHÈSE VOCALE, ARDOISE & MATRICE COMPÉTENCES
+ * ============================================================================ */
+.btn-topbar.is-active {
+  background: #FEF3C7 !important;
+  color: #78350F !important;
+  border-color: #F59E0B !important;
+  font-weight: 800;
+}
+
+body.dys-mode {
+  background-color: #FAF4E6 !important;
+  letter-spacing: 0.045em;
+  word-spacing: 0.16em;
+  line-height: 1.85;
+}
+body.dys-mode .question-card,
+body.dys-mode .modal-card,
+body.dys-mode .island-header-card,
+body.dys-mode .stage-card,
+body.dys-mode .summary-card {
+  background: #FFFBF0 !important;
+}
+body.dys-mode .question-prompt {
+  font-size: 1.24rem !important;
+  line-height: 1.95 !important;
+}
+body.dys-mode .choice-btn {
+  font-size: 1.08rem !important;
+  padding: 15px 18px !important;
+  line-height: 1.65 !important;
+}
+body.dys-mode .math-inline {
+  padding: 2px 7px;
+  background: #FEF3C7;
+  border-radius: 6px;
+}
+
+.quiz-tools-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.btn-tool-mini {
+  min-height: 34px;
+  padding: 4px 11px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  border-radius: 999px;
+  border: 1.5px solid #CBD5E1;
+  background: #FFFFFF;
+  color: var(--ink-dark);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.btn-tool-mini:hover {
+  border-color: var(--lagoon-deep);
+  background: #F0F9FF;
+}
+.btn-tool-mini.is-speaking,
+.btn-tool-mini.is-active {
+  background: #0E7490;
+  color: #FFFFFF;
+  border-color: #0E7490;
+}
+
+.scratchpad-panel {
+  margin: 12px 0 14px;
+  background: #FFFDF8;
+  border: 2px solid #0E7490;
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: 0 6px 16px rgba(14, 116, 144, 0.12);
+}
+.scratchpad-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.scratchpad-colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.sp-tool-btn {
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 1.5px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #132A3E;
+  cursor: pointer;
+}
+.sp-tool-btn.active {
+  border-color: #0E7490;
+  background: #E0F2FE;
+  box-shadow: 0 0 0 2px rgba(14, 116, 144, 0.25);
+}
+.scratchpad-canvas {
+  width: 100%;
+  height: 220px;
+  display: block;
+  border-radius: 10px;
+  border: 1.5px solid #CBD5E1;
+  touch-action: none;
+  cursor: crosshair;
+  background-color: #FFFFFF;
+  background-image:
+    linear-gradient(to right, rgba(14, 116, 144, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 116, 144, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.skills-matrix-wrap {
+  overflow-x: auto;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 12px;
+  background: #FFFFFF;
+}
+.skills-matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+.skills-matrix-table th,
+.skills-matrix-table td {
+  padding: 7px 9px;
+  border-bottom: 1px solid #E2E8F0;
+  border-right: 1px solid #F1F5F9;
+  text-align: center;
+  white-space: nowrap;
+}
+.skills-matrix-table th:first-child,
+.skills-matrix-table td:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: #FFFFFF;
+  font-weight: 700;
+  z-index: 2;
+}
+.skills-matrix-table thead th {
+  background: #0A3651;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+.skills-matrix-table thead th:first-child {
+  background: #0A3651;
+  z-index: 3;
+}
+.skill-cell-ok { background: #F0FDF4; color: #166534; font-weight: 700; }
+.skill-cell-warn { background: #FEF3C7; color: #92400E; font-weight: 800; }
+.skill-cell-bad { background: #FEE2E2; color: #991B1B; font-weight: 800; }
+
+.remediation-card {
+  background: linear-gradient(135deg, #FFF7ED 0%, #FEF3C7 100%);
+  border: 2px solid #F59E0B;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}

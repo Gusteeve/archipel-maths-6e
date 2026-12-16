@@ -191,6 +191,98 @@ Object.assign(window.App, {
     }
   },
 
+  startRemediationStage() {
+    if (!this.currentUser) return;
+    const failed = this.currentUser.failedSkills || {};
+    const rankedSkills = Object.entries(failed)
+      .filter(([, count]) => count > 0)
+      .sort((a, b) => b[1] - a[1]);
+
+    if (!rankedSkills.length) {
+      this.showToast('🎉 Aucune notion fragile détectée : ton carnet est impeccable !');
+      return;
+    }
+
+    const targetSkillSet = new Set(rankedSkills.slice(0, 8).map(([sid]) => sid));
+    const matched = [];
+    const seenSigs = new Set();
+
+    // Scanne les îles disponibles pour instancier des questions fraîches sur les compétences fragiles
+    Object.keys(window.ISLANDS_DATA || {}).forEach(idKey => {
+      const mod = window.ISLANDS_DATA[idKey];
+      if (!mod) return;
+      const gens = [
+        ...(mod.generateStage1 ? mod.generateStage1() : []),
+        ...(mod.generateStage2 ? mod.generateStage2() : [])
+      ];
+      gens.forEach(fn => {
+        if (typeof fn !== 'function') return;
+        try {
+          const cand = fn();
+          if (cand && targetSkillSet.has(cand.skillId)) {
+            const sig = cand.id || cand.prompt;
+            if (!seenSigs.has(sig)) {
+              seenSigs.add(sig);
+              cand.fromIsland = Number(idKey);
+              cand._priority = failed[cand.skillId] || 1;
+              matched.push(cand);
+            }
+          }
+        } catch (e) {}
+      });
+    });
+
+    matched.sort((a, b) => (b._priority || 0) - (a._priority || 0));
+    let questions = matched.slice(0, 6);
+
+    // Complète jusqu'à 6 questions si moins de 6 compétences fragiles uniques
+    if (questions.length < 6 && matched.length > 0) {
+      let guard = 0;
+      while (questions.length < 6 && guard < 20) {
+        guard++;
+        const base = matched[guard % matched.length];
+        const mod = window.ISLANDS_DATA[base.fromIsland];
+        if (!mod) break;
+        const gens = [...(mod.generateStage1 ? mod.generateStage1() : []), ...(mod.generateStage2 ? mod.generateStage2() : [])];
+        for (const fn of gens) {
+          if (questions.length >= 6) break;
+          try {
+            const c = fn();
+            if (c && c.skillId === base.skillId) {
+              c.fromIsland = base.fromIsland;
+              questions.push(c);
+            }
+          } catch (e) {}
+        }
+      }
+    }
+
+    if (!questions.length) {
+      this.showToast('Aucune question ciblée disponible pour le moment.');
+      return;
+    }
+
+    this.session = {
+      islandId: questions[0].fromIsland || 1,
+      stageNum: 0,
+      isRemediation: true,
+      questions: MathFmt.shuffle(questions).slice(0, 6),
+      index: 0,
+      score: 0,
+      autonomyStars: 0,
+      maxAutonomyStars: 0,
+      doublons: 0,
+      elapsedSec: 0,
+      timeOver: false,
+      answeredCurrent: false,
+      questionRecords: []
+    };
+
+    this.switchView('viewQuiz');
+    this.renderCurrentQuestion();
+    this.Timer.start();
+  },
+
   renderCurrentQuestion() {
     try {
       const s = this.session;
@@ -206,8 +298,11 @@ Object.assign(window.App, {
       this._padlockLen = 0;
 
       if (window.Tracer) Tracer.clearDrawings();
+      if (window.DysComfort) DysComfort.stopSpeech();
+      if (window.Scratchpad) Scratchpad.clear(true);
 
       const stageNames = {
+        0: 'Entraînement ciblé sur mes erreurs',
         1: 'Ponton 1 — Automatismes',
         2: 'Ponton 2 — Réglage des voiles',
         3: 'Ponton 3 — Tracé de la route (Spiralaire)',
@@ -215,7 +310,9 @@ Object.assign(window.App, {
         5: 'Épreuve 5 — L’Énigme du Pirate'
       };
 
-      document.getElementById('quizStageTitle').textContent = `Île ${s.islandId} · ${stageNames[s.stageNum]}`;
+      document.getElementById('quizStageTitle').textContent = s.isRemediation
+        ? `🎯 ${stageNames[0]}`
+        : `Île ${s.islandId} · ${stageNames[s.stageNum]}`;
       if (s.stageNum === 5) {
         document.getElementById('quizCounter').textContent = `Acte ${s.index + 1}/${total} · Essais : ${q.attemptsLeft}/3`;
       } else {
@@ -291,7 +388,7 @@ Object.assign(window.App, {
       const hintBtn = document.getElementById('btnShowHint');
       const autoBadge = document.getElementById('autonomyPreviewBadge');
 
-      if (s.stageNum >= 2 && s.stageNum <= 4) {
+      if ((s.stageNum >= 2 && s.stageNum <= 4) || s.isRemediation) {
         if (hintBtn) {
           hintBtn.style.display = 'inline-flex';
           hintBtn.disabled = false;
@@ -327,7 +424,7 @@ Object.assign(window.App, {
 
   revealNextHint() {
     const s = this.session;
-    if (!s || s.answeredCurrent || s.stageNum < 2 || s.stageNum > 4) return;
+    if (!s || s.answeredCurrent || (!s.isRemediation && (s.stageNum < 2 || s.stageNum > 4))) return;
     const q = s.questions[s.index];
     if ((q.hintsRevealed || 0) >= 2) return;
 
@@ -966,6 +1063,54 @@ Object.assign(window.App, {
     const passed = pct >= 70;
     const fastEarned = s.stageNum === 1 && passed && !s.timeOver;
 
+    if (s.isRemediation) {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('fr-FR') + ' ' + now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      const logEntry = {
+        timestamp: now.toISOString(),
+        date: dateStr,
+        prenom: this.currentUser.prenom,
+        islandId: 0,
+        stageNum: 0,
+        stageLabel: 'Entraînement ciblé (Erreurs)',
+        score: s.score,
+        total,
+        pct,
+        passed,
+        autonomyStars: 0,
+        maxAutonomyStars: 0,
+        doublonsEarned: 0,
+        durationSec: s.elapsedSec || 0,
+        details: s.questionRecords || []
+      };
+      if (!Array.isArray(this.currentUser.activityLog)) this.currentUser.activityLog = [];
+      this.currentUser.activityLog.push(logEntry);
+      if (this.currentUser.activityLog.length > 50) this.currentUser.activityLog = this.currentUser.activityLog.slice(-50);
+
+      this._lastFinishedStage = { islandId: 0, stageNum: 0, isRemediation: true };
+      this.session = null;
+      this.saveUserLocal();
+      this.enqueueSync(logEntry);
+      if (window.DysComfort) DysComfort.refreshRemediationBanner();
+      if (passed) { AudioFX.fanfare(); this.launchConfetti(); }
+
+      document.getElementById('summaryEmoji').innerHTML = passed ? '🎯🏆' : '🎯🧭';
+      document.getElementById('summaryHeading').textContent = passed
+        ? 'Entraînement ciblé réussi ! Tes notions fragiles reculent !'
+        : 'Bon entraînement ! Continue sur tes notions à consolider.';
+      const circle = document.getElementById('summaryScoreCircle');
+      circle.className = 'score-circle' + (passed ? ' passed' : '');
+      document.getElementById('summaryScoreText').textContent = `${s.score}/${total}`;
+      document.getElementById('summaryPercentText').textContent = `${pct} %`;
+      const remCount = Object.values(this.currentUser.failedSkills || {}).filter(v => v > 0).length;
+      document.getElementById('summaryMessage').innerHTML = `
+        <p>Chaque bonne réponse diminue ton compteur d'erreurs sur la compétence travaillée.</p>
+        <p><strong>⏱ Temps réalisé :</strong> ${this.Timer.format(logEntry.durationSec)} · <strong>🎯 Notions encore à consolider :</strong> ${remCount}</p>
+      `;
+      this.switchView('viewSummary');
+      return;
+    }
+
     const prevIslandDone = this.getIslandProgress(s.islandId);
 
     if (!this.currentUser.islands[s.islandId]) {
@@ -1072,21 +1217,28 @@ Object.assign(window.App, {
   },
 
   retryStage() {
-    if (this._lastFinishedStage) {
+    if (this._lastFinishedStage?.isRemediation) {
+      this.startRemediationStage();
+    } else if (this._lastFinishedStage) {
       this.startStage(this._lastFinishedStage.islandId, this._lastFinishedStage.stageNum);
     }
   },
 
   backToIsland() {
-    if (this._lastFinishedStage) this.openIsland(this._lastFinishedStage.islandId);
-    else this.showMap();
+    if (this._lastFinishedStage && !this._lastFinishedStage.isRemediation && this._lastFinishedStage.islandId) {
+      this.openIsland(this._lastFinishedStage.islandId);
+    } else {
+      this.showMap();
+    }
   },
 
   exitStage() {
     this.Timer.stop();
+    if (window.DysComfort) DysComfort.stopSpeech();
+    const wasRem = this.session?.isRemediation;
     const id = this.session?.islandId;
     this.session = null;
-    if (id) this.openIsland(id);
-    else this.showMap();
+    if (wasRem || !id) this.showMap();
+    else this.openIsland(id);
   }
 });

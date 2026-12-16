@@ -7,6 +7,7 @@ Object.assign(window.App, {
   showMap() {
     this.Timer.stop();
     this.switchView('viewMap');
+    if (window.DysComfort) DysComfort.refreshRemediationBanner();
     this.renderMap();
   },
 
