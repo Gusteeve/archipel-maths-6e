@@ -24,6 +24,7 @@
     </div>
     <div class="topbar-controls">
       <button type="button" class="btn-topbar" id="btnToggleSound" onclick="AudioFX.toggle()">🔇 Son coupé</button>
+      <button type="button" class="btn-topbar" id="btnToggleDys" onclick="DysComfort.toggle()" title="Activer le mode Confort de lecture (DYS)">👁️ Confort DYS</button>
       <span class="pill-stat" id="syncStatusPill" style="display:none;">
         <span class="sync-dot" id="syncDot"></span>
         <span id="syncText">Synchronisé ✓</span>
@@ -101,6 +102,7 @@
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn-gold" id="btnResumeMission" onclick="App.resumeNextMission()">Reprendre ma route →</button>
+          <button type="button" class="btn-outline" id="btnRemediationMap" style="display:none; border-color:#D97706; color:#92400E; background:#FFFBEB;" onclick="App.startRemediationStage()">🎯 Mes erreurs</button>
           <button type="button" class="btn-god" id="btnGodMode" style="display:none;" onclick="App.toggleGodMode()">⚡ God Mode : ON</button>
           <button type="button" class="btn-outline" id="btnMapSecondary" onclick="App.openLogbookModal()">⚓ Chantier Naval</button>
           <button type="button" class="btn-outline" onclick="App.refreshPilotage(true)">🔄 Actualiser</button>
@@ -163,11 +165,33 @@
         </div>
         <div id="storyBanner" class="story-banner" style="display:none;"></div>
         <div id="sceneIllustrationBox" class="scene-illustration-box" style="display:none;"></div>
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
           <div style="font-size:0.84rem; font-weight:700; color:var(--lagoon-deep);" id="skillTagDisplay"></div>
-          <div id="autonomyPreviewBadge" style="display:none; font-size:0.84rem; font-weight:800; color:#B45309; background:#FEF3C7; padding:2px 10px; border-radius:999px; border:1px solid #F59E0B;">★★★ (3/3)</div>
+          <div class="quiz-tools-inline">
+            <button type="button" class="btn-tool-mini" id="btnSpeakQuestion" onclick="DysComfort.speakQuestion()" title="Lire l'énoncé à voix haute">🔊 Écouter</button>
+            <button type="button" class="btn-tool-mini" id="btnToggleScratchpad" onclick="Scratchpad.toggle()" title="Ouvrir une ardoise quadrillée pour poser tes calculs">📝 Ardoise brouillon</button>
+            <div id="autonomyPreviewBadge" style="display:none; font-size:0.84rem; font-weight:800; color:#B45309; background:#FEF3C7; padding:2px 10px; border-radius:999px; border:1px solid #F59E0B;">★★★ (3/3)</div>
+          </div>
         </div>
         <div class="question-prompt" id="questionPrompt"></div>
+
+        <!-- Ardoise de brouillon escamotable (quadrillée, tactile & souris) -->
+        <div id="scratchpadPanel" class="scratchpad-panel" style="display:none;">
+          <div class="scratchpad-toolbar">
+            <div class="scratchpad-colors">
+              <strong style="font-size:0.82rem; color:#0E7490; margin-right:4px;">📝 Brouillon :</strong>
+              <button type="button" class="sp-tool-btn active" onclick="Scratchpad.setColor('#132A3E', this)">🖊️ Marine</button>
+              <button type="button" class="sp-tool-btn" onclick="Scratchpad.setColor('#DC2626', this)">🔴 Rouge</button>
+              <button type="button" class="sp-tool-btn" onclick="Scratchpad.setColor('#0E7490', this)">🔵 Lagon</button>
+              <button type="button" class="sp-tool-btn" onclick="Scratchpad.setEraser(this)">🧽 Gomme</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="sp-tool-btn" style="color:#991B1B; border-color:#FCA5A5;" onclick="Scratchpad.clear()">🗑️ Effacer</button>
+              <button type="button" class="sp-tool-btn" onclick="Scratchpad.toggle(false)">Fermer ×</button>
+            </div>
+          </div>
+          <canvas id="scratchpadCanvas" class="scratchpad-canvas"></canvas>
+        </div>
 
         <!-- Barre d'agrandissement & outils géométriques (affichée dès qu'une figure SVG est présente) -->
         <div id="svgToolbarRow" style="display:none; justify-content:flex-end; margin-bottom:6px;">
@@ -270,6 +294,7 @@
   <script src="core/map.js"></script>
   <script src="core/quiz.js"></script>
   <script src="core/modals.js"></script>
+  <script src="core/tools-plus.js"></script>
 
   <!-- 2. CONTENU PÉDAGOGIQUE DES 19 ÎLES -->
   <script src="ile1.js"></script>
@@ -294,7 +319,7 @@
 
   <!-- 3. DÉMARRAGE -->
   <script>
-    window.addEventListener('DOMContentLoaded', () => App.init());
+    window.addEventListener('DOMContentLoaded', () => { App.init(); if (window.DysComfort) DysComfort.init(); });
   </script>
 </body>
 </html>

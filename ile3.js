@@ -333,28 +333,28 @@ window.ISLANDS_DATA[3] = {
     },
 
     detectionErreurOrdreGrandeur() {
-      const a = 19.8;
-      const b = 4.9;
-      const right = '97,02 (car 20 × 5 = 100)';
+      const bank = [
+        { a: '19,8', b: '4,9', ra: 20, rb: 5, right: '97,02', wrongs: ['9,702', '970,2', '24,7'] },
+        { a: '39,6', b: '5,1', ra: 40, rb: 5, right: '201,96', wrongs: ['20,196', '2 019,6', '44,7'] },
+        { a: '29,7', b: '9,8', ra: 30, rb: 10, right: '291,06', wrongs: ['29,106', '2 910,6', '39,5'] },
+        { a: '49,5', b: '4,2', ra: 50, rb: 4, right: '207,9', wrongs: ['20,79', '2 079', '53,7'] }
+      ];
+      const item = MathFmt.pick(bank);
+      const og = item.ra * item.rb;
       return {
-        id: 'I3_P2_OG_ERR',
+        id: `I3_P2_OG_ERR_${item.a}_${item.b}`,
         skillId: 'I3_ORDRE_GRANDEUR',
         skillLabel: 'Contrôler la vraisemblance d’un produit par ordre de grandeur',
-        prompt: `Un élève a calculé <span class="math-inline">19,8 × 4,9</span> et hésite entre plusieurs résultats. Grâce à un <strong>ordre de grandeur</strong>, lequel est le seul plausible ?`,
+        prompt: `Un élève a calculé <span class="math-inline">${item.a} × ${item.b}</span> et hésite entre quatre résultats. Grâce à un <strong>ordre de grandeur</strong>, lequel est le seul plausible ?`,
         inputType: 'choice',
-        choices: MathFmt.shuffle([
-          right,
-          '9,702 (car 20 × 5 = 10)',
-          '970,2 (car 20 × 50 = 1 000)',
-          '24,7 (car 20 + 5 = 25)'
-        ]),
-        answer: right,
-        displayAnswer: right,
+        choices: MathFmt.shuffle([item.right, ...item.wrongs]),
+        answer: item.right,
+        displayAnswer: item.right,
         hints: [
-          'Remplace 19,8 par 20 et 4,9 par 5 pour obtenir un ordre de grandeur mental.',
-          '20 × 5 = 100 : le résultat exact doit être proche de 100.'
+          `Remplace ${item.a} par ${item.ra} et ${item.b} par ${item.rb} pour obtenir un ordre de grandeur mental.`,
+          `${item.ra} × ${item.rb} = ${og} : le résultat exact doit être proche de ${og}.`
         ],
-        explanation: `<span class="math-inline">19,8 ≈ 20</span> et <span class="math-inline">4,9 ≈ 5</span>. Comme <span class="math-inline">20 × 5 = 100</span>, seul <strong>97,02</strong> est cohérent.`
+        explanation: `<span class="math-inline">${item.a} ≈ ${item.ra}</span> et <span class="math-inline">${item.b} ≈ ${item.rb}</span>. Comme <span class="math-inline">${item.ra} × ${item.rb} = ${og}</span>, le seul résultat plausible est <strong>${item.right}</strong>.`
       };
     },
 
