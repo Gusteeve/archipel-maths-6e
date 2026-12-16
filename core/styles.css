@@ -299,8 +299,9 @@ select.student-select {
 }
 .stage-card.locked { opacity: 0.65; background: #F1F5F9; }
 .stage-badge {
-  display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; font-weight: 700;
-  padding: 3px 10px; border-radius: 999px; background: var(--lagoon-light); color: var(--lagoon-deep);
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: 100%;
+  font-size: 0.8rem; font-weight: 700; line-height: 1.35;
+  padding: 4px 10px; border-radius: 14px; background: var(--lagoon-light); color: var(--lagoon-deep);
 }
 .stage-card.validated .stage-badge { background: var(--success-bg); color: var(--success-text); }
 
@@ -510,8 +511,8 @@ select.student-select {
   position: relative; background: #FFFFFF; border: 2px solid #94A3B8; border-radius: 14px;
   padding: 10px; display: flex; justify-content: center; align-items: center; overflow: hidden; touch-action: none;
 }
-.tracer-canvas-wrap svg { width: 100% !important; max-width: 860px !important; height: auto; }
-.tracer-overlay { position: absolute; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); pointer-events: all; }
+.tracer-canvas-wrap > svg:not(.tracer-overlay) { width: 100% !important; max-width: 860px !important; height: auto; display: block; }
+.tracer-overlay { position: absolute; inset: 10px; width: calc(100% - 20px) !important; height: calc(100% - 20px) !important; max-width: none !important; pointer-events: all; }
 
 .god-panel { background: #F5F3FF; border: 2px dashed #7C3AED; border-radius: 14px; padding: 14px; margin-bottom: 16px; }
 .shipyard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; }

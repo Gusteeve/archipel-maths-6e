@@ -70,7 +70,7 @@ window.MathFmt = {
     return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   },
   formatDec(num, decimals = null) {
-    let s = decimals !== null ? Number(num).toFixed(decimals) : String(num);
+    let s = decimals !== null ? Number(num).toFixed(decimals) : Number(num).toFixed(6);
     if (s.includes('.')) s = s.replace(/0+$/, '').replace(/\.$/, '');
     const parts = s.split('.');
     parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');

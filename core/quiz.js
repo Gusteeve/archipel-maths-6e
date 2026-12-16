@@ -433,7 +433,7 @@ Object.assign(window.App, {
   buildKeypadHtml(mode) {
     if (mode === 'expression') {
       const exprKeys = [
-        { label: '7', val: '7' }, { label: '8', val: '8' }, { label: '9', val: '9' }, { label: '⌫', action: 'del', cls: 'del' },
+        { label: '7', val: '7' }, { label: '8', val: '8' }, { label: '9', val: '9' }, { label: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>', action: 'del', cls: 'del' },
         { label: '4', val: '4' }, { label: '5', val: '5' }, { label: '6', val: '6' }, { label: 'Vider', action: 'clear', cls: 'del' },
         { label: '1', val: '1' }, { label: '2', val: '2' }, { label: '3', val: '3' }, { label: ',', val: ',', cls: 'sym' },
         { label: '0', val: '0' }, { label: '(', val: '(', cls: 'sym' }, { label: ')', val: ')', cls: 'sym' }, { label: '✓', action: 'submit', cls: 'sym' },
@@ -452,7 +452,7 @@ Object.assign(window.App, {
     }
 
     const keys = [
-      { label: '7', val: '7' }, { label: '8', val: '8' }, { label: '9', val: '9' }, { label: '⌫', action: 'del', cls: 'del' },
+      { label: '7', val: '7' }, { label: '8', val: '8' }, { label: '9', val: '9' }, { label: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>', action: 'del', cls: 'del' },
       { label: '4', val: '4' }, { label: '5', val: '5' }, { label: '6', val: '6' }, { label: 'Vider', action: 'clear', cls: 'del' },
       { label: '1', val: '1' }, { label: '2', val: '2' }, { label: '3', val: '3' }, { label: ',', val: ',', cls: 'sym' },
       { label: '0', val: '0' }, { label: 'Espace', val: ' ', cls: 'sym' }, { label: '/', val: '/', cls: 'sym' }, { label: '✓', action: 'submit', cls: 'sym' }
@@ -804,6 +804,8 @@ Object.assign(window.App, {
         }
       });
       this._selectedChoice = null;
+    } else if (q.inputType === 'interactive') {
+      this._interactiveVal = null;
     } else {
       const inp = document.getElementById('studentAnswerInput');
       if (inp) { inp.value = ''; inp.disabled = false; }

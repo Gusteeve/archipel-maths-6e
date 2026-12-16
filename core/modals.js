@@ -156,7 +156,7 @@ Object.assign(window.App, {
         const logsHtml = logs.length ? logs.map(l => {
           const qLines = (l.details || []).map((d, i) =>
             `<span style="display:inline-block; margin:2px 6px 2px 0; padding:2px 7px; border-radius:6px; font-size:0.78rem; background:${d.correct ? '#DCFCE7' : '#FEE2E2'}; color:${d.correct ? '#14532D' : '#7F1D1D'};">
-              Q${i + 1} ${d.correct ? '✓' : '✕'} (${d.hintsUsed || 0} aide${(d.hintsUsed || 0) > 1 ? 's' : ''})
+              Q${i + 1} ${d.correct ? '✓' : '×'} (${d.hintsUsed || 0} aide${(d.hintsUsed || 0) > 1 ? 's' : ''})
             </span>`
           ).join('');
 
@@ -247,7 +247,7 @@ Object.assign(window.App, {
 
       let actionBtn = '';
       if (equipped) {
-        actionBtn = `<span style="background:#DCFCE7; color:#14532D; font-weight:800; font-size:0.84rem; padding:6px 12px; border-radius:999px; border:1px solid #16A34A;">✓ En mer</span>`;
+        actionBtn = `<span style="background:#DCFCE7; color:#14532D; font-weight:800; font-size:0.84rem; padding:6px 12px; border-radius:999px; border:1px solid #16A34A; white-space:nowrap; display:inline-block;">✓ En mer</span>`;
       } else if (unlocked) {
         actionBtn = `<button type="button" class="btn-outline" style="min-height:42px; padding:6px 12px; font-size:0.88rem;" onclick="App.equipShip('${ship.id}')">Équiper</button>`;
       } else {
@@ -265,7 +265,7 @@ Object.assign(window.App, {
               <div style="font-size:0.8rem; color:#475569; line-height:1.35;">${ship.desc}</div>
             </div>
           </div>
-          <div>${actionBtn}</div>
+          <div style="flex-shrink:0;">${actionBtn}</div>
         </div>
       `;
     }).join('');

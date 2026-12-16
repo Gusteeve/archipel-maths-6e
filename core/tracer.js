@@ -6,9 +6,11 @@
 window.Tracer = {
   tool: 'line',
   drawings: [],
-  p1: { x: 160, y: 260 },
-  p2: { x: 460, y: 140 },
-  squarePos: { x: 260, y: 170, angle: 0 },
+  vbW: 600,
+  vbH: 360,
+  p1: { x: 170, y: 245 },
+  p2: { x: 430, y: 115 },
+  squarePos: { x: 270, y: 180, angle: 0 },
   dragging: null,
 
   open() {
@@ -16,11 +18,22 @@ window.Tracer = {
     const wrap = document.getElementById('tracerCanvasWrap');
     if (!svgBox || !wrap || !svgBox.innerHTML.trim()) return;
 
+    // Détecte le viewBox de la figure pour garder les deux poignées visibles et un ratio fidèle
+    const vbMatch = svgBox.innerHTML.match(/viewBox="\s*([\d.-]+)[\s,]+([\d.-]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*"/);
+    const srcW = vbMatch ? parseFloat(vbMatch[3]) : 600;
+    const srcH = vbMatch ? parseFloat(vbMatch[4]) : 360;
+    const ratio = (srcW > 0 && srcH > 0) ? (srcH / srcW) : (360 / 600);
+    this.vbW = 600;
+    this.vbH = Math.max(180, Math.min(480, Math.round(600 * ratio)));
+    this.p1 = { x: Math.round(this.vbW * 0.28), y: Math.round(this.vbH * 0.68) };
+    this.p2 = { x: Math.round(this.vbW * 0.72), y: Math.round(this.vbH * 0.32) };
+    this.squarePos = { x: Math.round(this.vbW * 0.44), y: Math.round(this.vbH * 0.56), angle: 0 };
+
     // Clone le SVG sans dupliquer les IDs internes
     const cleanSvg = svgBox.innerHTML.replace(/\sid="[^"]+"/g, '');
     wrap.innerHTML = `
       ${cleanSvg}
-      <svg id="tracerOverlaySvg" class="tracer-overlay" viewBox="0 0 600 360" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"></svg>
+      <svg id="tracerOverlaySvg" class="tracer-overlay" viewBox="0 0 ${this.vbW} ${this.vbH}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
     `;
     this.setTool(this.tool || 'line');
     this.bindEvents();
@@ -129,8 +142,8 @@ window.Tracer = {
       const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
       const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
       return {
-        x: Math.max(10, Math.min(590, ((clientX - rect.left) / rect.width) * 600)),
-        y: Math.max(10, Math.min(350, ((clientY - rect.top) / rect.height) * 360))
+        x: Math.max(12, Math.min(this.vbW - 12, ((clientX - rect.left) / rect.width) * this.vbW)),
+        y: Math.max(12, Math.min(this.vbH - 12, ((clientY - rect.top) / rect.height) * this.vbH))
       };
     };
 

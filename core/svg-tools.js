@@ -118,11 +118,29 @@ window.SVGTools = {
     if (dir === -1) {
       if (arr[0] && arr[0] !== '0') return;
       arr.shift();
-      arr.push('0');
+      arr.push('');
     } else {
       if (arr[5] && arr[5] !== '0') return;
       arr.pop();
-      arr.unshift('0');
+      arr.unshift('');
+    }
+    // Nettoie les zéros parasites puis ajoute uniquement les zéros utiles jusqu'aux unités (index 2)
+    let firstNz = -1, lastNz = -1;
+    for (let i = 0; i < 6; i++) {
+      if (arr[i] && arr[i] !== '0') {
+        if (firstNz === -1) firstNz = i;
+        lastNz = i;
+      }
+    }
+    if (firstNz === -1) {
+      for (let i = 0; i < 6; i++) arr[i] = i === 2 ? '0' : '';
+    } else {
+      const start = Math.min(firstNz, 2);
+      const end = Math.max(lastNz, 2);
+      for (let i = 0; i < 6; i++) {
+        if (i < start || i > end) arr[i] = '';
+        else if (!arr[i]) arr[i] = '0';
+      }
     }
     document.querySelectorAll('#pvTableSvg .pv-cell-txt').forEach((el, idx) => {
       el.textContent = arr[idx] || '';
@@ -372,7 +390,10 @@ window.SVGTools = {
       const labelW = Math.max(34, String(t.label || '').length * 8 + 10);
       const escId = this._escAttr(t.id);
       const escDisp = this._escAttr(t.display || t.label || t.id);
-      svg += `<g class="treasure-target-group" data-target-id="${escId}" data-target-display="${escDisp}" onclick="SVGTools._selectGeoTarget(this)">`;
+      const hitW = Math.max(36, labelW + 4);
+      const hitH = t.label ? 54 : 36;
+      svg += `<g class="treasure-target-group" data-target-id="${escId}" data-target-display="${escDisp}" style="cursor:pointer" pointer-events="all" onclick="SVGTools._selectGeoTarget(this)">`;
+      svg += `<rect x="${t.x - hitW / 2}" y="${t.y - 18}" width="${hitW}" height="${hitH}" rx="10" fill="transparent" pointer-events="all"/>`;
       svg += `<circle class="target-ring" cx="${t.x}" cy="${t.y}" r="15" fill="rgba(255, 253, 248, 0.92)" stroke="#D97706" stroke-width="2.2" stroke-dasharray="3,2"/>`;
       svg += `<circle cx="${t.x}" cy="${t.y}" r="3.5" fill="#B45309"/>`;
       svg += `<g class="dug-cross" stroke="#DC2626" stroke-width="3.2" stroke-linecap="round">
@@ -380,8 +401,8 @@ window.SVGTools = {
         <line x1="${t.x - 9}" y1="${t.y + 9}" x2="${t.x + 9}" y2="${t.y - 9}"/>
       </g>`;
       if (t.label) {
-        svg += `<rect x="${t.x - labelW / 2}" y="${t.y + 17}" width="${labelW}" height="17" rx="5" fill="rgba(255,253,248,0.96)" stroke="#CBD5E1" stroke-width="1"/>`;
-        svg += `<text x="${t.x}" y="${t.y + 29}" text-anchor="middle" font-family="Lexend, sans-serif" font-size="11" font-weight="800" fill="#132A3E">${t.label}</text>`;
+        svg += `<rect x="${t.x - labelW / 2}" y="${t.y + 17}" width="${labelW}" height="17" rx="5" fill="rgba(255,253,248,0.96)" stroke="#CBD5E1" stroke-width="1" pointer-events="all"/>`;
+        svg += `<text x="${t.x}" y="${t.y + 29}" text-anchor="middle" font-family="Lexend, sans-serif" font-size="11" font-weight="800" fill="#132A3E" pointer-events="all">${t.label}</text>`;
       }
       svg += `</g>`;
     });
