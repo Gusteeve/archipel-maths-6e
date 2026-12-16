@@ -272,7 +272,7 @@ window.ISLANDS_DATA[7] = {
         inputType: 'choice',
         choices: MathFmt.shuffle([
           ans,
-          `${startH + 1} h ${endM - 40} min`,
+          `${startH + 1} h ${endM - 30} min`,
           `${startH} h ${endM + 10} min`,
           `${startH} h ${Math.abs(addM - startM)} min`
         ]),
@@ -502,7 +502,7 @@ window.ISLANDS_DATA[7] = {
         choices: MathFmt.shuffle([
           ans,
           trap,
-          `${finalH} h ${sumM - 100} min`,
+          `${finalH - 1} h ${finalM} min`,
           `${finalH + 1} h ${finalM} min`
         ]),
         answer: ans,
@@ -539,7 +539,7 @@ window.ISLANDS_DATA[7] = {
         choices: MathFmt.shuffle([
           ans,
           `${arrH - depH} h ${depM - arrM} min`,
-          `${diffH + 1} h ${diffM} min`,
+          `${diffH} h ${Math.max(5, diffM - 10)} min`,
           `${diffH} h ${100 + arrM - depM} min`
         ]),
         answer: ans,

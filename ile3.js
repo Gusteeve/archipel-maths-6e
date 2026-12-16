@@ -41,7 +41,8 @@ window.ISLANDS_DATA[3] = {
 
     vocabulaireDirect() {
       const a = MathFmt.randInt(4, 15);
-      const b = MathFmt.randInt(3, 12);
+      let b = MathFmt.randInt(3, 12);
+      while (b === a) b = MathFmt.randInt(3, 12);
       const bank = [
         {
           prompt: `Dans l’égalité <span class="math-inline">${a} × ${b} = ${a * b}</span>, comment appelle-t-on le nombre <strong>${a * b}</strong> ?`,

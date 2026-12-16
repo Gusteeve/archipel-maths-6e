@@ -324,7 +324,7 @@ window.ISLANDS_DATA[1] = {
           'Classe les termes par rang : partie entière, puis dixièmes (/10), centièmes (/100) et millièmes (/1000).',
           `Il n’y a aucune fraction sur 100 : écris un <strong>0</strong> au rang des centièmes entre ${d1} et ${d3}.`
         ],
-        explanation: `${ent} unités + ${d1} dixièmes + <strong>0 centième</strong> + ${d3} millièmes = <strong>${ansStr}</strong>.`,
+        explanation: `${ent} unité${ent > 1 ? 's' : ''} + ${d1} dixième${d1 > 1 ? 's' : ''} + <strong>0 centième</strong> + ${d3} millième${d3 > 1 ? 's' : ''} = <strong>${ansStr}</strong>.`,
         diagnose(raw) {
           if (raw.trim() === `${ent},${d1}${d3}`) {
             return `Tu as collé le ${d1} et le ${d3} ! Comme ${d3} est sur 1 000 (millièmes), il faut intercaler un <strong>0</strong> aux centièmes : <strong>${ansStr}</strong>.`;
@@ -595,7 +595,7 @@ window.ISLANDS_DATA[1] = {
     const wrongC = (C % 9) + 1;
     const wrongE = (E % 9) + 1;
 
-    addTrap(`${A}${B},${C}${wrongD}${E}`, `Cet îlot a bien ${C} dixièmes et ${E} millièmes, mais la somme de ses 3 chiffres décimaux (${C} + ${wrongD} + ${E} = ${C + wrongD + E}) ne vaut pas ${decSum} !`);
+    addTrap(`${A}${B},${C}${wrongD}${E}`, `Cet îlot a bien ${C} dixième${C > 1 ? 's' : ''} et ${E} millième${E > 1 ? 's' : ''}, mais la somme de ses 3 chiffres décimaux (${C} + ${wrongD} + ${E} = ${C + wrongD + E}) ne vaut pas ${decSum} !`);
     addTrap(`${A}${B},${C}0${E}`, `Ici le chiffre des centièmes vaut 0 : la somme de la partie décimale vaut ${C + E} au lieu de ${decSum}.`);
     addTrap(`${A}${B},0${C}${E}`, `Attention : dans ${A}${B},0${C}${E}, le chiffre ${C} est au rang des centièmes et non des dixièmes !`);
     addTrap(`${A}${B},${E}${D}${C}`, `Tu as inversé le chiffre des dixièmes (${C}) et celui des millièmes (${E}) !`);
@@ -611,7 +611,7 @@ window.ISLANDS_DATA[1] = {
       const rC = MathFmt.randInt(1, 9);
       const rD = MathFmt.randInt(0, 9);
       const rE = MathFmt.randInt(1, 9);
-      addTrap(`${A}${rB},${rC}${rD}${rE}`, `Vérifie les 3 indices sur ton ardoise : partie entière ${A}${B}, ${C} dixièmes, ${E} millièmes et somme décimale égale à ${decSum}.`);
+      addTrap(`${A}${rB},${rC}${rD}${rE}`, `Vérifie les 3 indices sur ton ardoise : partie entière ${A}${B}, ${C} dixième${C > 1 ? 's' : ''}, ${E} millième${E > 1 ? 's' : ''} et somme décimale égale à ${decSum}.`);
     }
 
     const allLabels = MathFmt.shuffle([targetDec, ...Object.keys(trapMap).slice(0, 15)]);
@@ -655,7 +655,7 @@ window.ISLANDS_DATA[1] = {
           `Le chiffre des centièmes vaut <span class="math-inline">${decSum} − (${C} + ${E}) = <strong>${D}</strong></span>. Clique sur l'îlot <strong>${targetDec}</strong> !`
         ],
         explanation: `• L'indice 1 donne la partie entière <strong>${A}${B}</strong>.<br>
-          • L'indice 2 donne <strong>${C} dixièmes</strong> et <strong>${E} millièmes</strong>.<br>
+          • L'indice 2 donne <strong>${C} dixième${C > 1 ? 's' : ''}</strong> et <strong>${E} millième${E > 1 ? 's' : ''}</strong>.<br>
           • L'indice 3 donne le chiffre des centièmes : <span class="math-inline">${decSum} − (${C} + ${E}) = <strong>${D}</strong></span>.<br>
           Le trésor est bien sur l'îlot <strong>${targetDec}</strong> !`
       },

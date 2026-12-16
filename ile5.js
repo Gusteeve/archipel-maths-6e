@@ -167,6 +167,8 @@ window.ISLANDS_DATA[5] = {
         { deg: 180, ans: 'Angle plat',  expl: 'Un angle de 180° a ses côtés alignés dans le prolongement l’un de l’autre : c’est un <strong>angle plat</strong>.' }
       ];
       const item = MathFmt.pick(bank);
+      const allNatures = ['Angle nul', 'Angle aigu', 'Angle droit', 'Angle obtus', 'Angle plat'];
+      const distractors = MathFmt.shuffle(allNatures.filter(n => n !== item.ans)).slice(0, 3);
 
       return {
         id: `I5_P1_NAT_${item.deg}`,
@@ -174,7 +176,7 @@ window.ISLANDS_DATA[5] = {
         skillLabel: 'Déterminer la nature d’un angle à partir de sa mesure',
         prompt: `Quelle est la <strong>nature</strong> d’un angle qui mesure <span class="math-inline">${item.deg}°</span> ?`,
         inputType: 'choice',
-        choices: MathFmt.shuffle(['Angle aigu', 'Angle droit', 'Angle obtus', 'Angle plat']),
+        choices: MathFmt.shuffle([item.ans, ...distractors]),
         answer: item.ans,
         displayAnswer: item.ans,
         explanation: item.expl

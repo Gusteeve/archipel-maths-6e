@@ -448,7 +448,7 @@ window.ISLANDS_DATA[2] = {
         answer: String(bc),
         displayAnswer: `${bc} cm`,
         hints: [
-          `Comme B appartient au segment [${A}${C}], la longueur totale est la somme des deux morceaux : <span class="math-inline">${A}${B} + ${B}${C} = ${A}${C}</span>.`,
+          `Comme ${B} appartient au segment [${A}${C}], la longueur totale est la somme des deux morceaux : <span class="math-inline">${A}${B} + ${B}${C} = ${A}${C}</span>.`,
           `Pour trouver le morceau manquant ${B}${C}, effectue la soustraction <span class="math-inline">${ac} − ${ab}</span>.`
         ],
         explanation: `<span class="math-inline">${B}${C} = ${A}${C} − ${A}${B} = ${ac} − ${ab} = <strong>${bc} cm</strong></span>.`,
@@ -648,7 +648,8 @@ window.ISLANDS_DATA[2] = {
 
     // Données parasites du relevé nautique
     const lighthouseHeight = MathFmt.randInt(34, 48);
-    const maxDraft = MathFmt.randInt(4, 7);
+    let maxDraft = MathFmt.randInt(4, 7);
+    if (maxDraft === distIP) maxDraft = distIP === 7 ? 4 : distIP + 1;
 
     const chartSvg = SVGTools.geometryFigure({
       width: 520, height: 245,

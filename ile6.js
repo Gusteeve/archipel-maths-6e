@@ -106,7 +106,7 @@ window.ISLANDS_DATA[6] = {
       const d2 = d1 + 1;
       const n1 = `${u},${d1}`;
       const n2 = `${u},${d2}`;
-      const right = `${n1} < ${n2} car ${d1} dixièmes < ${d2} dixièmes`;
+      const right = `${n1} < ${n2} car ${d1} dixième${d1 > 1 ? 's' : ''} < ${d2} dixième${d2 > 1 ? 's' : ''}`;
 
       return {
         id: `I6_P1_CMP_${n1}_${n2}`,
@@ -209,7 +209,7 @@ window.ISLANDS_DATA[6] = {
       const nShort = `${u},${dShort}`;
       const nLong = `${u},${dLong}${cLong}${mLong}`;
 
-      const right = `${nShort} > ${nLong} car ${dShort} dixièmes > ${dLong} dixièmes`;
+      const right = `${nShort} > ${nLong} car ${dShort} dixième${dShort > 1 ? 's' : ''} > ${dLong} dixième${dLong > 1 ? 's' : ''}`;
       const trap = `${nLong} > ${nShort} car ${dLong}${cLong}${mLong} > ${dShort}`;
 
       return {
@@ -285,7 +285,7 @@ window.ISLANDS_DATA[6] = {
     intercalerDecimalPiege() {
       const u = MathFmt.randInt(4, 19);
       const d = MathFmt.randInt(2, 7);
-      const m = MathFmt.randInt(2, 9);
+      const m = MathFmt.randInt(3, 9);
       const low = `${u},${d}`;
       const high = `${u},${d}1`;
       const right = `${u},${d}0${m}`;
@@ -373,7 +373,7 @@ window.ISLANDS_DATA[6] = {
             `Pour arrondir au dixième, observe uniquement le chiffre situé juste à droite des dixièmes : celui des <strong>centièmes</strong> (${c}).`,
             `Comme ${c} est ${c >= 5 ? '≥ 5, on ajoute 1 dixième à ' + u + ',' + d : '< 5, on conserve ' + u + ',' + d}.`
           ],
-          explanation: `Le chiffre des centièmes est <strong>${c}</strong> (${c >= 5 ? '≥ 5, on ajoute 1 dixième' : '< 5, on conserve ' + d + ' dixièmes'}) : l’arrondi au dixième est <strong>${ans}</strong>.`
+          explanation: `Le chiffre des centièmes est <strong>${c}</strong> (${c >= 5 ? '≥ 5, on ajoute 1 dixième' : '< 5, on conserve ' + d + ' dixième' + (d > 1 ? 's' : '')}) : l’arrondi au dixième est <strong>${ans}</strong>.`
         };
       } else if (mode === 1) {
         const u = MathFmt.randInt(3, 19);
@@ -395,7 +395,7 @@ window.ISLANDS_DATA[6] = {
             `Pour arrondir au centième, observe uniquement le chiffre situé juste à droite des centièmes : celui des <strong>millièmes</strong> (${m}).`,
             `Comme ${m} est ${m >= 5 ? '≥ 5, on ajoute 1 centième à ' + u + ',' + d + c : '< 5, on conserve ' + u + ',' + d + c}.`
           ],
-          explanation: `Le chiffre des millièmes est <strong>${m}</strong> (${m >= 5 ? '≥ 5, on ajoute 1 centième' : '< 5, on conserve ' + c + ' centièmes'}) : l’arrondi au centième est <strong>${ans}</strong>.`
+          explanation: `Le chiffre des millièmes est <strong>${m}</strong> (${m >= 5 ? '≥ 5, on ajoute 1 centième' : '< 5, on conserve ' + c + ' centième' + (c > 1 ? 's' : '')}) : l’arrondi au centième est <strong>${ans}</strong>.`
         };
       } else {
         const u = MathFmt.randInt(4, 15);

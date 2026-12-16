@@ -764,7 +764,8 @@ window.ISLANDS_DATA[8] = {
 
     // Données parasites du plan d'architecture
     const wallThick = MathFmt.pick([3, 4, 5]);
-    const cannonCount = MathFmt.randInt(16, 28);
+    let cannonCount = MathFmt.randInt(16, 28);
+    if (cannonCount === l) cannonCount = l + 3;
 
     const fortSvg = `
       <svg viewBox="0 0 520 235" width="100%" style="max-width:520px;" xmlns="http://www.w3.org/2000/svg">
