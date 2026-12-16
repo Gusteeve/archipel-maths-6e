@@ -102,6 +102,7 @@ Object.assign(window.App, {
         <button type="button" class="prof-tab-btn ${this._profActiveTab === 'ranking' ? 'active' : ''}" onclick="App.setProfTab('ranking')">🏆 Classement &amp; Résultats (${students.length})</button>
         <button type="button" class="prof-tab-btn ${this._profActiveTab === 'detail' ? 'active' : ''}" onclick="App.setProfTab('detail')">📋 Suivi détaillé par élève</button>
         <button type="button" class="prof-tab-btn ${this._profActiveTab === 'skills' ? 'active' : ''}" onclick="App.setProfTab('skills')">🎯 Compétences &amp; CSV</button>
+        <button type="button" class="prof-tab-btn ${this._profActiveTab === 'pilotage' ? 'active' : ''}" onclick="App.setProfTab('pilotage')">📄 Pilotage &amp; Fiches DS</button>
         <button type="button" class="prof-tab-btn ${this._profActiveTab === 'god' ? 'active' : ''}" onclick="App.setProfTab('god')">⚡ God Mode &amp; Chantier</button>
       </div>
     `;
@@ -212,6 +213,8 @@ Object.assign(window.App, {
       `;
     } else if (this._profActiveTab === 'skills') {
       contentHtml = this.buildProfSkillsMatrixHtml(students);
+    } else if (this._profActiveTab === 'pilotage') {
+      contentHtml = this.buildProfPilotageHtml(students);
     } else {
       contentHtml = this.buildShipyardHtml(true);
     }
@@ -230,11 +233,27 @@ Object.assign(window.App, {
     const stats = this.computeStats();
     const pct = Math.round((stats.totalStars / 76) * 100);
 
+    const islandJumpOpts = window.ISLANDS_META.map(m =>
+      `<option value="${m.id}">Île ${m.id} — ${m.short}</option>`
+    ).join('');
     const godPanelHtml = isProf ? `
       <div class="god-panel">
-        <div style="font-weight:800; color:#5B21B6; margin-bottom:6px;">⚡ God Mode Enseignant — Outils de test</div>
-        <div style="font-size:0.86rem; color:#4C1D95; margin-bottom:10px;">
-          Ajoute des Doublons d'or fictifs pour tester l'achat des navires et la Bouée de sauvetage, ou réinitialise ton porte-monnaie.
+        <div style="font-weight:800; color:#5B21B6; margin-bottom:8px;">⚡ God Mode Enseignant — Outils de test &amp; Accès direct</div>
+        <label style="display:flex; align-items:center; gap:8px; background:#FFFFFF; border:1.5px solid #C4B5FD; padding:8px 12px; border-radius:10px; margin-bottom:10px; cursor:pointer; font-weight:700; color:#4C1D95; font-size:0.88rem;">
+          <input type="checkbox" ${this.teacherUnlocked ? 'checked' : ''} onchange="App.toggleTeacherAccess(this.checked)" style="width:18px; height:18px; accent-color:#7C3AED;" />
+          <span>🔓 Débloquer le Mode Enseignant complet (accès libre aux 19 îles, pontons &amp; tableau de bord Prof)</span>
+        </label>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px; background:#FFFFFF; border:1.5px solid #C4B5FD; padding:8px 12px; border-radius:10px;">
+          <strong style="font-size:0.84rem; color:#5B21B6;">🚀 Raccourci Enseignant :</strong>
+          <select id="godJumpIsland" class="student-select" style="width:auto; min-height:36px; padding:4px 8px; font-size:0.84rem;">${islandJumpOpts}</select>
+          <select id="godJumpStage" class="student-select" style="width:auto; min-height:36px; padding:4px 8px; font-size:0.84rem;">
+            <option value="1">Ponton 1 (Automatismes)</option>
+            <option value="2">Ponton 2 (Voiles)</option>
+            <option value="3">Ponton 3 (Spiralaire)</option>
+            <option value="4">Ponton 4 (Le Voyage)</option>
+            <option value="5">Épreuve 5 (Pirate)</option>
+          </select>
+          <button type="button" class="btn-god" style="min-height:36px; padding:4px 12px; font-size:0.84rem;" onclick="App.godQuickLaunch()">Lancer →</button>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <button type="button" class="btn-god" style="min-height:40px; padding:6px 12px; font-size:0.86rem;" onclick="App.addProfDoublons(10)">+10 ${coinSvg(15)}</button>
@@ -275,30 +294,60 @@ Object.assign(window.App, {
     }).join('');
 
     let remediationCardHtml = '';
+    let trophiesHtml = '';
     if (!isProf) {
       const failed = this.currentUser.failedSkills || {};
+      const peaks = this.currentUser.skillPeaks || {};
+      const masteredCount = Object.keys(this.currentUser.masteredSkills || {}).length;
       const topFailed = Object.entries(failed).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1]);
-      if (topFailed.length > 0) {
-        const badges = topFailed.slice(0, 5).map(([sid, c]) =>
-          `<span style="display:inline-block; background:#FFFFFF; border:1px solid #F59E0B; color:#92400E; padding:2px 8px; border-radius:999px; font-size:0.78rem; font-weight:700; margin:2px 4px 2px 0;">${sid} (${c})</span>`
-        ).join('');
+      if (topFailed.length > 0 || masteredCount > 0) {
+        const badges = topFailed.slice(0, 5).map(([sid, c]) => {
+          const pk = peaks[sid] || c;
+          const progressNote = pk > c ? ` (pic ${pk} → plus que ${c})` : ` (${c} erreur${c > 1 ? 's' : ''})`;
+          return `<span style="display:inline-block; background:#FFFFFF; border:1px solid #F59E0B; color:#92400E; padding:2px 8px; border-radius:999px; font-size:0.78rem; font-weight:700; margin:2px 4px 2px 0;">${sid}${progressNote}</span>`;
+        }).join('');
         remediationCardHtml = `
           <div class="remediation-card">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
               <div>
-                <div style="font-weight:800; color:#92400E; font-size:1rem;">🎯 Entraînement ciblé sur mes erreurs</div>
+                <div style="font-weight:800; color:#92400E; font-size:1rem;">🎯 Entraînement ciblé sur mes erreurs ${masteredCount > 0 ? `<span style="background:#DCFCE7; color:#166534; font-size:0.76rem; padding:2px 8px; border-radius:999px; margin-left:6px;">✓ ${masteredCount} consolidée${masteredCount > 1 ? 's' : ''}</span>` : ''}</div>
                 <div style="font-size:0.84rem; color:#78350F; margin-top:3px;">
-                  Tu as <strong>${topFailed.length} notion${topFailed.length > 1 ? 's' : ''}</strong> à consolider. Lance une séance sur-mesure de 6 questions !
+                  ${topFailed.length > 0 ? `Tu as <strong>${topFailed.length} notion${topFailed.length > 1 ? 's' : ''}</strong> à consolider. Chaque bonne réponse fait baisser le compteur !` : '🎉 Toutes tes notions fragiles ont été consolidées !'}
                 </div>
-                <div style="margin-top:6px;">${badges}</div>
+                ${badges ? `<div style="margin-top:6px;">${badges}</div>` : ''}
               </div>
-              <button type="button" class="btn-gold" style="white-space:nowrap;" onclick="App.closeLogbookModal(); App.startRemediationStage();">
-                Lancer la séance →
-              </button>
+              ${topFailed.length > 0 ? `<button type="button" class="btn-gold" style="white-space:nowrap;" onclick="App.closeLogbookModal(); App.startRemediationStage();">Lancer la séance →</button>` : ''}
             </div>
           </div>
         `;
       }
+
+      if (window.ClassTools) ClassTools.evaluateTrophies(this.currentUser);
+      const unlockedSet = new Set(this.currentUser.trophies || []);
+      const regRec = this.currentUser.regateRecord || { bestScore: 0, bestTimeSec: 120 };
+      const trophyItems = (window.TROPHIES_CATALOG || []).map(t => {
+        const has = unlockedSet.has(t.id);
+        return `
+          <div style="background:${has ? '#FFFBEB' : '#F8FAFC'}; border:1.5px solid ${has ? '#F59E0B' : '#E2E8F0'}; border-radius:12px; padding:8px 10px; opacity:${has ? '1' : '0.62'};">
+            <div style="font-weight:800; font-size:0.86rem; color:${has ? '#92400E' : '#475569'};">${t.icon} ${t.name} ${has ? '✓' : '🔒'}</div>
+            <div style="font-size:0.75rem; color:#475569; margin-top:2px;">${t.desc}</div>
+          </div>
+        `;
+      }).join('');
+
+      trophiesHtml = `
+        <div style="margin-bottom:16px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <h4 style="margin:0; color:#0E7490;">🏅 Trophées du Capitaine (${unlockedSet.size}/${(window.TROPHIES_CATALOG || []).length})</h4>
+            <span style="font-size:0.82rem; font-weight:700; color:#0E7490; background:#F0F9FF; padding:3px 10px; border-radius:999px; border:1px solid #BAE6FD;">
+              ⛵ Record Régate Express : ${regRec.bestScore}/10 (${this.Timer.format(regRec.bestTimeSec || 120)})
+            </span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:8px;">
+            ${trophyItems}
+          </div>
+        </div>
+      `;
     }
 
     return `
@@ -327,6 +376,7 @@ Object.assign(window.App, {
         </div>
       </div>
 
+      ${trophiesHtml}
       <h4 style="margin:6px 0 4px; color:#0E7490;">⚓ Chantier Naval — Personnalise ton navire sur la carte</h4>
       <p style="margin:0 0 8px; font-size:0.86rem; color:#475569;">
         Gagne des <strong>${coinSvg(15)} Doublons d'or</strong> en allumant les phares (<strong>+2 ${coinSvg(15)}</strong> à 4/4) et en résolvant les Énigmes du Pirate (jusqu'à <strong>4 ${coinSvg(15)}</strong>), ou garde <strong>3 ${coinSvg(15)}</strong> pour activer une <strong>🛟 Bouée de sauvetage</strong> dans <em>Le Voyage</em>.
@@ -507,5 +557,129 @@ Object.assign(window.App, {
       URL.revokeObjectURL(url);
     }, 200);
     this.showToast('📊 Bilan CSV exporté (compatible Excel) !');
+  },
+
+  godQuickLaunch() {
+    const islEl = document.getElementById('godJumpIsland');
+    const stgEl = document.getElementById('godJumpStage');
+    const islandId = Number(islEl ? islEl.value : 1);
+    const stageNum = Number(stgEl ? stgEl.value : 1);
+    this.godMode = true;
+    this.closeLogbookModal();
+    this.currentIslandId = islandId;
+    this.startStage(islandId, stageNum);
+  },
+
+  buildProfPilotageHtml(students) {
+    const cs = window.ClassTools ? ClassTools.getClassSettings() : { weeklyCap: null, customOpenIslands: {}, adaptedStudents: {} };
+    const capId = cs.weeklyCap?.islandId || '';
+    const capMsg = cs.weeklyCap?.message || '';
+
+    const capOpts = `<option value="">-- Aucun cap prioritaire --</option>` + window.ISLANDS_META.map(m =>
+      `<option value="${m.id}" ${Number(capId) === m.id ? 'selected' : ''}>Île ${m.id} — ${m.short}</option>`
+    ).join('');
+
+    const islandChecks = window.ISLANDS_META.map(m => {
+      const checked = Boolean(cs.customOpenIslands && cs.customOpenIslands[m.id]);
+      return `
+        <label style="display:flex; align-items:center; gap:6px; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:5px 8px; font-size:0.8rem; cursor:pointer;">
+          <input type="checkbox" class="prof-open-isl-chk" value="${m.id}" ${checked ? 'checked' : ''} />
+          <span><strong>Île ${m.id}</strong> (${m.short.replace(/^\d+\.\s*/, '')})</span>
+        </label>
+      `;
+    }).join('');
+
+    const adaptedChecks = students.length ? students.map(st => {
+      const checked = Boolean(cs.adaptedStudents && cs.adaptedStudents[st.prenom]);
+      return `
+        <label style="display:flex; align-items:center; gap:6px; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:5px 9px; font-size:0.82rem; cursor:pointer;">
+          <input type="checkbox" class="prof-adapted-chk" value="${st.prenom.replace(/"/g, '&quot;')}" ${checked ? 'checked' : ''} />
+          <span>${st.prenom}</span>
+        </label>
+      `;
+    }).join('') : '<span style="color:#64748B; font-size:0.84rem;">Aucun élève dans le roster.</span>';
+
+    const wsIslandChecks = window.ISLANDS_META.map(m =>
+      `<label style="display:inline-flex; align-items:center; gap:4px; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:6px; padding:3px 7px; font-size:0.78rem; cursor:pointer;">
+        <input type="checkbox" class="prof-ws-isl-chk" value="${m.id}" ${m.id <= 3 ? 'checked' : ''} />
+        <span>Île ${m.id}</span>
+      </label>`
+    ).join('');
+
+    return `
+      <div style="display:grid; gap:16px;">
+        <div style="background:#F0F9FF; border:1.5px solid #0284C7; border-radius:12px; padding:14px;">
+          <h4 style="margin:0 0 8px; color:#0C4A6E;">📌 1. Cap de la semaine &amp; Ouverture libre des îles</h4>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <select id="profCapIsland" class="student-select" style="width:auto; min-height:38px; font-size:0.86rem;">${capOpts}</select>
+            <input type="text" id="profCapMsg" class="math-input" style="flex:1; min-width:200px; min-height:38px; font-size:0.86rem; text-align:left;" placeholder="Ex : Objectif jeudi : Pontons 1 et 2" value="${String(capMsg).replace(/"/g, '&quot;')}" />
+          </div>
+          <div style="font-size:0.82rem; font-weight:700; color:#0C4A6E; margin-bottom:6px;">Îles débloquées manuellement (hors ordre séquentiel) :</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:6px; margin-bottom:10px;">
+            ${islandChecks}
+          </div>
+          <button type="button" class="btn-primary" style="min-height:38px; padding:6px 14px; font-size:0.86rem;" onclick="App.saveProfPilotage()">💾 Enregistrer le Cap &amp; les ouvertures</button>
+        </div>
+
+        <div style="background:#FFFBEB; border:1.5px solid #F59E0B; border-radius:12px; padding:14px;">
+          <h4 style="margin:0 0 6px; color:#92400E;">🧩 2. Parcours adaptés (PAP / ULIS / Coup de pouce renforcé)</h4>
+          <div style="font-size:0.82rem; color:#78350F; margin-bottom:8px;">
+            Les élèves cochés bénéficient de <strong>12 min</strong> sur le Ponton 1 (au lieu de 8 min) et du <strong>1er coup de pouce gratuit</strong> sans perte d'étoile d'autonomie.
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+            ${adaptedChecks}
+          </div>
+          <button type="button" class="btn-gold" style="min-height:38px; padding:6px 14px; font-size:0.86rem;" onclick="App.saveProfPilotage()">💾 Enregistrer les parcours adaptés</button>
+        </div>
+
+        <div style="background:#F8FAFC; border:1.5px solid #94A3B8; border-radius:12px; padding:14px;">
+          <h4 style="margin:0 0 8px; color:#132A3E;">🖨️ 3. Générateur de Fiche Papier / DS (avec Corrigé)</h4>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <input type="text" id="profWsTitle" class="math-input" style="flex:1; min-width:220px; min-height:38px; font-size:0.86rem; text-align:left;" value="Fiche d'entraînement 6ème — L'Archipel des Savoirs" />
+            <select id="profWsCount" class="student-select" style="width:auto; min-height:38px; font-size:0.86rem;">
+              <option value="6">6 exercices</option>
+              <option value="8" selected>8 exercices</option>
+              <option value="12">12 exercices</option>
+            </select>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px;">
+            ${wsIslandChecks}
+          </div>
+          <button type="button" class="btn-primary" style="min-height:40px; padding:6px 16px; font-size:0.88rem;" onclick="App.printProfWorksheet()">🖨️ Générer la fiche imprimable (+ Corrigé)</button>
+        </div>
+      </div>
+    `;
+  },
+
+  saveProfPilotage() {
+    const capId = Number(document.getElementById('profCapIsland')?.value || 0);
+    const capMsg = (document.getElementById('profCapMsg')?.value || '').trim();
+    const customOpenIslands = {};
+    document.querySelectorAll('.prof-open-isl-chk:checked').forEach(chk => {
+      customOpenIslands[Number(chk.value)] = true;
+    });
+    const adaptedStudents = {};
+    document.querySelectorAll('.prof-adapted-chk:checked').forEach(chk => {
+      adaptedStudents[chk.value] = true;
+    });
+
+    const newSettings = {
+      weeklyCap: capId ? { islandId: capId, message: capMsg } : null,
+      customOpenIslands,
+      adaptedStudents
+    };
+    if (window.ClassTools) ClassTools.saveClassSettings(newSettings);
+    if (document.getElementById('viewMap').classList.contains('active')) this.renderMap();
+    this.showToast('💾 Pilotage, Cap de la semaine et Parcours adaptés enregistrés !');
+  },
+
+  printProfWorksheet() {
+    const ids = [];
+    document.querySelectorAll('.prof-ws-isl-chk:checked').forEach(chk => ids.push(Number(chk.value)));
+    const count = Number(document.getElementById('profWsCount')?.value || 8);
+    const title = (document.getElementById('profWsTitle')?.value || "Fiche d'entraînement 6ème").trim();
+    if (window.ClassTools) {
+      ClassTools.generatePrintableWorksheet(ids, count, title);
+    }
   }
 });

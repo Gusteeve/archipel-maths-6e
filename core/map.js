@@ -32,8 +32,16 @@ Object.assign(window.App, {
       : '🔒 Mode élève activé : règles de progression appliquées.');
   },
 
+  isIslandCustomOpen(islandId) {
+    if (window.ClassTools) {
+      const cs = ClassTools.getClassSettings();
+      if (cs.customOpenIslands && cs.customOpenIslands[islandId]) return true;
+    }
+    return false;
+  },
+
   checkIslandAccess(targetId) {
-    if (this.godMode) {
+    if (this.godMode || this.isIslandCustomOpen(targetId)) {
       return { allowed: true, missing: [] };
     }
     const missing = [];
@@ -125,7 +133,7 @@ Object.assign(window.App, {
   },
 
   renderMap() {
-    const openIds = window.ISLANDS_META.filter(m => this.pilotage[m.id]).map(m => m.id);
+    const openIds = window.ISLANDS_META.filter(m => this.pilotage[m.id] || this.isIslandCustomOpen(m.id)).map(m => m.id);
     const doneOpen = openIds.filter(id => this.getIslandProgress(id) === 4).length;
     const next = this.findNextMission();
     const summaryEl = document.getElementById('missionSummaryText');
@@ -139,8 +147,12 @@ Object.assign(window.App, {
       godBtn.textContent = this.godMode ? '⚡ God Mode : ON' : '🔒 Mode élève';
     }
 
+    const cs = window.ClassTools ? ClassTools.getClassSettings() : {};
+    const capPrefix = (cs.weeklyCap && cs.weeklyCap.islandId)
+      ? `<span style="background:#FEF3C7; color:#92400E; padding:2px 8px; border-radius:999px; font-size:0.84rem; border:1px solid #F59E0B; margin-right:6px;">📌 Cap de la semaine : Île ${cs.weeklyCap.islandId}${cs.weeklyCap.message ? ' — ' + cs.weeklyCap.message : ''}</span>`
+      : '';
     if (next) {
-      summaryEl.innerHTML = `${openIds.length} île(s) ouverte(s) · ${doneOpen} terminée(s) &nbsp;—&nbsp; Prochain objectif : <span style="color:var(--lagoon-deep);">Île ${next.island.id} (Ponton ${next.nextStage}/4)</span>`;
+      summaryEl.innerHTML = `${capPrefix}${openIds.length} île(s) ouverte(s) · ${doneOpen} terminée(s) &nbsp;—&nbsp; Prochain objectif : <span style="color:var(--lagoon-deep);">Île ${next.island.id} (Ponton ${next.nextStage}/4)</span>`;
       resumeBtn.style.display = 'inline-flex';
     } else {
       summaryEl.innerHTML = `${openIds.length} île(s) ouverte(s) · <strong>Toutes les îles accessibles sont terminées ! 🏆</strong>`;
@@ -225,7 +237,7 @@ Object.assign(window.App, {
     const equippedShipId = this.currentUser?.equippedShip || 'chaloupe';
 
     window.ISLANDS_META.forEach(isl => {
-      const isOpen = Boolean(this.pilotage[isl.id]) || this.godMode;
+      const isOpen = Boolean(this.pilotage[isl.id]) || this.godMode || this.isIslandCustomOpen(isl.id);
       const access = this.checkIslandAccess(isl.id);
       const progress = this.getIslandProgress(isl.id);
       const isCompleted = progress === 4;
@@ -291,7 +303,7 @@ Object.assign(window.App, {
   openIsland(islandId) {
     const meta = window.ISLANDS_META.find(m => m.id === islandId);
     if (!meta) return;
-    if (!this.pilotage[islandId] && !this.godMode) {
+    if (!this.pilotage[islandId] && !this.godMode && !this.isIslandCustomOpen(islandId)) {
       AudioFX.wrong();
       this.showToast('🔒 Cette île est encore dans la brume. Attends que ton professeur l’ouvre !');
       return;

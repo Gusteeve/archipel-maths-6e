@@ -26,7 +26,16 @@ Object.assign(window.App, {
         if (!cur || !document.getElementById('viewQuiz').classList.contains('active')) return;
         if (cur.answeredCurrent) return;
         cur.elapsedSec++;
-        if (cur.stageNum === 1 && cur.elapsedSec >= this.limitStage1Sec && !cur.timeOver) {
+        const limit1 = (window.ClassTools && ClassTools.isStudentAdapted(App.currentUser?.prenom)) ? 720 : this.limitStage1Sec;
+        if (cur.isRegate) {
+          if (cur.elapsedSec >= 120 && !cur.timeOver) {
+            cur.timeOver = true;
+            this.render();
+            App.showToast('⏱ Temps écoulé ! Fin de la Régate Express !');
+            App.finishStage();
+            return;
+          }
+        } else if (cur.stageNum === 1 && cur.elapsedSec >= limit1 && !cur.timeOver) {
           cur.timeOver = true;
           AudioFX.playTone(392, 0.18, 'sine');
         }
@@ -47,8 +56,16 @@ Object.assign(window.App, {
       const s = App.session;
       if (!badge || !s) return;
 
-      if (s.stageNum === 1) {
-        const rem = Math.max(0, this.limitStage1Sec - s.elapsedSec);
+      if (s.isRegate) {
+        const rem = Math.max(0, 120 - s.elapsedSec);
+        badge.style.background = rem <= 25 ? '#FEE2E2' : '#E0F2FE';
+        badge.style.color = rem <= 25 ? '#991B1B' : '#0C4A6E';
+        badge.style.borderColor = rem <= 25 ? '#DC2626' : '#0284C7';
+        badge.textContent = `⛵ ${this.format(rem)}`;
+        if (banner) banner.style.display = 'none';
+      } else if (s.stageNum === 1) {
+        const limit1 = (window.ClassTools && ClassTools.isStudentAdapted(App.currentUser?.prenom)) ? 720 : this.limitStage1Sec;
+        const rem = Math.max(0, limit1 - s.elapsedSec);
         if (s.timeOver) {
           badge.style.background = '#FEF3C7';
           badge.style.color = '#78350F';
@@ -191,6 +208,62 @@ Object.assign(window.App, {
     }
   },
 
+  startRegateStage() {
+    if (!this.currentUser) return;
+    const gens = [];
+    for (let id = 1; id <= 19; id++) {
+      const mod = window.ISLANDS_DATA[id];
+      if (!mod || !mod.generateStage1) continue;
+      const isOpen = Boolean(this.pilotage[id]) || this.godMode || (this.isIslandCustomOpen && this.isIslandCustomOpen(id));
+      if (isOpen) {
+        mod.generateStage1().forEach(fn => {
+          if (typeof fn === 'function') gens.push({ fn, islandId: id });
+        });
+      }
+    }
+    if (!gens.length) {
+      this.showToast('Aucune île ouverte pour la Régate Express.');
+      return;
+    }
+
+    const picked = [];
+    const seen = new Set();
+    let guard = 0;
+    while (picked.length < 10 && guard < 120) {
+      guard++;
+      const item = MathFmt.pick(gens);
+      try {
+        const q = item.fn();
+        const sig = q.id || q.prompt;
+        if (!seen.has(sig)) {
+          seen.add(sig);
+          q.fromIsland = item.islandId;
+          picked.push(q);
+        }
+      } catch (e) {}
+    }
+
+    this.session = {
+      islandId: picked[0]?.fromIsland || 1,
+      stageNum: -1,
+      isRegate: true,
+      questions: picked,
+      index: 0,
+      score: 0,
+      autonomyStars: 0,
+      maxAutonomyStars: 0,
+      doublons: 0,
+      elapsedSec: 0,
+      timeOver: false,
+      answeredCurrent: false,
+      questionRecords: []
+    };
+
+    this.switchView('viewQuiz');
+    this.renderCurrentQuestion();
+    this.Timer.start();
+  },
+
   startRemediationStage() {
     if (!this.currentUser) return;
     const failed = this.currentUser.failedSkills || {};
@@ -310,9 +383,9 @@ Object.assign(window.App, {
         5: 'Épreuve 5 — L’Énigme du Pirate'
       };
 
-      document.getElementById('quizStageTitle').textContent = s.isRemediation
-        ? `🎯 ${stageNames[0]}`
-        : `Île ${s.islandId} · ${stageNames[s.stageNum]}`;
+      document.getElementById('quizStageTitle').textContent = s.isRegate
+        ? '⛵ Régate Express (Calcul mental · 2 min)'
+        : (s.isRemediation ? `🎯 ${stageNames[0]}` : `Île ${s.islandId} · ${stageNames[s.stageNum]}`);
       if (s.stageNum === 5) {
         document.getElementById('quizCounter').textContent = `Acte ${s.index + 1}/${total} · Essais : ${q.attemptsLeft}/3`;
       } else {
@@ -970,7 +1043,9 @@ Object.assign(window.App, {
     let starsBadgeHtml = '';
     if (s.stageNum >= 2 && s.stageNum <= 4) {
       const hintsUsed = q.hintsRevealed || 0;
-      starsEarned = verdict.isCorrect ? Math.max(1, 3 - hintsUsed) : 0;
+      const isAdapted = window.ClassTools && ClassTools.isStudentAdapted(this.currentUser?.prenom);
+      const effectiveHints = isAdapted ? Math.max(0, hintsUsed - 1) : hintsUsed;
+      starsEarned = verdict.isCorrect ? Math.max(1, 3 - effectiveHints) : 0;
       s.autonomyStars += starsEarned;
       s.maxAutonomyStars += 3;
       const starVisual = '★'.repeat(starsEarned) + '☆'.repeat(3 - starsEarned);
@@ -986,13 +1061,24 @@ Object.assign(window.App, {
     });
 
     if (!this.currentUser.failedSkills) this.currentUser.failedSkills = {};
+    if (!this.currentUser.skillPeaks) this.currentUser.skillPeaks = {};
+    if (!this.currentUser.masteredSkills) this.currentUser.masteredSkills = {};
     if (verdict.isCorrect) {
       AudioFX.success();
-      if (this.currentUser.failedSkills[q.skillId] > 0) this.currentUser.failedSkills[q.skillId]--;
+      if (q.skillId && this.currentUser.failedSkills[q.skillId] > 0) {
+        this.currentUser.failedSkills[q.skillId]--;
+        if (this.currentUser.failedSkills[q.skillId] === 0) {
+          this.currentUser.masteredSkills[q.skillId] = (this.currentUser.masteredSkills[q.skillId] || 0) + 1;
+        }
+      }
     } else {
       AudioFX.wrong();
       this.triggerShake();
-      this.currentUser.failedSkills[q.skillId] = (this.currentUser.failedSkills[q.skillId] || 0) + 1;
+      if (q.skillId) {
+        const nextErr = (this.currentUser.failedSkills[q.skillId] || 0) + 1;
+        this.currentUser.failedSkills[q.skillId] = nextErr;
+        this.currentUser.skillPeaks[q.skillId] = Math.max(this.currentUser.skillPeaks[q.skillId] || 0, nextErr);
+      }
     }
 
     if (q.inputType === 'choice' || q.inputType === 'symbol') {
@@ -1087,6 +1173,9 @@ Object.assign(window.App, {
       this.currentUser.activityLog.push(logEntry);
       if (this.currentUser.activityLog.length > 50) this.currentUser.activityLog = this.currentUser.activityLog.slice(-50);
 
+      this.currentUser.remediationCount = (this.currentUser.remediationCount || 0) + 1;
+      const newTrophiesR = window.ClassTools ? ClassTools.evaluateTrophies(this.currentUser) : [];
+      newTrophiesR.forEach(t => this.showToast(`🏅 Trophée débloqué : ${t.icon} ${t.name} !`));
       this._lastFinishedStage = { islandId: 0, stageNum: 0, isRemediation: true };
       this.session = null;
       this.saveUserLocal();
@@ -1171,6 +1260,8 @@ Object.assign(window.App, {
       this.currentUser.activityLog = this.currentUser.activityLog.slice(-50);
     }
 
+    const newTrophiesN = window.ClassTools ? ClassTools.evaluateTrophies(this.currentUser) : [];
+    newTrophiesN.forEach(t => this.showToast(`🏅 Trophée débloqué : ${t.icon} ${t.name} !`));
     this._lastFinishedStage = { islandId: s.islandId, stageNum: s.stageNum };
     this.session = null;
     this.saveUserLocal();
@@ -1217,7 +1308,9 @@ Object.assign(window.App, {
   },
 
   retryStage() {
-    if (this._lastFinishedStage?.isRemediation) {
+    if (this._lastFinishedStage?.isRegate) {
+      this.startRegateStage();
+    } else if (this._lastFinishedStage?.isRemediation) {
       this.startRemediationStage();
     } else if (this._lastFinishedStage) {
       this.startStage(this._lastFinishedStage.islandId, this._lastFinishedStage.stageNum);
@@ -1225,7 +1318,7 @@ Object.assign(window.App, {
   },
 
   backToIsland() {
-    if (this._lastFinishedStage && !this._lastFinishedStage.isRemediation && this._lastFinishedStage.islandId) {
+    if (this._lastFinishedStage && !this._lastFinishedStage.isRemediation && !this._lastFinishedStage.isRegate && this._lastFinishedStage.islandId) {
       this.openIsland(this._lastFinishedStage.islandId);
     } else {
       this.showMap();
@@ -1235,7 +1328,7 @@ Object.assign(window.App, {
   exitStage() {
     this.Timer.stop();
     if (window.DysComfort) DysComfort.stopSpeech();
-    const wasRem = this.session?.isRemediation;
+    const wasRem = this.session?.isRemediation || this.session?.isRegate;
     const id = this.session?.islandId;
     this.session = null;
     if (wasRem || !id) this.showMap();

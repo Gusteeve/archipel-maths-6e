@@ -5,7 +5,25 @@
  */
 Object.assign(window.App, {
   isProfUser() {
+    if (this.teacherUnlocked) return true;
     return this.currentUser?.prenom?.trim().toLowerCase() === 'prof';
+  },
+
+  isRealProfAccount() {
+    return this.currentUser?.prenom?.trim().toLowerCase() === 'prof';
+  },
+
+  toggleTeacherAccess(enabled) {
+    this.teacherUnlocked = Boolean(enabled);
+    try { localStorage.setItem('archipel_teacher_unlocked', this.teacherUnlocked ? '1' : '0'); } catch (e) {}
+    if (this.teacherUnlocked) this.godMode = true;
+    else if (!this.isRealProfAccount()) this.godMode = false;
+    this.updateHeaderStats();
+    if (document.getElementById('viewMap').classList.contains('active')) this.renderMap();
+    if (document.getElementById('logbookModalBackdrop').classList.contains('open')) this.openLogbookModal();
+    this.showToast(this.teacherUnlocked
+      ? '👑 Mode Enseignant débloqué ! Accès complet activé.'
+      : '🔒 Mode Enseignant verrouillé.');
   },
 
   init() {
@@ -211,7 +229,12 @@ Object.assign(window.App, {
       bonusDoublons: 0,
       spentDoublons: 0,
       unlockedShips: ['chaloupe'],
-      equippedShip: 'chaloupe'
+      equippedShip: 'chaloupe',
+      trophies: [],
+      regateRecord: { bestScore: 0, bestTimeSec: 120 },
+      remediationCount: 0,
+      skillPeaks: {},
+      masteredSkills: {}
     };
   },
 
@@ -228,7 +251,13 @@ Object.assign(window.App, {
       bonusDoublons: Number(parsed.bonusDoublons || 0),
       spentDoublons: Number(parsed.spentDoublons || 0),
       unlockedShips: Array.isArray(parsed.unlockedShips) && parsed.unlockedShips.length ? parsed.unlockedShips : ['chaloupe'],
-      equippedShip: parsed.equippedShip || 'chaloupe'
+      equippedShip: parsed.equippedShip || 'chaloupe',
+      trophies: Array.isArray(parsed.trophies) ? parsed.trophies : [],
+      regateRecord: parsed.regateRecord || { bestScore: 0, bestTimeSec: 120 },
+      remediationCount: Number(parsed.remediationCount || 0),
+      skillPeaks: parsed.skillPeaks || {},
+      masteredSkills: parsed.masteredSkills || {},
+      classSettings: parsed.classSettings || null
     };
   },
 
@@ -270,6 +299,14 @@ Object.assign(window.App, {
     const shipsSet = new Set(['chaloupe', ...(serverP.unlockedShips || []), ...(localP.unlockedShips || [])]);
     merged.unlockedShips = Array.from(shipsSet);
     merged.equippedShip = localP.equippedShip || serverP.equippedShip || 'chaloupe';
+    merged.trophies = Array.from(new Set([...(serverP.trophies || []), ...(localP.trophies || [])]));
+    const lr = localP.regateRecord || { bestScore: 0, bestTimeSec: 120 };
+    const sr = serverP.regateRecord || { bestScore: 0, bestTimeSec: 120 };
+    merged.regateRecord = (lr.bestScore > sr.bestScore || (lr.bestScore === sr.bestScore && lr.bestTimeSec < sr.bestTimeSec)) ? lr : sr;
+    merged.remediationCount = Math.max(Number(localP.remediationCount || 0), Number(serverP.remediationCount || 0));
+    merged.skillPeaks = Object.assign({}, serverP.skillPeaks || {}, localP.skillPeaks || {});
+    merged.masteredSkills = Object.assign({}, serverP.masteredSkills || {}, localP.masteredSkills || {});
+    merged.classSettings = localP.classSettings || serverP.classSettings || null;
     return merged;
   },
 
@@ -286,6 +323,15 @@ Object.assign(window.App, {
     if (stars >= 20) return 'Timonier';
     if (stars >= 8)  return 'Matelot';
     return 'Mousse';
+  },
+
+  getIslandProgressForUser(userObj, islandId) {
+    const stg = userObj?.islands?.[islandId]?.stages || {};
+    let done = 0;
+    for (let s = 1; s <= 4; s++) {
+      if (stg[s]?.validated) done++;
+    }
+    return done;
   },
 
   computeStatsForProfile(userObj) {
@@ -412,7 +458,13 @@ Object.assign(window.App, {
         bonusDoublons: this.currentUser.bonusDoublons || 0,
         spentDoublons: this.currentUser.spentDoublons || 0,
         unlockedShips: this.currentUser.unlockedShips || ['chaloupe'],
-        equippedShip: this.currentUser.equippedShip || 'chaloupe'
+        equippedShip: this.currentUser.equippedShip || 'chaloupe',
+        trophies: this.currentUser.trophies || [],
+        regateRecord: this.currentUser.regateRecord || { bestScore: 0, bestTimeSec: 120 },
+        remediationCount: this.currentUser.remediationCount || 0,
+        skillPeaks: this.currentUser.skillPeaks || {},
+        masteredSkills: this.currentUser.masteredSkills || {},
+        classSettings: this.currentUser.classSettings || undefined
       })
     };
     this.syncQueue = this.syncQueue.filter(item => item.prenom !== payload.prenom);
